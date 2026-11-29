@@ -235,4 +235,25 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session)l
 sb.auth.onAuthStateChange((_event,current)=>{session=current;if(!current)clear();else setTimeout(()=>load(true),0);});
 setInterval(()=>{if(session&&!document.hidden)load(true);},30000);
 (async()=>{render();try{loginReady=(await api('/auth/status')).ready;const current=await sb.auth.getSession();session=current.data.session;if(session){render();await load();}else render();}catch{notice=t('error');render();}})();
+// Tarjetas vivas: inclinación 3D con el mouse y onda al tocar (sin librerías).
+(()=>{
+ const sel='.module-link,.card,.gallery-card,.stat,.cr-course-open';
+ const still=matchMedia('(prefers-reduced-motion:reduce)');
+ let active=null;
+ document.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||still.matches)return;
+  const card=e.target.closest?.(sel);
+  if(active&&active!==card){active.classList.remove('lv-tilt');active.style.removeProperty('--rx');active.style.removeProperty('--ry');active=null;}
+  if(!card)return;active=card;card.classList.add('lv-tilt');
+  const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  card.style.setProperty('--ry',((x-.5)*10).toFixed(2)+'deg');card.style.setProperty('--rx',((.5-y)*8).toFixed(2)+'deg');
+  card.style.setProperty('--mx',(x*100).toFixed(1)+'%');card.style.setProperty('--my',(y*100).toFixed(1)+'%');
+ },{passive:true});
+ document.addEventListener('pointerdown',e=>{
+  const card=e.target.closest?.(sel);if(!card||still.matches)return;
+  const r=card.getBoundingClientRect(),dot=document.createElement('span');dot.className='lv-ripple';
+  dot.style.left=(e.clientX-r.left)+'px';dot.style.top=(e.clientY-r.top)+'px';card.append(dot);setTimeout(()=>dot.remove(),650);
+  if(e.pointerType!=='mouse'){card.classList.add('lv-touch');setTimeout(()=>card.classList.remove('lv-touch'),900);}
+ },{passive:true});
+})();
 })();
