@@ -15,7 +15,7 @@ const caps=['learn','recipes','gallery','ownWork','content','teamTasks','reviews
 const defaults={employee:{area:'own',permissions:caps.slice(0,4)},head:{area:'bar',permissions:caps.slice(0,8)},administrator:{area:'all',permissions:caps.slice(0,8)},director:{area:'all',permissions:caps}};
 const materialNames={ru:{rules:'Правила',courses:'Обучение',recipes:'Рецепты',procedures:'Инструкции',gallery:'Галерея',videos:'Видео'},es:{rules:'Reglas',courses:'Cursos',recipes:'Recetas',procedures:'Procedimientos',gallery:'Galería',videos:'Videos'}};
 let session=null,data=null,lang='ru',theme=localStorage.getItem('coffee-theme')||'dark',email='',codeRequested=false,loginReady=false,useCode=false,notice='',loading=false,thread='',trail=['home'];
-const media=new Map();
+const media=new Map();let lastSignature='';
 const t=k=>words[lang][k]||k;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lead=()=>['owner','director'].includes(data?.me.role);
@@ -44,7 +44,13 @@ async function api(path,body,retried){
 function clear(){data=null;session=null;lang='ru';for(const url of media.values())window.URL.revokeObjectURL(url);media.clear();if(dialog.open)dialog.close();render();}
 async function load(silent=false){
  if(!session||loading)return;loading=true;
- try{const result=await api('/bootstrap');data=result;lang=data.me.spanish_enabled&&localStorage.getItem('coffee-language')==='es'?'es':'ru';if(!silent||!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))render();}
+ try{const result=await api('/bootstrap');
+  // Lecciones y avance se leen directo de la base (las reglas de acceso las aplica Supabase).
+  const [lessons,lessonProgress]=await Promise.all([sb.from('coffee_lessons').select('*').order('position'),sb.from('coffee_lesson_progress').select('*')]);
+  result.lessons=lessons.error?[]:lessons.data;result.lessonProgress=lessonProgress.error?[]:lessonProgress.data;
+  // Si nada cambió desde la última carga, no redibujar (evita parpadeos y animaciones repetidas).
+  const signature=JSON.stringify(result);if(silent&&signature===lastSignature){return;}lastSignature=signature;
+  data=result;lang=data.me.spanish_enabled&&localStorage.getItem('coffee-language')==='es'?'es':'ru';if(!silent||!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))render();}
  catch(error){feedback(error.message);if(!data)render();}finally{loading=false;}
 }
 function heading(title,sub=''){return `<div class="intro"><p class="eyebrow">КОФЕ РЕПАБЛИК</p><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>`;}
@@ -62,9 +68,100 @@ function messagesView(){
 }
 function profileView(){return heading(data.me.display_name,t('accountName'))+`<section class="photo-section"><h2>${t('photo')}</h2><div class="photo-controls">${avatar(data.me,true)}<label class="action-link photo-picker">${t('upload')}<input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></label></div><p class="muted">${t('photoHelp')}</p><p>${esc(data.me.email)} · ${t(data.me.role)}</p></section><section class="photo-section"><h2>${t('myPassword')}</h2><form id="my-password" class="access-form"><label class="field">${t('newPassword')}<input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label><button class="primary">${t('save')}</button></form></section>`;}
 function homeView(){return heading(lead()?t('home'):data.me.display_name,t('connected'))+`<section class="company-banner"><div><p class="eyebrow">${esc(data.me.display_name)}</p><h2>${t(data.me.role)}</h2><p>${t('nothingPending')}</p></div><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"></section><div class="stats"><div class="stat"><strong>${data.materials.filter(m=>m.published&&!m.trashed).length}</strong><small>${t('materials')}</small></div><div class="stat"><strong>${data.tasks.filter(task=>!task.done).length}</strong><small>${t('tasks')}</small></div><div class="stat"><strong>${data.progress.filter(p=>p.user_id===data.me.user_id).length}</strong><small>${t('done')}</small></div></div><div class="module-grid">${['courses','recipes','gallery','tasks','messages',...(lead()?['people','materials']:[])].map(k=>`<a class="module-link" href="#${k}"><span class="module-icon">${({courses:'▤',recipes:'♧',gallery:'▧',tasks:'✓',messages:'✉',people:'♧',materials:'▤'})[k]}</span><h3>${t(k)}</h3></a>`).join('')}</div>`;}
+/* ===== Cursos con lecciones, tests y tacita ===== */
+const CW={
+ ru:{lessons:'Уроки',lesson:'Урок',noLessons:'В этом курсе пока нет уроков.',addLesson:'Добавить урок',editLesson:'Изменить урок',question:'Вопрос',option:'Вариант ответа',correct:'Верный',addQuestion:'+ Вопрос',finish:'Завершить урок',check:'Проверить ответы',passed:'Урок пройден',failed:'Нужно 70 % верных ответов. Попробуйте ещё раз.',score:'Верно',of:'из',cupDone:'Курс пройден! Отличная работа.',progress:'Прогресс',position:'Порядок',remove:'Удалить',newCourse:'Создать курс',courseTitle:'Название курса',startCourse:'Открыть курс',next:'Следующий урок',quizHelp:'Отметьте верный вариант. Без вопросов урок засчитывается при прочтении. При изменении отметьте верные ответы заново.',deleteSure:'Удалить этот урок?'},
+ es:{lessons:'Lecciones',lesson:'Lección',noLessons:'Este curso todavía no tiene lecciones.',addLesson:'Agregar lección',editLesson:'Editar lección',question:'Pregunta',option:'Opción de respuesta',correct:'Correcta',addQuestion:'+ Pregunta',finish:'Terminar lección',check:'Corregir respuestas',passed:'Lección aprobada',failed:'Hace falta 70 % de respuestas correctas. Probá de nuevo.',score:'Correctas',of:'de',cupDone:'¡Curso completo! Excelente trabajo.',progress:'Avance',position:'Orden',remove:'Eliminar',newCourse:'Crear curso',courseTitle:'Nombre del curso',startCourse:'Abrir curso',next:'Siguiente lección',quizHelp:'Marcá la opción correcta. Sin preguntas, la lección se aprueba al leerla. Al editar, volvé a marcar las correctas.',deleteSure:'¿Eliminar esta lección?'}
+};
+const ct=k=>CW[lang][k]||k;
+const courseLessons=id=>(data.lessons||[]).filter(l=>l.course_id===id).sort((a,b)=>a.position-b.position);
+const lessonDone=id=>(data.lessonProgress||[]).some(p=>p.lesson_id===id&&p.user_id===data.me.user_id&&p.passed);
+function coursePct(id){const all=courseLessons(id);if(!all.length)return 0;return Math.round(all.filter(l=>lessonDone(l.id)).length*100/all.length);}
+// Tacita en SVG: el café sube según el avance; al 100 % festeja.
+function cupSvg(pct,big=false){
+ const level=78-Math.round(pct*0.5); // y del café: 78 vacío → 28 lleno
+ return `<div class="cr-cup ${pct>=100?'is-full':''} ${big?'is-big':''}" style="--fill:${pct}" role="img" aria-label="${ct('progress')} ${pct}%">
+ <svg viewBox="0 0 120 110" aria-hidden="true"><defs><clipPath id="cupclip"><path d="M22 26h66l-7 54a10 10 0 0 1-10 9H39a10 10 0 0 1-10-9z"/></clipPath><linearGradient id="coffee" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c48a4a"/><stop offset="1" stop-color="#5a3018"/></linearGradient></defs>
+ <g class="cr-steam"><path d="M44 18c-4-5 4-8 0-14"/><path d="M56 18c-4-5 4-8 0-14"/><path d="M68 18c-4-5 4-8 0-14"/></g>
+ <g class="cr-mug"><path class="cr-handle" d="M88 38h6a12 12 0 0 1 0 24h-9"/><path class="cr-body" d="M22 26h66l-7 54a10 10 0 0 1-10 9H39a10 10 0 0 1-10-9z"/>
+ <g clip-path="url(#cupclip)"><g class="cr-liquid"><rect class="cr-coffee" x="10" y="${level}" width="100" height="80" fill="url(#coffee)"/><path class="cr-wave" d="M0 ${level} q15 -5 30 0 t30 0 t30 0 t30 0 t30 0 v6 h-150z" fill="#d9a465"/></g></g>
+ <ellipse class="cr-saucer" cx="55" cy="96" rx="44" ry="7"/></g>
+ <g class="cr-beans"><ellipse cx="20" cy="60" rx="5" ry="3.5"/><ellipse cx="100" cy="52" rx="5" ry="3.5"/><ellipse cx="30" cy="20" rx="4" ry="3"/><ellipse cx="92" cy="16" rx="4" ry="3"/></g></svg>
+ <span class="cr-cup-pct">${pct}%</span></div>`;
+}
+function coursesView(){
+ const manage=can('content');const rows=data.materials.filter(m=>m.kind==='courses'&&!m.trashed&&(m.published||manage));
+ return heading(t('courses'))+(manage?`<button class="primary" id="new-course">+ ${ct('newCourse')}</button>`:'')+
+ `<div class="cr-course-grid">${rows.map((m,i)=>{const pct=coursePct(m.id),n=courseLessons(m.id).length;return `<article class="cr-course" style="--i:${i}"><button class="cr-course-open" data-course="${m.id}">${cupSvg(pct)}<div class="cr-course-text"><span class="tag">${n} ${ct('lessons').toLowerCase()}${!m.published?' · '+t('draft'):''}</span><h2>${esc(m.title)}</h2><div class="cr-bar"><span style="width:${pct}%"></span></div></div></button></article>`;}).join('')||`<div class="notice"><p>${t('noCourse')}</p></div>`}</div>`;
+}
+function celebrate(target){
+ const cup=target.querySelector('.cr-cup');if(!cup)return;cup.classList.remove('cheer');void cup.offsetWidth;cup.classList.add('cheer');
+ try{navigator.vibrate?.([30,40,60]);}catch{}
+}
+function openCourse(id,justFinished){
+ const m=data.materials.find(x=>x.id===id);if(!m)return;const list=courseLessons(id),pct=coursePct(id),manage=can('content');
+ show(`<div class="cr-course-head">${cupSvg(pct,true)}<div><p class="eyebrow">${t('courses')}</p><h2>${esc(m.title)}</h2><p class="muted">${pct>=100?ct('cupDone'):ct('progress')+' · '+pct+'%'}</p></div></div>
+ ${m.body?`<p class="material-document">${esc(m.body)}</p>`:''}
+ <ol class="cr-lessons">${list.map((l,i)=>`<li class="${lessonDone(l.id)?'done':''}" style="--i:${i}"><button data-lesson="${l.id}"><span class="cr-num">${lessonDone(l.id)?'✓':i+1}</span><span>${esc(l.title)}</span></button>${manage?`<button class="textbutton" data-edit-lesson="${l.id}">${ct('editLesson')}</button>`:''}</li>`).join('')||`<li class="empty">${ct('noLessons')}</li>`}</ol>
+ ${manage?`<button class="primary" id="add-lesson">+ ${ct('addLesson')}</button>${!m.published?` <button id="publish-course">${t('publish')}</button>`:''}`:''}<p role="status"></p>`);
+ dialog.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>openLesson(b.dataset.lesson));
+ dialog.querySelectorAll('[data-edit-lesson]').forEach(b=>b.onclick=()=>lessonEditor(id,b.dataset.editLesson));
+ dialog.querySelector('#add-lesson')?.addEventListener('click',()=>lessonEditor(id));
+ dialog.querySelector('#publish-course')?.addEventListener('click',async()=>{await action('/materials/update',{id,published:true}).catch(()=>{});openCourse(id);});
+ if(justFinished&&pct>=100)setTimeout(()=>celebrate(dialog),250);
+}
+async function openLesson(id){
+ const l=(data.lessons||[]).find(x=>x.id===id);if(!l)return;const qs=Array.isArray(l.questions)?l.questions:[];
+ show(`<p class="eyebrow">${ct('lesson')} ${l.position}</p><h2>${esc(l.title)}</h2><div id="material-media"></div><div class="material-document cr-lesson-body">${esc(l.body)}</div>
+ <form id="quiz" class="cr-quiz">${qs.map((q,i)=>`<fieldset style="--i:${i}"><legend>${i+1}. ${esc(q.q)}</legend>${(q.options||[]).map((o,j)=>`<label class="cr-option"><input type="radio" name="q${i}" value="${j}" required><span>${esc(o)}</span></label>`).join('')}</fieldset>`).join('')}
+ <p role="status"></p><button class="primary">${qs.length?ct('check'):ct('finish')}</button></form>`);
+ if(l.object_path)try{const url=await blobFor(l.object_path);const holder=dialog.querySelector('#material-media');if(holder){if(/\.(mp4|webm|mov)$/i.test(l.object_path)){const v=document.createElement('video');v.src=url;v.controls=true;v.playsInline=true;v.className='material-video-preview';holder.append(v);}else{const img=document.createElement('img');img.src=url;img.alt=l.title;img.className='material-image-preview';holder.append(img);}}}catch{}
+ const form=dialog.querySelector('#quiz');
+ form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;
+  const given=qs.map((_,i)=>Number(form.elements['q'+i]?.value??-1));
+  const before=coursePct(l.course_id);
+  const result=await sb.rpc('coffee_complete_lesson',{lesson_id:l.id,given});
+  if(result.error){form.querySelector('[role=status]').textContent=t('error');button.disabled=false;return;}
+  const r=result.data;const status=form.querySelector('[role=status]');
+  status.textContent=(r.total?`${ct('score')}: ${r.score} ${ct('of')} ${r.total}. `:'')+(r.passed?ct('passed'):ct('failed'));
+  status.className=r.passed?'cr-ok':'cr-bad';
+  if(!r.passed){button.disabled=false;form.classList.remove('shake');void form.offsetWidth;form.classList.add('shake');return;}
+  await load(true);const after=coursePct(l.course_id);
+  setTimeout(()=>openCourse(l.course_id,before<100&&after>=100),700);
+ };
+}
+function lessonEditor(courseId,lessonId){
+ const l=lessonId?(data.lessons||[]).find(x=>x.id===lessonId):null;const count=courseLessons(courseId).length;
+ const qRow=(q={q:'',options:['','','']},i)=>`<fieldset class="cr-q-edit"><legend>${ct('question')} ${i+1}</legend><input name="qq" value="${esc(q.q)}" placeholder="${ct('question')}" maxlength="300">${[0,1,2,3].map(j=>`<label class="cr-opt-edit"><input type="radio" name="ok${i}" value="${j}" ${j===0?'checked':''}><input name="o${i}" value="${esc((q.options||[])[j]||'')}" placeholder="${ct('option')} ${j+1}" maxlength="200"></label>`).join('')}</fieldset>`;
+ const qs=l&&Array.isArray(l.questions)?l.questions:[];
+ show(`<h2>${l?ct('editLesson'):ct('addLesson')}</h2><form class="access-form" id="lesson-form">${field('title',t('title'),'text',l?.title||'')}
+ <label class="field">${ct('position')}<input name="position" type="number" min="1" value="${l?.position||count+1}" required></label>
+ <label class="field">${t('body')}<textarea name="body" rows="6" maxlength="50000">${esc(l?.body||'')}</textarea></label>
+ <label class="field">${t('file')}<input type="file" name="file" accept=".png,.jpg,.jpeg,.webp,.mp4,.webm,.mov"></label>
+ <p class="composer-note">${ct('quizHelp')}</p><div id="q-list">${qs.map(qRow).join('')}</div><button type="button" id="add-q">${ct('addQuestion')}</button>
+ <p role="status"></p><button class="primary">${t('save')}</button>${l?` <button type="button" class="textbutton" id="del-lesson">${ct('remove')}</button>`:''}</form>`);
+ const form=dialog.querySelector('form'),list=form.querySelector('#q-list');
+ form.querySelector('#add-q').onclick=()=>{const n=list.querySelectorAll('fieldset').length;if(n>=20)return;list.insertAdjacentHTML('beforeend',qRow(undefined,n));};
+ form.querySelector('#del-lesson')?.addEventListener('click',async()=>{if(!confirm(ct('deleteSure')))return;const r=await sb.rpc('coffee_delete_lesson',{lesson_id:l.id});if(r.error){form.querySelector('[role=status]').textContent=t('error');return;}await load(true);openCourse(courseId);});
+ form.onsubmit=async e=>{e.preventDefault();const status=form.querySelector('[role=status]'),button=form.querySelector('.primary');button.disabled=true;
+  try{
+   const questions=[],answers=[];
+   list.querySelectorAll('fieldset').forEach((fs,i)=>{const q=fs.querySelector('[name=qq]').value.trim();const opts=[...fs.querySelectorAll(`[name=o${i}]`)].map(x=>x.value.trim());const okIndex=Number(fs.querySelector(`[name=ok${i}]:checked`)?.value||0);
+    if(!q)return;const kept=[];let newOk=0;opts.forEach((o,j)=>{if(o){if(j===okIndex)newOk=kept.length;kept.push(o);}});if(kept.length<2)throw new Error(ct('option')+' ×2');questions.push({q,options:kept});answers.push(newOk);});
+   let path=null;const file=form.elements.file.files[0];
+   if(file){if(file.size>20*1024*1024)throw new Error('20 MB');path='lessons/'+courseId+'/'+crypto.randomUUID()+'.'+file.name.split('.').pop().toLowerCase();const up=await sb.storage.from('coffee-private').upload(path,file);if(up.error)throw up.error;}
+   const r=await sb.rpc('coffee_save_lesson',{lesson_id:l?.id||null,course:courseId,lesson_position:Number(form.elements.position.value)||1,lesson_title:form.elements.title.value,lesson_body:form.elements.body.value,lesson_file:path,lesson_questions:questions,lesson_answers:answers});
+   if(r.error)throw r.error;await load(true);openCourse(courseId);
+  }catch(error){status.textContent=error.message||t('error');button.disabled=false;}
+ };
+}
+function newCourse(){
+ show(`<h2>${ct('newCourse')}</h2><form class="access-form">${field('title',ct('courseTitle'))}<label class="field">${t('area')}${select('area',(lead()||data.me.area==='all'?['all','bar','kitchen']:[data.me.area]).map(k=>[k,t(k)]),lead()?'all':data.me.area)}</label><label class="field">${t('body')}<textarea name="body" rows="3" maxlength="2000"></textarea></label><p role="status"></p><button class="primary">${t('save')}</button></form>`);
+ const form=dialog.querySelector('form');form.onsubmit=async e=>{e.preventDefault();try{const m=await api('/materials',{title:form.elements.title.value,kind:'courses',area:form.elements.area.value,body:form.elements.body.value});await load(true);openCourse(m.id);}catch(error){form.querySelector('[role=status]').textContent=error.message;}};
+}
 function view(){
  switch(page()){
- case 'home':return homeView();case 'profile':return profileView();case 'gallery':return materialsView('gallery');case 'courses':return materialsView('courses');case 'recipes':return materialsView('recipes');case 'materials':return can('content')?materialsView():homeView();
+ case 'home':return homeView();case 'profile':return profileView();case 'gallery':return materialsView('gallery');case 'courses':return coursesView();case 'recipes':return materialsView('recipes');case 'materials':return can('content')?materialsView():homeView();
  case 'people':return lead()?heading(t('people'))+`<button id="new-person" class="primary">+ ${t('newPerson')}</button><div class="grid" style="margin-top:24px">${peopleCards()}</div><div class="sectionhead"><h2>${t('pending')}</h2></div><div class="list">${data.pending.map(p=>`<div class="task"><span><strong>${esc(p.display_name)}</strong><br><small>${esc(p.email)} · ${t(p.role)}</small></span><button class="textbutton" data-set-password-email="${esc(p.email)}">${t('setPassword')}</button></div>`).join('')||`<p class="empty">${t('empty')}</p>`}</div>`:homeView();
  case 'tasks':return tasksView();case 'messages':return messagesView();
  case 'reports':return heading(t('reports'))+`<div class="tablewrap"><table><thead><tr><th>${t('name')}</th><th>${t('done')}</th><th>${t('tasks')}</th></tr></thead><tbody>${data.people.map(p=>`<tr><td>${esc(p.display_name)}</td><td>${data.progress.filter(x=>x.user_id===p.user_id).length}</td><td>${data.tasks.filter(x=>x.user_id===p.user_id&&x.done).length} / ${data.tasks.filter(x=>x.user_id===p.user_id).length}</td></tr>`).join('')}</tbody></table></div>`;
@@ -75,7 +172,7 @@ function render(){
  document.documentElement.lang=lang;document.documentElement.dataset.theme=theme;
  if(!session){renderLogin();return;}
  if(!data){root.innerHTML=`<section class="private-login"><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"><p>${t('loading')}</p><p id="private-status" role="status">${esc(notice)}</p></section>`;return;}
- const menu=lead()?['home','people','materials','messages','reports']:['home','courses','recipes','tasks','messages'];
+ const menu=lead()?['home','people','courses','messages','reports']:['home','courses','recipes','tasks','messages'];
  root.innerHTML=`<div class="shell"><aside class="sidebar"><a href="#home" class="brand"><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"><div><strong>КОФЕ<br>РЕПАБЛИК</strong><small>${t('team')}</small></div></a><nav>${menu.map(k=>`<a href="#${k}" ${page()===k?'class="active" aria-current="page"':''}><span class="navicon">${({home:'◷',people:'♧',materials:'▤',messages:'✉',reports:'▥',courses:'▤',recipes:'♧',tasks:'✓'})[k]}</span>${t(k)}</a>`).join('')}</nav><div class="sidefoot"><strong>COFFEE REPUBLIC</strong><br>${esc(data.me.display_name)}<br>${t(data.me.role)}</div></aside><main class="main"><header class="topbar"><span class="muted">КОФЕ РЕПАБЛИК / ${t(page())}</span><a href="#home" class="mobilebrand"><img src="./assets/vaso.png" alt=""><span>КОФЕ<br>РЕПАБЛИК</span></a><div class="tools">${data.me.spanish_enabled?`<button id="language">${lang==='ru'?'Español':'Русский'}</button>`:''}<button id="theme">${t(theme==='dark'?'light':'dark')}</button><a class="action-link" href="#profile">${esc(data.me.display_name)}</a><button id="logout">${t('logout')}</button></div></header><div class="page-navigation"><div><button id="page-back">← ${t('back')}</button><a class="nav-home" href="#home">⌂ ${t('start')}</a><a class="nav-home" href="#gallery">▧ ${t('gallery')}</a></div>${lead()?`<a class="nav-home" href="#settings">${t('settings')}</a>`:''}</div><p id="private-status" class="access-status" role="status">${esc(notice)}</p>${view()}${data.settings.whatsapp?`<section class="notice contact-card"><a class="action-link" href="https://wa.me/${data.settings.whatsapp.replace(/\D/g,'')}" target="_blank" rel="noopener">${t('contact')}</a></section>`:''}</main></div>`;
  bind();hydrate();
 }
@@ -116,6 +213,8 @@ function bind(){
  document.querySelector('#logout').onclick=async()=>{await sb.auth.signOut({scope:'local'});clear();};
  document.querySelector('#page-back').onclick=()=>{if(trail.length>1){trail.pop();location.hash=trail.pop()||'home';}else location.hash='home';};
  document.querySelector('#new-person')?.addEventListener('click',createPerson);document.querySelector('#upload')?.addEventListener('click',uploadDialog);document.querySelector('#new-task')?.addEventListener('click',createTask);
+ document.querySelector('#new-course')?.addEventListener('click',newCourse);
+ document.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>openCourse(b.dataset.course));
  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openMaterial(b.dataset.open));document.querySelectorAll('[data-download]').forEach(b=>b.onclick=()=>download(b.dataset.download));
  document.querySelectorAll('[data-material-trash]').forEach(b=>b.onclick=()=>action('/materials/update',{id:b.dataset.materialTrash,trashed:true}).catch(()=>{}));
  document.querySelectorAll('[data-permissions]').forEach(b=>b.onclick=()=>editAccess(b.dataset.permissions));
