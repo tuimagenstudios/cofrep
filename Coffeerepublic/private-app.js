@@ -27,12 +27,18 @@ const field=(name,label,type='text',value='')=>`<label class="field">${esc(label
 const select=(name,values,value)=>`<select name="${name}">${values.map(([key,label])=>`<option value="${key}" ${key===value?'selected':''}>${esc(label)}</option>`).join('')}</select>`;
 function show(html){dialog.innerHTML=`<button class="close" aria-label="${t('cancel')}">×</button>${html}`;dialog.querySelector('.close').onclick=()=>dialog.close();if(!dialog.open)dialog.showModal();}
 function feedback(message){notice=message;const target=document.querySelector('#private-status');if(target)target.textContent=message;}
-async function api(path,body){
+async function api(path,body,retried){
+ // Siempre pedir la sesión vigente: getSession renueva el permiso si venció mientras la app estaba en segundo plano.
+ if(session){const fresh=(await sb.auth.getSession()).data.session;if(fresh)session=fresh;}
  const headers={'apikey':KEY};if(session?.access_token)headers.Authorization='Bearer '+session.access_token;
  if(body)headers['Content-Type']='application/json';
- const response=await fetch(API+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined});
- const value=await response.json();
- if(response.status===401||response.status===403){await sb.auth.signOut({scope:'local'});clear();throw new Error(t('error'));}
+ let response;
+ try{response=await fetch(API+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined});}
+ catch{throw new Error(t('error'));} // sin conexión: no cerrar la sesión
+ const value=await response.json().catch(()=>({}));
+ if(response.status===401&&session&&!retried){const renewed=await sb.auth.refreshSession();if(renewed.data?.session){session=renewed.data.session;return api(path,body,true);}if(!renewed.error?.status)throw new Error(t('error'));}
+ // Solo se cierra la sesión si el servidor confirma la baja de la cuenta o el permiso no se pudo renovar.
+ if(session&&(response.status===403||response.status===401)){await sb.auth.signOut({scope:'local'});clear();throw new Error(t('error'));}
  if(!response.ok)throw new Error(value.error||t('error'));return value;
 }
 function clear(){data=null;session=null;lang='ru';for(const url of media.values())URL.revokeObjectURL(url);media.clear();if(dialog.open)dialog.close();render();}
