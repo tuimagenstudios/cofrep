@@ -1,0 +1,101 @@
+/* Capa de vida: profundidad, luz y movimiento · 30/11/2026. Solo CSS, sin librerías. */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.3,1.4,.5,1);--glow:#e7b86533}
+html[data-theme=light]{--glow:#81531022}
+
+/* Fondo con luz cálida que respira (detrás de todo) */
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+ background:radial-gradient(40% 35% at 15% 10%,#c48a4a22,transparent 70%),radial-gradient(35% 30% at 90% 85%,#e7b86514,transparent 70%);
+ animation:lv-breathe 14s ease-in-out infinite alternate}
+html[data-theme=light] body::before{background:radial-gradient(40% 35% at 15% 10%,#e7b86522,transparent 70%),radial-gradient(35% 30% at 90% 85%,#c48a4a14,transparent 70%)}
+
+/* Entrada de cada pantalla: el contenido sube suave, en cascada */
+.main>.intro,.main>.company-banner,.main>.stats,.main>.module-grid,.main>.grid,.main>.list,.main>.gallery-grid,.main>.tablewrap,.main>.notice,.main>.conversation-layout,.main>.photo-section,.main>.sectionhead,.main>.cr-course-grid,.main>.primary{animation:lv-rise .6s var(--ease) both}
+.main>.intro{animation-delay:0ms}.main>.company-banner{animation-delay:60ms}.main>.stats{animation-delay:120ms}.main>.module-grid{animation-delay:180ms}
+.main>.grid,.main>.list,.main>.gallery-grid,.main>.tablewrap,.main>.conversation-layout{animation-delay:120ms}
+.module-grid>*,.stats>*,.grid>*,.gallery-grid>*,.list>*{animation:lv-rise .55s var(--ease) both}
+.module-grid>*:nth-child(1),.stats>*:nth-child(1),.grid>*:nth-child(1),.gallery-grid>*:nth-child(1),.list>*:nth-child(1){animation-delay:200ms}
+.module-grid>*:nth-child(2),.stats>*:nth-child(2),.grid>*:nth-child(2),.gallery-grid>*:nth-child(2),.list>*:nth-child(2){animation-delay:260ms}
+.module-grid>*:nth-child(3),.stats>*:nth-child(3),.grid>*:nth-child(3),.gallery-grid>*:nth-child(3),.list>*:nth-child(3){animation-delay:320ms}
+.module-grid>*:nth-child(4),.grid>*:nth-child(4),.gallery-grid>*:nth-child(4),.list>*:nth-child(4){animation-delay:380ms}
+.module-grid>*:nth-child(n+5),.grid>*:nth-child(n+5),.gallery-grid>*:nth-child(n+5),.list>*:nth-child(n+5){animation-delay:440ms}
+
+/* Profundidad: tarjetas con luz arriba y sombra cálida */
+.card,.module-link,.stat,.company-banner,.gallery-card,.notice,.photo-section,.conversation,.thread-list,.tablewrap{
+ background-image:linear-gradient(180deg,#ffffff08,transparent 40%);box-shadow:0 1px 0 #ffffff0d inset,0 12px 30px -14px #000000aa;
+ transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s ease}
+html[data-theme=light] :is(.card,.module-link,.stat,.company-banner,.gallery-card,.notice,.photo-section){box-shadow:0 1px 0 #ffffff inset,0 12px 26px -16px #6b4a2a55}
+
+/* Tarjetas que responden: se levantan con el mouse y se hunden al tocar */
+.module-link,.card,.gallery-card,.stat{position:relative;overflow:hidden}
+.module-link::after,.card::after,.gallery-card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+ background:linear-gradient(115deg,transparent 30%,#ffffff14 50%,transparent 70%);transform:translateX(-100%);transition:opacity .2s}
+@media (hover:hover){
+ .module-link:hover,.card:hover,.gallery-card:hover,.stat:hover{transform:translateY(-5px);border-color:var(--gold);box-shadow:0 1px 0 #ffffff12 inset,0 22px 40px -16px #000000cc,0 0 0 1px var(--glow)}
+ .module-link:hover::after,.card:hover::after,.gallery-card:hover::after{opacity:1;animation:lv-shine .9s var(--ease)}
+ .module-link:hover .module-icon{transform:scale(1.18) rotate(-8deg)}
+}
+.module-link:active,.card:active,.gallery-card:active,.stat:active{transform:scale(.97);transition-duration:.1s}
+.module-icon{display:inline-block;transition:transform .35s var(--spring)}
+
+/* Números que cuentan con un pequeño salto */
+.stat strong{display:inline-block;animation:lv-pop .6s var(--spring) .35s both}
+
+/* Botones con más presencia */
+button,.action-link{transition:transform .15s ease,background-color .2s,border-color .2s,box-shadow .2s}
+button:active,.action-link:active{transform:scale(.96)}
+.primary{position:relative;overflow:hidden;box-shadow:0 8px 22px -10px var(--gold)}
+.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff55 50%,transparent 65%);transform:translateX(-120%)}
+@media (hover:hover){.primary:hover::after{animation:lv-shine .8s var(--ease)}.primary:hover{box-shadow:0 12px 28px -10px var(--gold)}}
+
+/* Menú: el activo se marca con una píldora dorada y el ícono reacciona */
+nav a{position:relative;transition:color .2s,background-color .25s,transform .2s}
+nav a .navicon{display:inline-block;transition:transform .3s var(--spring)}
+nav a.active{color:var(--cream)}
+nav a.active .navicon{transform:scale(1.15)}
+nav a.active::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:3px;border-radius:3px;background:var(--gold);animation:lv-grow .4s var(--spring) both}
+@media (hover:hover){nav a:hover .navicon{transform:translateY(-2px) scale(1.12)}}
+
+/* Barra superior tipo vidrio al bajar */
+.topbar{position:sticky;top:0;z-index:5;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);background:color-mix(in srgb,var(--espresso) 72%,transparent)}
+
+/* Ventanas emergentes: aparecen con un zoom suave y fondo desenfocado */
+dialog[open]{animation:lv-dialog .38s var(--spring) both}
+dialog::backdrop{background:#0b0806aa;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:lv-fade .3s ease both}
+
+/* Mensajes: cada burbuja entra deslizándose */
+.message{animation:lv-slide .45s var(--ease) both}
+.message:last-child{animation-delay:.1s}
+.task{transition:background-color .25s,transform .25s var(--ease)}
+.task.done span{text-decoration:line-through;opacity:.6;transition:opacity .3s}
+.task input[type=checkbox]{transition:transform .25s var(--spring)}.task input[type=checkbox]:checked{transform:scale(1.2)}
+
+/* Vaso de la marca: flota apenas */
+.company-banner img,.brand img{animation:lv-float 5s ease-in-out infinite}
+.company-banner{position:relative;overflow:hidden}
+.company-banner::before{content:"";position:absolute;width:260px;height:260px;right:-60px;top:-80px;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 70%);animation:lv-breathe 6s ease-in-out infinite alternate;pointer-events:none}
+
+/* Avisos de estado (guardado, error) con aparición */
+.access-status:not(:empty),#private-status:not(:empty){animation:lv-rise .4s var(--ease) both}
+
+/* Celular: barra de menú inferior viva y cómoda para el pulgar */
+@media (max-width:680px){
+ .sidebar{backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3)}
+ nav a.active::before{left:22%;right:22%;top:auto;bottom:4px;width:auto;height:3px}
+ nav a.active .navicon{transform:translateY(-2px) scale(1.2)}
+ .module-link:active,.card:active{transform:scale(.97)}
+ .main>*{animation-duration:.45s}
+}
+
+@keyframes lv-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes lv-slide{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes lv-fade{from{opacity:0}to{opacity:1}}
+@keyframes lv-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes lv-grow{from{transform:scaleY(0)}to{transform:none}}
+@keyframes lv-shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes lv-dialog{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes lv-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+@keyframes lv-breathe{from{opacity:.7;transform:scale(1)}to{opacity:1;transform:scale(1.08)}}
+
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;animation-delay:0ms!important;transition-duration:1ms!important}
+}
