@@ -1,13 +1,21 @@
-// Seed only the authorized demonstration graphics. Deletion stays local to each visitor.
+// Seed only the authorized demonstration media. Deletion stays local to each visitor.
 const reviewGallerySamples = [
   ['grind','Пять степеней помола кофе','grind.png'],
   ['temperature','Температура воды и вкус кофе','temperature.png'],
   ['barista','Навыки настоящего бариста','barista.png'],
-  ['drinks','Популярные кофейные напитки','drinks.png']
+  ['drinks','Популярные кофейные напитки','drinks.png'],
+  ['espresso','Эспрессо','espresso.mp4']
 ];
 async function seedReviewGallery() {
   try {
     const existing = await materialOperation('readonly', store=>store.getAll());
+    const originalVideo = existing.find(item=>item.filename==='cyberspacecreation_DfPA0C5oS6b.mp4');
+    if(originalVideo) {
+      originalVideo.title='Эспрессо';
+      originalVideo.filename='espresso.mp4';
+      originalVideo.gallery=true;
+      await materialOperation('readwrite', store=>store.put(originalVideo));
+    }
     for (const [key,title,filename] of reviewGallerySamples) {
       const id = 'cofrep-review-' + key;
       if (existing.some(item=>item.id===id || item.filename===filename || item.title.includes(title.toLowerCase()) || item.title===title)) continue;
@@ -17,7 +25,7 @@ async function seedReviewGallery() {
       const response = await fetch('./assets/gallery/' + filename);
       if(!response.ok) throw new Error('Gallery sample unavailable');
       const file = await response.blob();
-      await materialOperation('readwrite', store=>store.put({id,title,filename,file,category:1,text:'Демонстрационный материал для просмотра и скачивания. Рецептуры и параметры необходимо утвердить в кофейне.',extraction:'original',created:'2026-11-29T00:00:00Z',author:'director',gallery:true}));
+      await materialOperation('readwrite', store=>store.put({id,title,filename,file,category:filename.endsWith('.mp4')?4:1,text:'Демонстрационный материал для просмотра и скачивания. Рецептуры и параметры необходимо утвердить в кофейне.',extraction:'original',created:'2026-11-29T00:00:00Z',author:'director',gallery:true}));
     }
     materialStore.items = await materialOperation('readonly', store=>store.getAll());
     materialStore.loaded = true;
