@@ -51,7 +51,15 @@
     .btn-p{background:var(--prim);color:var(--sobre)}
     .btn-s{border:1px solid var(--linea);color:var(--texto)}
     .btn:focus-visible,.tema:focus-visible{outline:3px solid var(--detalle);outline-offset:2px}
-    .todos{margin-top:24px;min-height:52px;font-size:16px;padding:0 26px}
+    .todos{margin-top:24px;min-height:52px;font-size:16px;padding:0 26px;border:0;cursor:pointer}
+    .codigo{margin:30px 0 0;padding:24px;background:var(--sup);border:1px solid var(--linea);border-radius:16px}
+    .codigo label{display:block;font-weight:600;margin-bottom:10px}
+    .codigo .fila{display:flex;gap:10px;flex-wrap:wrap}
+    .codigo input{flex:1;min-width:180px;min-height:48px;padding:0 16px;border:1px solid var(--linea);border-radius:12px;font:600 18px "Inter",sans-serif;letter-spacing:.08em;text-transform:uppercase;background:var(--fondo);color:var(--texto)}
+    .codigo input:focus{outline:3px solid var(--detalle);outline-offset:1px}
+    .codigo .btn{border:0;cursor:pointer}
+    .error{color:#B3261E;font-size:15px;margin:10px 0 0}
+    :root[data-tema="noche"] .error{color:#F2B8B5}
     .vacio{margin:30px 0 0;padding:28px;border:1px dashed var(--linea);border-radius:16px;text-align:center;color:var(--texto-2)}
     .vacio strong{display:block;color:var(--marca);font:500 20px "Manrope",sans-serif;margin-bottom:6px}
     .como{margin:34px 0 0;padding:18px 20px;background:var(--banda);border-radius:16px;font-size:15px;color:var(--texto-2)}
@@ -76,8 +84,18 @@
       <p class="semana" id="semana">Cargando programas…</p>
       <p class="ayuda" id="ayuda"></p>
 
-      <a class="btn btn-p todos" id="todos" href="https://drive.google.com/drive/folders/1WczoT3zKE4InK9J8rALpwQrTk6KdI1lC" target="_blank" rel="noopener" hidden>Descargar los 7 juntos (ZIP)</a>
-      <p class="ayuda" id="todos-ayuda" hidden>Se abre la carpeta: tocá <b>Descargar todo</b> arriba a la derecha (en el celular, en los tres puntos ⋮).</p>
+      <form class="codigo" id="form-codigo" hidden>
+        <label for="codigo">Escribí el código de esta semana</label>
+        <div class="fila">
+          <input id="codigo" name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TV-AB1234" required>
+          <button class="btn btn-p" type="submit">Entrar</button>
+        </div>
+        <p class="error" id="error" hidden>Ese código no es el de esta semana. Pedí el código nuevo a Transmitiendo Vida.</p>
+        <p class="ayuda">El código llega cada semana junto con el aviso de los programas nuevos.</p>
+      </form>
+
+      <button class="btn btn-p todos" id="todos" type="button" hidden>Descargar los 7 programas</button>
+      <p class="ayuda" id="todos-ayuda" hidden>Se bajan uno tras otro. Si el navegador pregunta «¿Permitir descargar varios archivos?», tocá <b>Permitir</b>. En iPhone, conviene bajarlos de a uno.</p>
       <ul class="lista" id="lista"></ul>
       <div class="vacio" id="vacio" hidden>
         <strong>Los programas se publican el domingo</strong>
@@ -87,7 +105,7 @@
       <div class="como">
         <b>¿Cómo se descarga?</b> Tocá <b>Descargar</b> en cada programa.
         En iPhone queda en la app <b>Archivos</b>; en Android, en <b>Descargas</b>; en la compu, en la carpeta <b>Descargas</b>.
-        Este link es siempre el mismo: guardalo y entrá cada domingo.
+        Este link es siempre el mismo: guardalo. El código cambia cada semana.
       </div>
     </main>
 
@@ -108,6 +126,7 @@ function peso(b){ return b>=1048576 ? (b/1048576).toFixed(1).replace('.',',')+' 
 function limpio(n){ return n.replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[_\s]+/g,' ').trim().replace(/^\d{1,2}\s*[-.]?\s+(?=\D)/,''); }
 function diaDe(n){ const m=n.match(/^\s*(\d{1,2})/); if(m) return +m[1]; const s=sinTilde(n); const i=ORDEN.findIndex(d=>s.includes(d)); return i<0?99:i+1; }
 
+let ENLACES = [];
 function pintar(datos){
   let ps = datos.programas || [];
   if(!ps.length){ $('semana').textContent=''; $('vacio').hidden=false; return; }
@@ -125,7 +144,8 @@ function pintar(datos){
   $('semana').textContent = 'Del lunes '+fechaCorta(ini)+' al domingo '+fechaCorta(fin);
   $('ayuda').textContent = ps.length+' programa'+(ps.length>1?'s':'')+' · Subidos el '+DIAS[sub.getDay()]+' '+fechaCorta(sub);
 
-  $('todos').hidden = false; $('todos-ayuda').hidden = false;
+  $('todos').hidden = false; $('todos-ayuda').hidden = false; $('form-codigo').hidden = true;
+  ENLACES = ps.map(p=>'https://drive.google.com/uc?export=download&id='+encodeURIComponent(p.id));
   $('lista').innerHTML = '';
   ps.forEach((p,i)=>{
     const li=document.createElement('li'); li.className='prog';
@@ -148,13 +168,36 @@ async function cargar(){
     const n=['Lunes - Dios tiene un propósito','Martes - La fe que mueve montañas','Miércoles - Restauración','Jueves - El amor del Padre','Viernes - Palabra de esperanza','Sábado - Familias bendecidas','Domingo - Adoración'];
     return pintar({programas:n.map((x,i)=>({id:'demo'+i,nombre:x+'.mp3',tamano:52e6+i*1.3e6,fecha:dom.toISOString()}))});
   }
+  const cod = (new URLSearchParams(location.search).get('codigo') || leerCodigo() || '').trim();
+  if(!cod){ pedirCodigo(false); return; }
+  $('semana').textContent='Cargando programas…';
   try{
-    const r = await fetch(SCRIPT_URL+'?t='+Date.now());
-    pintar(await r.json());
+    const r = await fetch(SCRIPT_URL+'?codigo='+encodeURIComponent(cod)+'&t='+Date.now());
+    const d = await r.json();
+    if(d.estado==='ok'){ guardarCodigo(cod); pintar(d); }
+    else if(d.estado==='sin-codigo'){ $('semana').textContent=''; $('vacio').hidden=false; }
+    else { guardarCodigo(''); pedirCodigo(true); }
   }catch(e){
     $('semana').textContent='No se pudieron cargar los programas. Probá de nuevo en un rato.';
   }
 }
+function leerCodigo(){ try{return localStorage.getItem('tv-codigo')}catch(e){return ''} }
+function guardarCodigo(c){ try{ c?localStorage.setItem('tv-codigo',c):localStorage.removeItem('tv-codigo') }catch(e){} }
+function pedirCodigo(error){
+  $('semana').textContent=''; $('ayuda').textContent='';
+  $('lista').innerHTML=''; $('todos').hidden=true; $('todos-ayuda').hidden=true;
+  $('form-codigo').hidden=false; $('error').hidden=!error;
+  $('codigo').focus();
+}
+$('form-codigo').onsubmit=e=>{
+  e.preventDefault(); guardarCodigo($('codigo').value.trim()); $('form-codigo').hidden=true; cargar();
+};
+$('todos').onclick=()=>{
+  ENLACES.forEach((u,i)=>setTimeout(()=>{
+    const a=document.createElement('a'); a.href=u; a.download=''; a.rel='noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+  }, i*1500));
+};
 
 $('tema').onclick=()=>{
   const n=document.documentElement.dataset.tema==='noche';
