@@ -41,7 +41,7 @@ async function api(path,body,retried){
  if(session&&(response.status===403||response.status===401)){await sb.auth.signOut({scope:'local'});clear();throw new Error(t('error'));}
  if(!response.ok)throw new Error(value.error||t('error'));return value;
 }
-function clear(){data=null;session=null;lang='ru';for(const url of media.values())URL.revokeObjectURL(url);media.clear();if(dialog.open)dialog.close();render();}
+function clear(){data=null;session=null;lang='ru';for(const url of media.values())window.URL.revokeObjectURL(url);media.clear();if(dialog.open)dialog.close();render();}
 async function load(silent=false){
  if(!session||loading)return;loading=true;
  try{const result=await api('/bootstrap');data=result;lang=data.me.spanish_enabled&&localStorage.getItem('coffee-language')==='es'?'es':'ru';if(!silent||!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))render();}
@@ -94,7 +94,7 @@ function renderLogin(){
  root.querySelector('#login-form').onsubmit=async e=>{e.preventDefault();const form=e.target;email=form.elements.email.value.trim().toLowerCase();const button=form.querySelector('button');button.disabled=true;try{if(!codeRequested){await api('/auth/request',{email});codeRequested=true;notice=t('codeSent');renderLogin();}else{const result=await api('/auth/verify',{email,token:form.elements.code.value.trim()});const authenticated=await sb.auth.setSession(result.session);if(authenticated.error)throw authenticated.error;session=authenticated.data.session;notice='';render();await load();}}catch(error){feedback(error.message);button.disabled=false;}};
 }
 async function action(path,body){try{await api(path,body);if(dialog.open)dialog.close();notice=t('saved');await load();}catch(error){const target=dialog.open?dialog.querySelector('[role=status]'):null;if(target)target.textContent=error.message;else feedback(error.message);throw error;}}
-async function blobFor(path){if(media.has(path))return media.get(path);const result=await sb.storage.from('coffee-private').download(path);if(result.error)throw result.error;const url=URL.createObjectURL(result.data);media.set(path,url);return url;}
+async function blobFor(path){if(media.has(path))return media.get(path);const result=await sb.storage.from('coffee-private').download(path);if(result.error)throw result.error;const url=window.URL.createObjectURL(result.data);media.set(path,url);return url;}
 async function hydrate(){for(const img of document.querySelectorAll('[data-image]'))try{img.src=await blobFor(img.dataset.image);}catch{img.alt=t('error');}for(const holder of document.querySelectorAll('[data-avatar]'))try{const img=document.createElement('img');img.src=await blobFor(holder.dataset.avatar);img.alt=t('photo');img.className='employee-photo';holder.replaceChildren(img);}catch{}}
 async function download(id){const item=data.materials.find(m=>m.id===id);if(!item?.object_path)return;try{const link=document.createElement('a');link.href=await blobFor(item.object_path);link.download=item.filename||item.title;link.click();}catch{feedback(t('error'));}}
 async function openMaterial(id){
