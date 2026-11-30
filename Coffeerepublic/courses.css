@@ -173,3 +173,32 @@
 @media (max-width:860px){.gr-section{grid-template-columns:1fr}.gr-medals,.gr-rank{grid-column:auto;grid-row:auto}}
 @media (max-width:420px){.gr-medal-row{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}}
 @media (prefers-reduced-motion:reduce){.gr-bean,.gr-medal.won span{animation:none}.gr-medal,.gr-list li{animation:none;opacity:1}}
+
+/* ===== Muro de novedades (01/12) ===== */
+.nw-strip{margin:18px 0 24px}
+.nw-count{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 7px;border-radius:99px;background:#e0875f;color:#fff;font-size:14px;vertical-align:middle;animation:pt-pulse 1.8s ease-in-out infinite}
+.nw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.nw-list{display:grid;gap:14px;margin-top:20px;max-width:820px}
+.nw-card{position:relative;padding:18px 18px 14px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,#ffffff0a,transparent 50%),var(--roast);
+ opacity:0;animation:lv-deal .55s var(--ease,ease) forwards;animation-delay:calc(var(--i,0)*70ms);transition:transform .3s,border-color .3s,box-shadow .3s}
+@media (hover:hover){.nw-card:hover{transform:translateY(-4px);border-color:var(--gold)}}
+.nw-card.pinned{border-color:#e7b86566;background:radial-gradient(120% 120% at 100% 0%,#e7b8651f,transparent 60%),var(--roast)}
+.nw-card.unread{box-shadow:0 0 0 1px #e0875f66,0 12px 30px -14px #000a}
+.nw-card.unread::after{content:"";position:absolute;top:18px;right:18px;width:10px;height:10px;border-radius:50%;background:#e0875f;animation:pt-pulse 1.8s ease-in-out infinite}
+.nw-card header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.nw-dot{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#f0a37a;margin-right:16px}
+.nw-card h3{margin:0 0 8px;font-size:19px}
+.nw-card p{white-space:pre-line;margin:0 0 12px;color:var(--milk)}
+.nw-clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nw-card footer{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.nw-seen{min-height:40px;padding:8px 18px!important}
+.nw-ok{color:var(--good);font-weight:600}
+.nw-card.just-seen{animation:nw-seen .6s var(--spring,ease)}
+@keyframes nw-seen{40%{transform:scale(1.03);border-color:var(--good)}}
+.nw-who{list-style:none;padding:0;margin:8px 0 18px;display:grid;gap:8px}
+.nw-who li{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;background:#ffffff08}
+.nw-who li span{flex:1}.nw-who.pending li{opacity:.65}
+/* Barra inferior del celular: entran todas las secciones sin saltar de línea */
+@media (max-width:680px){nav{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+ .nw-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.nw-card{animation:none;opacity:1}.nw-card.unread::after,.nw-count{animation:none}}
