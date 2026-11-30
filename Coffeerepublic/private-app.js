@@ -231,12 +231,47 @@ function bindDrawer(){
  document.onkeydown=e=>{if(e.key==='Escape'&&document.body.classList.contains('lv-drawer-open'))set(false);};
  document.body.classList.remove('lv-drawer-open');
 }
+/* ===== Tablero de resultados para Dirección ===== */
+const RW={ru:{kTeam:'В команде',kCourses:'Курсов пройдено',kScore:'Средний балл тестов',kTasks:'Задач в работе',people:'Сотрудники',course:'Курсы',progress:'Прогресс',score:'Тесты',last:'Активность',tasks:'Задачи',late:'Отстаёт',ok:'В норме',star:'Лидер',never:'ещё не начинал',days:'дн. назад',today:'сегодня',all:'Все отделы',finished:'прошли',of:'из',empty:'Пока нет данных: появятся, когда команда начнёт проходить курсы.',sort:'Сортировать'},
+ es:{kTeam:'En el equipo',kCourses:'Cursos terminados',kScore:'Nota promedio de tests',kTasks:'Tareas pendientes',people:'Empleados',course:'Cursos',progress:'Avance',score:'Tests',last:'Actividad',tasks:'Tareas',late:'Atrasado',ok:'Al día',star:'Destacado',never:'todavía no empezó',days:'días',today:'hoy',all:'Todas las áreas',finished:'terminaron',of:'de',empty:'Todavía no hay datos: aparecen cuando el equipo empiece los cursos.',sort:'Ordenar'}};
+const rt=k=>RW[lang][k]||k;
+let reportArea='all',reportSort='progress';
+function personStats(p){
+ const courses=data.materials.filter(m=>m.kind==='courses'&&m.published&&!m.trashed);
+ const mine=(data.lessonProgress||[]).filter(x=>x.user_id===p.user_id);
+ const lessonsOf=id=>(data.lessons||[]).filter(l=>l.course_id===id);
+ const passedIds=new Set(mine.filter(x=>x.passed).map(x=>x.lesson_id));
+ const finished=courses.filter(c=>{const ls=lessonsOf(c.id);return ls.length&&ls.every(l=>passedIds.has(l.id));}).length;
+ const totalLessons=courses.reduce((a,c)=>a+lessonsOf(c.id).length,0);
+ const pct=totalLessons?Math.round(passedIds.size*100/totalLessons):0;
+ const graded=mine.filter(x=>x.total>0),score=graded.length?Math.round(graded.reduce((a,x)=>a+x.score/x.total,0)*100/graded.length):null;
+ const times=mine.map(x=>new Date(x.completed_at).getTime()).filter(Boolean);const last=times.length?Math.max(...times):null;
+ const tasks=data.tasks.filter(x=>x.user_id===p.user_id),open=tasks.filter(x=>!x.done).length;
+ const idle=last===null?Infinity:(Date.now()-last)/864e5;
+ const status=(totalLessons&&pct<100&&idle>7)||open>3?'late':pct>=80&&(score??100)>=85?'star':'ok';
+ return {finished,courses:courses.length,pct,score,last,idle,tasks:tasks.length,open,status};
+}
+function reportsView(){
+ const people=data.people.filter(p=>p.active&&p.user_id!==data.me.user_id&&(reportArea==='all'||p.area===reportArea||p.area==='all'));
+ const rows=people.map(p=>({p,s:personStats(p)}));
+ const sorters={progress:(a,b)=>b.s.pct-a.s.pct,score:(a,b)=>(b.s.score??-1)-(a.s.score??-1),late:(a,b)=>(a.s.status==='late'?0:1)-(b.s.status==='late'?0:1)||b.s.idle-a.s.idle,name:(a,b)=>a.p.display_name.localeCompare(b.p.display_name)};
+ rows.sort(sorters[reportSort]||sorters.progress);
+ const scored=rows.filter(r=>r.s.score!==null),avg=scored.length?Math.round(scored.reduce((a,r)=>a+r.s.score,0)/scored.length):null;
+ const kpis=[[rt('kTeam'),rows.length],[rt('kCourses'),rows.reduce((a,r)=>a+r.s.finished,0)],[rt('kScore'),avg===null?'—':avg+'%'],[rt('kTasks'),rows.reduce((a,r)=>a+r.s.open,0)]];
+ const lastTxt=s=>s.last===null?rt('never'):s.idle<1?rt('today'):Math.floor(s.idle)+' '+rt('days');
+ const courses=data.materials.filter(m=>m.kind==='courses'&&m.published&&!m.trashed);
+ const courseRows=courses.map(c=>{const ls=(data.lessons||[]).filter(l=>l.course_id===c.id);const done=rows.filter(r=>ls.length&&ls.every(l=>(data.lessonProgress||[]).some(x=>x.user_id===r.p.user_id&&x.lesson_id===l.id&&x.passed))).length;return {c,done,pct:rows.length?Math.round(done*100/rows.length):0};});
+ return heading(t('reports'))+`<div class="rp-filters">${select('rp-area',[['all',rt('all')],['bar',t('bar')],['kitchen',t('kitchen')]],reportArea)}<label class="rp-sort">${rt('sort')} ${select('rp-sort',[['progress',rt('progress')],['score',rt('score')],['late',rt('late')],['name',t('name')]],reportSort)}</label></div>
+ <div class="rp-kpis">${kpis.map(([k,v],i)=>`<div class="rp-kpi" style="--i:${i}"><strong>${v}</strong><small>${k}</small></div>`).join('')}</div>
+ <h2 class="rp-title">${rt('people')}</h2>${rows.length?`<div class="rp-people">${rows.map((r,i)=>`<article class="rp-person ${r.s.status}" style="--i:${i}">${avatar(r.p)}<div class="rp-main"><div class="rp-name"><strong>${esc(r.p.display_name)}</strong><span class="rp-badge ${r.s.status}">${rt(r.s.status)}</span></div><div class="rp-bar"><span style="--w:${r.s.pct}%"></span></div><div class="rp-meta"><span>${rt('progress')} <b>${r.s.pct}%</b></span><span>${rt('course')} <b>${r.s.finished}/${r.s.courses}</b></span><span>${rt('score')} <b>${r.s.score===null?'—':r.s.score+'%'}</b></span><span>${rt('tasks')} <b>${r.s.tasks-r.s.open}/${r.s.tasks}</b></span><span>${rt('last')} <b>${lastTxt(r.s)}</b></span></div></div></article>`).join('')}</div>`:`<div class="notice"><p>${rt('empty')}</p></div>`}
+ ${courseRows.length?`<h2 class="rp-title">${rt('course')}</h2><div class="rp-courses">${courseRows.map((x,i)=>`<div class="rp-course" style="--i:${i}"><span>${esc(x.c.title)}</span><div class="rp-bar"><span style="--w:${x.pct}%"></span></div><b>${x.done} ${rt('of')} ${rows.length}</b></div>`).join('')}</div>`:''}`;
+}
 function view(){
  switch(page()){
  case 'home':return homeView();case 'profile':return profileView();case 'gallery':return materialsView('gallery');case 'courses':return coursesView();case 'recipes':return materialsView('recipes');case 'materials':return can('content')?materialsView():homeView();
  case 'people':return lead()?heading(t('people'))+`<button id="new-person" class="primary">+ ${t('newPerson')}</button><div class="grid" style="margin-top:24px">${peopleCards()}</div><div class="sectionhead"><h2>${t('pending')}</h2></div><div class="list">${data.pending.map(p=>`<div class="task"><span><strong>${esc(p.display_name)}</strong><br><small>${esc(p.email)} · ${t(p.role)}</small></span><button class="textbutton" data-set-password-email="${esc(p.email)}">${t('setPassword')}</button></div>`).join('')||`<p class="empty">${t('empty')}</p>`}</div>`:homeView();
  case 'tasks':return tasksView();case 'messages':return messagesView();
- case 'reports':return heading(t('reports'))+`<div class="tablewrap"><table><thead><tr><th>${t('name')}</th><th>${t('done')}</th><th>${t('tasks')}</th></tr></thead><tbody>${data.people.map(p=>`<tr><td>${esc(p.display_name)}</td><td>${data.progress.filter(x=>x.user_id===p.user_id).length}</td><td>${data.tasks.filter(x=>x.user_id===p.user_id&&x.done).length} / ${data.tasks.filter(x=>x.user_id===p.user_id).length}</td></tr>`).join('')}</tbody></table></div>`;
+ case 'reports':return can('reports')?reportsView():homeView();
  case 'settings':return lead()?heading(t('settings'))+`<form id="settings-form" class="notice">${field('whatsapp',t('whatsapp'),'tel',data.settings.whatsapp).replace(' required','')}<button class="primary">${t('save')}</button></form>`:homeView();default:return homeView();
  }
 }
@@ -288,6 +323,8 @@ function bind(){
  document.querySelector('#page-back').onclick=()=>{if(trail.length>1){trail.pop();location.hash=trail.pop()||'home';}else location.hash='home';};
  document.querySelector('#new-person')?.addEventListener('click',createPerson);document.querySelector('#upload')?.addEventListener('click',uploadDialog);document.querySelector('#new-task')?.addEventListener('click',createTask);
  document.querySelector('#new-course')?.addEventListener('click',newCourse);
+ document.querySelector('[name=rp-area]')?.addEventListener('change',e=>{reportArea=e.target.value;render();});
+ document.querySelector('[name=rp-sort]')?.addEventListener('change',e=>{reportSort=e.target.value;render();});
  document.querySelector('#new-path')?.addEventListener('click',()=>pathEditor());
  document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>openPath(b.dataset.path));
  document.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>openCourse(b.dataset.course));
