@@ -61,6 +61,7 @@ async function load(silent=false){
  try{const result=await api('/bootstrap');
   // Lecciones y avance se leen directo de la base (las reglas de acceso las aplica Supabase).
   const [lessons,lessonProgress,paths]=await Promise.all([sb.from('coffee_lessons').select('*').order('position'),sb.from('coffee_lesson_progress').select('*'),sb.from('coffee_paths').select('*').order('created_at')]);result.paths=paths.error?[]:paths.data;
+  const board=await sb.rpc('coffee_leaderboard');result.board=board.error?[]:board.data;
   result.lessons=lessons.error?[]:lessons.data;result.lessonProgress=lessonProgress.error?[]:lessonProgress.data;
   // Si nada cambió desde la última carga, no redibujar (evita parpadeos y animaciones repetidas).
   const signature=JSON.stringify(result);if(silent&&signature===lastSignature){return;}lastSignature=signature;
@@ -81,7 +82,35 @@ function messagesView(){
  return heading(t('messages'))+`<div class="conversation-layout ${full?'':'employee-conversation'}">${full?`<aside class="thread-list">${data.people.map(p=>`<button class="thread-choice ${thread===p.user_id?'selected':''}" data-thread="${p.user_id}">${avatar(p)}<strong>${esc(p.display_name)}</strong></button>`).join('')}</aside>`:''}<section class="conversation"><header class="conversation-header"><h2>${esc(label(thread))}</h2></header><div class="message-log">${rows.map(m=>`<article class="message"><span class="message-label">${t('messageKinds')[m.kind]}</span><p class="message-body">${esc(m.body)}</p><div class="message-meta"><strong>${esc(label(m.author_id))}</strong><small>${new Date(m.created_at).toLocaleString(lang==='ru'?'ru-RU':'es-AR')}</small></div>${m.need_ack?data.receipts.some(r=>r.message_id===m.id)?`<p class="receipt confirmed">${t('ackDone')}</p>`:thread===data.me.user_id?`<button data-ack="${m.id}">${t('ack')}</button><small>${t('ackNote')}</small>`:`<p class="receipt">${t('askAck')}</p>`:''}</article>`).join('')||`<p class="empty">${t('empty')}</p>`}</div><form id="message-form" class="message-form">${full?`<label class="field">${t('message')}${select('kind',t('messageKinds').map((x,i)=>[String(i),x]),'0')}</label><label class="ack-option"><input type="checkbox" name="need_ack">${t('askAck')}</label>`:''}<label class="field">${t('message')}<textarea name="body" rows="4" maxlength="4000" required></textarea></label><button class="primary">${t('send')}</button></form></section></div>`;
 }
 function profileView(){return heading(data.me.display_name,t('accountName'))+`<section class="photo-section"><h2>${t('photo')}</h2><div class="photo-controls">${avatar(data.me,true)}<label class="action-link photo-picker">${t('upload')}<input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></label></div><p class="muted">${t('photoHelp')}</p><p>${esc(data.me.email)} · ${t(data.me.role)}</p></section><section class="photo-section"><h2>${t('myPassword')}</h2><form id="my-password" class="access-form"><label class="field">${t('newPassword')}<input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label><button class="primary">${t('save')}</button></form></section>`;}
-function homeView(){return heading(lead()?t('home'):data.me.display_name,t('connected'))+`<section class="company-banner"><div><p class="eyebrow">${esc(data.me.display_name)}</p><h2>${t(data.me.role)}</h2><p>${t('nothingPending')}</p></div><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"></section><div class="stats"><div class="stat"><strong>${data.materials.filter(m=>m.published&&!m.trashed).length}</strong><small>${t('materials')}</small></div><div class="stat"><strong>${data.tasks.filter(task=>!task.done).length}</strong><small>${t('tasks')}</small></div><div class="stat"><strong>${data.progress.filter(p=>p.user_id===data.me.user_id).length}</strong><small>${t('done')}</small></div></div><div class="module-grid">${['courses','recipes','gallery','tasks','messages',...(lead()?['people','materials']:[])].map(k=>`<a class="module-link" href="#${k}"><span class="module-icon">${icon(k)}</span><h3>${t(k)}</h3></a>`).join('')}</div>`;}
+/* ===== Granos de café, medallas y ranking ===== */
+const GW={ru:{grains:'Мои зёрна',grainsHint:'10 зёрен за урок, +5 за тест без ошибок, +50 за пройденный курс',medals:'Медали',ranking:'Рейтинг недели',rankingAll:'За всё время',week:'неделя',total:'всего',you:'вы',noRank:'Рейтинг появится, когда команда начнёт проходить уроки.',plus:'зёрен',
+ m:{first:['Первая чашка','Пройти первый курс'],perfect:['Отличник','3 теста без ошибок'],fast:['Быстрый старт','3 урока за один день'],path:['Маршрут пройден','Пройти маршрут целиком'],five:['Марафонец','Пройти 5 курсов']}},
+ es:{grains:'Mis granos',grainsHint:'10 granos por lección, +5 por test perfecto, +50 por curso terminado',medals:'Medallas',ranking:'Ranking de la semana',rankingAll:'Total',week:'semana',total:'total',you:'vos',noRank:'El ranking aparece cuando el equipo empiece las lecciones.',plus:'granos',
+ m:{first:['Primera taza','Terminar el primer curso'],perfect:['Excelencia','3 tests sin errores'],fast:['Arranque rápido','3 lecciones en un día'],path:['Ruta completa','Terminar una ruta entera'],five:['Maratonista','Terminar 5 cursos']}}};
+const gt=k=>GW[lang][k]||k;
+let rankMode='week';
+function myMedals(){
+ const mine=(data.lessonProgress||[]).filter(p=>p.user_id===data.me.user_id&&p.passed);
+ const courses=data.materials.filter(m=>m.kind==='courses'&&!m.trashed);const finished=courses.filter(c=>coursePct(c.id)>=100).length;
+ const perfect=mine.filter(p=>p.total>0&&p.score===p.total).length;
+ const byDay={};mine.forEach(p=>{const k=String(p.completed_at).slice(0,10);byDay[k]=(byDay[k]||0)+1;});
+ const fast=Object.values(byDay).some(v=>v>=3);const path=(data.paths||[]).some(p=>pathCourses(p).length&&pathPct(p)>=100);
+ return [['first','☕',finished>=1],['perfect','★',perfect>=3],['fast','⚡',fast],['path','🏁',path],['five','🏆',finished>=5]];
+}
+function grainsSection(){
+ const board=(data.board||[]).slice();const mine=board.find(b=>b.user_id===data.me.user_id);
+ const key=rankMode==='week'?'week':'total';board.sort((a,b)=>b[key]-a[key]);const top=board.filter(b=>b[key]>0).slice(0,5);
+ const showMine=!lead();const medals=myMedals();
+ return `<section class="gr-section">${showMine?`<div class="gr-mine"><div class="gr-bean" aria-hidden="true"><svg viewBox="0 0 40 52"><ellipse cx="20" cy="26" rx="17" ry="23"/><path d="M20 5c-7 9 7 17 0 42"/></svg></div><div><small>${gt('grains')}</small><strong class="gr-count" data-count="${mine?.total||0}">${mine?.total||0}</strong><span class="gr-hint">${gt('grainsHint')}</span></div></div>
+ <div class="gr-medals"><h3>${gt('medals')}</h3><div class="gr-medal-row">${medals.map(([k,ic,ok],i)=>`<div class="gr-medal ${ok?'won':''}" style="--i:${i}" title="${esc(gt('m')[k][1])}"><span>${ic}</span><small>${esc(gt('m')[k][0])}</small></div>`).join('')}</div></div>`:''}
+ <div class="gr-rank"><div class="gr-rank-head"><h3>${rankMode==='week'?gt('ranking'):gt('rankingAll')}</h3><div class="gr-switch"><button data-rank="week" class="${rankMode==='week'?'on':''}">${gt('week')}</button><button data-rank="total" class="${rankMode==='total'?'on':''}">${gt('total')}</button></div></div>
+ ${top.length?`<ol class="gr-list">${top.map((b,i)=>`<li class="${b.user_id===data.me.user_id?'me':''}" style="--i:${i}"><span class="gr-pos">${['🥇','🥈','🥉'][i]||i+1}</span><span class="gr-name">${esc(b.display_name)}${b.user_id===data.me.user_id?` <em>(${gt('you')})</em>`:''}</span><b>${b[key]}</b></li>`).join('')}</ol>`:`<p class="empty">${gt('noRank')}</p>`}</div></section>`;
+}
+function grainToast(points){
+ const el=document.createElement('div');el.className='gr-toast';el.innerHTML=`<span>+${points}</span> ${gt('plus')}`;document.body.append(el);setTimeout(()=>el.remove(),2200);
+}
+function countUp(){document.querySelectorAll('.gr-count').forEach(el=>{const end=Number(el.dataset.count)||0;if(!end||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/900);el.textContent=Math.round(end*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);});}
+function homeView(){return heading(lead()?t('home'):data.me.display_name,t('connected'))+`<section class="company-banner"><div><p class="eyebrow">${esc(data.me.display_name)}</p><h2>${t(data.me.role)}</h2><p>${t('nothingPending')}</p></div><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"></section><div class="stats"><div class="stat"><strong>${data.materials.filter(m=>m.published&&!m.trashed).length}</strong><small>${t('materials')}</small></div><div class="stat"><strong>${data.tasks.filter(task=>!task.done).length}</strong><small>${t('tasks')}</small></div><div class="stat"><strong>${data.progress.filter(p=>p.user_id===data.me.user_id).length}</strong><small>${t('done')}</small></div></div>${grainsSection()}<div class="module-grid">${['courses','recipes','gallery','tasks','messages',...(lead()?['people','materials']:[])].map(k=>`<a class="module-link" href="#${k}"><span class="module-icon">${icon(k)}</span><h3>${t(k)}</h3></a>`).join('')}</div>`;}
 /* ===== Cursos con lecciones, tests y tacita ===== */
 const CW={
  ru:{lessons:'Уроки',lesson:'Урок',noLessons:'В этом курсе пока нет уроков.',addLesson:'Добавить урок',editLesson:'Изменить урок',question:'Вопрос',option:'Вариант ответа',correct:'Верный',addQuestion:'+ Вопрос',finish:'Завершить урок',check:'Проверить ответы',passed:'Урок пройден',failed:'Нужно 70 % верных ответов. Попробуйте ещё раз.',score:'Верно',of:'из',cupDone:'Курс пройден! Отличная работа.',progress:'Прогресс',position:'Порядок',remove:'Удалить',newCourse:'Создать курс',courseTitle:'Название курса',startCourse:'Открыть курс',next:'Следующий урок',quizHelp:'Отметьте верный вариант. Без вопросов урок засчитывается при прочтении. При изменении отметьте верные ответы заново.',deleteSure:'Удалить этот урок?'},
@@ -176,6 +205,7 @@ async function openLesson(id){
   const r=result.data;const status=form.querySelector('[role=status]');
   status.textContent=(r.total?`${ct('score')}: ${r.score} ${ct('of')} ${r.total}. `:'')+(r.passed?ct('passed'):ct('failed'));
   status.className=r.passed?'cr-ok':'cr-bad';
+  if(r.passed&&!lessonDone(l.id))grainToast(10+(r.total>0&&r.score===r.total?5:0));
   if(!r.passed){button.disabled=false;form.classList.remove('shake');void form.offsetWidth;form.classList.add('shake');return;}
   await load(true);const after=coursePct(l.course_id);
   setTimeout(()=>openCourse(l.course_id,before<100&&after>=100),700);
@@ -323,6 +353,8 @@ function bind(){
  document.querySelector('#page-back').onclick=()=>{if(trail.length>1){trail.pop();location.hash=trail.pop()||'home';}else location.hash='home';};
  document.querySelector('#new-person')?.addEventListener('click',createPerson);document.querySelector('#upload')?.addEventListener('click',uploadDialog);document.querySelector('#new-task')?.addEventListener('click',createTask);
  document.querySelector('#new-course')?.addEventListener('click',newCourse);
+ document.querySelectorAll('[data-rank]').forEach(b=>b.onclick=()=>{rankMode=b.dataset.rank;render();});
+ countUp();
  document.querySelector('[name=rp-area]')?.addEventListener('change',e=>{reportArea=e.target.value;render();});
  document.querySelector('[name=rp-sort]')?.addEventListener('change',e=>{reportSort=e.target.value;render();});
  document.querySelector('#new-path')?.addEventListener('click',()=>pathEditor());

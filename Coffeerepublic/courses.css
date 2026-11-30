@@ -141,3 +141,35 @@
  .rp-course{grid-template-columns:1fr auto}.rp-course .rp-bar{grid-column:1/-1;grid-row:2}
 }
 @media (prefers-reduced-motion:reduce){.rp-kpi,.rp-person,.rp-course{animation:none;opacity:1}.rp-bar span{animation:none}}
+
+/* ===== Granos, medallas y ranking (01/12) ===== */
+.gr-section{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;margin:20px 0}
+.gr-mine,.gr-medals,.gr-rank{padding:18px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,#ffffff0a,transparent),var(--roast);animation:lv-rise .55s var(--ease,ease) both}
+.gr-mine{display:flex;gap:16px;align-items:center;background:radial-gradient(120% 140% at 0% 0%,#c48a4a33,transparent 60%),var(--roast)}
+.gr-bean{width:58px;flex:none;animation:gr-bean 3.2s ease-in-out infinite}
+.gr-bean svg{width:100%;overflow:visible}.gr-bean ellipse{fill:#6b3a1c;stroke:#c48a4a;stroke-width:2}.gr-bean path{fill:none;stroke:#2a160b;stroke-width:3;stroke-linecap:round}
+@keyframes gr-bean{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg) translateY(-3px)}}
+.gr-mine small{display:block;color:var(--milk)}.gr-count{display:block;font-size:42px;line-height:1.1;color:var(--gold)}.gr-hint{display:block;font-size:13px;color:var(--milk);margin-top:4px}
+.gr-medals{grid-column:1}.gr-medals h3,.gr-rank h3{margin:0 0 12px;font-size:17px}
+.gr-medal-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.gr-medal{display:grid;justify-items:center;gap:6px;text-align:center;opacity:0;animation:lv-pop .5s var(--spring,ease) both;animation-delay:calc(.2s + var(--i)*80ms)}
+.gr-medal span{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#ffffff0d;border:2px dashed #ffffff26;filter:grayscale(1);opacity:.45}
+.gr-medal small{font-size:12px!important;line-height:1.3;color:var(--milk)}
+.gr-medal.won span{filter:none;opacity:1;border:2px solid var(--gold);background:radial-gradient(circle,#e7b86540,#e7b86510);box-shadow:0 0 18px -4px var(--gold);animation:gr-shine 3s ease-in-out infinite}
+.gr-medal.won small{color:var(--cream)}
+@keyframes gr-shine{50%{box-shadow:0 0 26px -2px var(--gold)}}
+.gr-rank{grid-column:2;grid-row:1/span 2}
+.gr-rank-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.gr-rank-head h3{margin:0}
+.gr-switch{display:flex;border:1px solid var(--line);border-radius:99px;padding:3px}.gr-switch button{border:0;background:none;padding:6px 12px!important;border-radius:99px;font-size:13px!important;color:var(--milk)}
+.gr-switch button.on{background:var(--gold);color:#241a14}
+.gr-list{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.gr-list li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#ffffff08;opacity:0;animation:lv-slide .45s var(--ease,ease) forwards;animation-delay:calc(var(--i)*70ms)}
+.gr-list li.me{background:#e7b8651f;outline:1px solid var(--gold)}
+.gr-pos{width:30px;text-align:center;font-size:20px;font-weight:700}.gr-name{flex:1;min-width:0}.gr-name em{color:var(--gold);font-style:normal}
+.gr-list b{color:var(--gold);font-size:18px}
+.gr-toast{position:fixed;z-index:60;left:50%;bottom:90px;transform:translateX(-50%);padding:12px 20px;border-radius:99px;background:var(--gold);color:#241a14;font-weight:700;font-size:16px;box-shadow:0 14px 30px -8px #000c;animation:gr-toast 2.2s cubic-bezier(.2,.9,.2,1) forwards}
+.gr-toast span{font-size:20px}
+@keyframes gr-toast{0%{opacity:0;transform:translate(-50%,30px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.05)}25%{transform:translate(-50%,0) scale(1)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-40px)}}
+@media (max-width:860px){.gr-section{grid-template-columns:1fr}.gr-medals,.gr-rank{grid-column:auto;grid-row:auto}}
+@media (max-width:420px){.gr-medal-row{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}}
+@media (prefers-reduced-motion:reduce){.gr-bean,.gr-medal.won span{animation:none}.gr-medal,.gr-list li{animation:none;opacity:1}}
