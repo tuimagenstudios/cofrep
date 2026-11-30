@@ -65,6 +65,7 @@ async function load(silent=false){
   const [lessons,lessonProgress,paths]=await Promise.all([sb.from('coffee_lessons').select('*').order('position'),sb.from('coffee_lesson_progress').select('*'),sb.from('coffee_paths').select('*').order('created_at')]);result.paths=paths.error?[]:paths.data;
   const board=await sb.rpc('coffee_leaderboard');result.board=board.error?[]:board.data;
   const [news,seen]=await Promise.all([sb.from('coffee_news').select('*').order('created_at',{ascending:false}).limit(100),sb.from('coffee_news_seen').select('*')]);result.news=news.error?[]:news.data;result.newsSeen=seen.error?[]:seen.data;
+  const [onbSteps,onbDone]=await Promise.all([sb.from('coffee_onboarding_steps').select('*').order('day').order('position'),sb.from('coffee_onboarding_done').select('*')]);result.onbSteps=onbSteps.error?[]:onbSteps.data;result.onbDone=onbDone.error?[]:onbDone.data;
   result.lessons=lessons.error?[]:lessons.data;result.lessonProgress=lessonProgress.error?[]:lessonProgress.data;
   // Si nada cambió desde la última carga, no redibujar (evita parpadeos y animaciones repetidas).
   const signature=JSON.stringify(result);if(silent&&signature===lastSignature){return;}lastSignature=signature;
@@ -73,7 +74,7 @@ async function load(silent=false){
 }
 function heading(title,sub=''){return `<div class="intro"><p class="eyebrow">КОФЕ РЕПАБЛИК</p><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>`;}
 function avatar(member,large=false){return `<span class="avatar ${large?'large':''}" ${member.photo_path?`data-avatar="${esc(member.photo_path)}"`:''}>${esc(member.display_name[0])}</span>`;}
-function peopleCards(){return data.people.map(p=>`<article class="card person-card">${avatar(p)}<h3>${esc(p.display_name)}</h3><p>${t(p.role)} · ${t(p.area)}</p><span class="access-badge ${p.active?'enabled':''}">${t(p.active?'active':'inactive')}</span>${lead()?`<button class="access-toggle ${p.active?'enabled':''}" role="switch" aria-checked="${p.active}" data-active="${p.user_id}"><span class="switch-track"><span></span></span>${t(p.active?'active':'inactive')}</button><div class="person-actions"><button data-permissions="${p.user_id}">${t('changeAccess')}</button><button class="textbutton" data-thread="${p.user_id}">${t('messages')}</button><button class="textbutton" data-set-password="${p.user_id}">${t('setPassword')}</button></div>`:''}</article>`).join('');}
+function peopleCards(){return data.people.map(p=>`<article class="card person-card">${avatar(p)}<h3>${esc(p.display_name)}</h3><p>${t(p.role)} · ${t(p.area)}</p><span class="access-badge ${p.active?'enabled':''}">${t(p.active?'active':'inactive')}</span>${onbBadge(p)}${lead()?`<button class="access-toggle ${p.active?'enabled':''}" role="switch" aria-checked="${p.active}" data-active="${p.user_id}"><span class="switch-track"><span></span></span>${t(p.active?'active':'inactive')}</button><div class="person-actions"><button data-permissions="${p.user_id}">${t('changeAccess')}</button><button class="textbutton" data-thread="${p.user_id}">${t('messages')}</button><button class="textbutton" data-set-password="${p.user_id}">${t('setPassword')}</button></div>`:''}</article>`).join('');}
 function materialsView(kind){
  const manage=can('content');const rows=data.materials.filter(m=>!m.trashed&&(!kind||m.kind===kind));
  return heading(kind?materialNames[lang][kind]:t('materials'))+(manage?`<button class="primary" id="upload">+ ${t('upload')}</button>`:'')+`<div class="gallery-grid">${rows.map(m=>`<article class="gallery-card">${m.object_path&&/\.(png|jpe?g|webp)$/i.test(m.filename||'')?`<button class="gallery-cover" data-open="${m.id}"><img class="material-thumbnail" data-image="${esc(m.object_path)}" alt="${esc(m.title)}"></button>`:m.kind==='gallery'?`<button class="gallery-cover video-cover" data-open="${m.id}"><span>▷</span><small>${esc(m.filename||'')}</small></button>`:''}<div class="gallery-card-body"><span class="tag">${materialNames[lang][m.kind]}${!m.published?' · '+t('draft'):''}</span><h2>${esc(m.title)}</h2><div class="gallery-card-actions"><button data-open="${m.id}">${t('open')}</button>${m.object_path?`<button class="textbutton" data-download="${m.id}">${t('download')}</button>`:''}${manage?`<button class="textbutton" data-material-trash="${m.id}">${t('trash')}</button>`:''}</div></div></article>`).join('')||`<div class="notice"><p>${t('empty')}</p></div>`}</div>`;
@@ -230,7 +231,57 @@ function bindCertEditor(){
  form.querySelector('#cert-reset').onclick=()=>{['heading','confirms','passed','extra','signName','signLabel'].forEach(k=>form.elements[k].value=CC.ru[k]||'');form.elements.signLabel.value=CC.ru.sign;form.elements.stamp.checked=true;refreshCertPreview(form);};
  form.onsubmit=async e=>{e.preventDefault();const st=form.querySelector('[role=status]');const r=await sb.rpc('coffee_save_certificate',{cert:readCertForm(form)});if(r.error){st.textContent=t('error');return;}data.settings.certificate=readCertForm(form);st.textContent=t('saved');};
 }
-function homeView(){return heading(lead()?t('home'):data.me.display_name,t('connected'))+newsStrip()+`<section class="company-banner"><div><p class="eyebrow">${esc(data.me.display_name)}</p><h2>${t(data.me.role)}</h2><p>${t('nothingPending')}</p></div><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"></section><div class="stats"><div class="stat"><strong>${data.materials.filter(m=>m.published&&!m.trashed).length}</strong><small>${t('materials')}</small></div><div class="stat"><strong>${data.tasks.filter(task=>!task.done).length}</strong><small>${t('tasks')}</small></div><div class="stat"><strong>${data.progress.filter(p=>p.user_id===data.me.user_id).length}</strong><small>${t('done')}</small></div></div>${grainsSection()}<div class="module-grid">${['courses','recipes','gallery','tasks','messages',...(lead()?['people','materials']:[])].map(k=>`<a class="module-link" href="#${k}"><span class="module-icon">${icon(k)}</span><h3>${t(k)}</h3></a>`).join('')}</div>`;}
+/* ===== Plan de ingreso (adaptación) para empleados nuevos ===== */
+const OW={title:'Мой план адаптации',day:'День',today:'сегодня',ahead:'впереди',plan:'План адаптации',editPlan:'План адаптации',addStep:'Добавить шаг',stepTitle:'Что сделать',kind:'Тип шага',kCheck:'Отметить галочкой',kCourse:'Пройти курс',kPath:'Пройти маршрут',which:'Какой',daySel:'День',empty:'План пока пустой. Добавьте первый шаг.',remove:'Удалить',sure:'Удалить этот шаг?',finished:'План адаптации пройден! Добро пожаловать в команду.',open:'Открыть',progress:'Адаптация',hint:'Новый сотрудник видит план на главной, пока не выполнит все шаги. Курсы и маршруты отмечаются сами.'};
+const coursePctFor=(uid,id)=>{const ls=(data.lessons||[]).filter(l=>l.course_id===id);if(!ls.length)return 0;const ok=new Set((data.lessonProgress||[]).filter(x=>x.user_id===uid&&x.passed).map(x=>x.lesson_id));return Math.round(ls.filter(l=>ok.has(l.id)).length*100/ls.length);};
+const pathDoneFor=(uid,pid)=>{const p=(data.paths||[]).find(x=>x.id===pid);if(!p)return false;const cs=pathCourses(p);return cs.length>0&&cs.every(c=>coursePctFor(uid,c.id)>=100);};
+function onbStepsFor(member){return (data.onbSteps||[]).filter(s=>s.area==='all'||member.area==='all'||member.area===s.area).sort((a,b)=>a.day-b.day||a.position-b.position);}
+function onbStepDone(uid,s){if(s.kind==='course')return coursePctFor(uid,s.ref)>=100;if(s.kind==='path')return pathDoneFor(uid,s.ref);return (data.onbDone||[]).some(d=>d.user_id===uid&&d.step_id===s.id);}
+function onbStatus(member){const steps=onbStepsFor(member);const done=steps.filter(s=>onbStepDone(member.user_id,s)).length;return {steps,done,total:steps.length,pct:steps.length?Math.round(done*100/steps.length):0};}
+function onbDay(member){const start=new Date(member.created_at||Date.now()).getTime();return Math.max(1,Math.floor((Date.now()-start)/864e5)+1);}
+function onboardingSection(){
+ if(lead())return '';const st=onbStatus(data.me);if(!st.total)return '';
+ const key='coffee-onb-done-'+data.me.user_id;
+ if(st.done===st.total){if(localStorage.getItem(key))return '';return `<section class="ob-section ob-finished">${cupSvg(100,true)}<div><h2>${OW.finished}</h2><button class="primary" id="ob-close">OK</button></div></section>`;}
+ const today=onbDay(data.me);const days=[...new Set(st.steps.map(s=>s.day))];
+ return `<section class="ob-section"><div class="ob-head"><div><p class="eyebrow">${OW.day} ${today}</p><h2>${OW.title}</h2></div><div class="pt-ring" style="--p:${st.pct}"><span>${st.done}/${st.total}</span></div></div>
+ ${days.map(d=>`<div class="ob-day ${d<today?'past':d===today?'now':'ahead'}"><h3>${OW.day} ${d}${d===today?` · <em>${OW.today}</em>`:d>today?` · <em>${OW.ahead}</em>`:''}</h3><ul>${st.steps.filter(s=>s.day===d).map((s,i)=>{const ok=onbStepDone(data.me.user_id,s);const label=esc(s.title);
+  return `<li class="${ok?'ok':''}" style="--i:${i}">${s.kind==='check'?`<label class="ob-check"><input type="checkbox" data-onb="${s.id}" ${ok?'checked':''}><span>${label}</span></label>`:`<button class="ob-link" ${s.kind==='course'?`data-course="${s.ref}"`:`data-path="${s.ref}"`}><span class="ob-tick">${ok?'✓':s.kind==='course'?'☕':'🏁'}</span><span>${label}</span><b>${OW.open} →</b></button>`}${s.body?`<small>${esc(s.body)}</small>`:''}</li>`;}).join('')}</ul></div>`).join('')}</section>`;
+}
+async function toggleOnb(input){
+ input.disabled=true;const id=input.dataset.onb;
+ const r=input.checked?await sb.from('coffee_onboarding_done').insert({user_id:data.me.user_id,step_id:id}):await sb.from('coffee_onboarding_done').delete().eq('user_id',data.me.user_id).eq('step_id',id);
+ if(r.error&&r.error.code!=='23505'){input.checked=!input.checked;input.disabled=false;feedback(t('error'));return;}
+ await load(true);const st=onbStatus(data.me);if(st.total&&st.done===st.total)setTimeout(()=>celebrate(document.querySelector('.ob-finished')||document),200);
+}
+function onbEditor(){
+ const steps=(data.onbSteps||[]).slice().sort((a,b)=>a.day-b.day||a.position-b.position);
+ const name=s=>s.kind==='course'?(data.materials.find(m=>m.id===s.ref)?.title||'—'):s.kind==='path'?((data.paths||[]).find(p=>p.id===s.ref)?.title||'—'):'';
+ show(`<h2>${OW.plan}</h2><p class="muted">${OW.hint}</p><ol class="ob-edit-list">${steps.map(s=>`<li><span class="ob-daytag">${OW.day} ${s.day}</span><span class="ob-edit-text"><strong>${esc(s.title)}</strong><small>${s.kind==='check'?OW.kCheck:s.kind==='course'?OW.kCourse+': '+esc(name(s)):OW.kPath+': '+esc(name(s))}${s.area!=='all'?' · '+t(s.area):''}</small></span><button class="textbutton" data-onb-edit="${s.id}" aria-label="Изменить">✎</button></li>`).join('')||`<li class="empty">${OW.empty}</li>`}</ol><button class="primary" id="onb-add">+ ${OW.addStep}</button>`);
+ dialog.querySelector('#onb-add').onclick=()=>onbStepForm();
+ dialog.querySelectorAll('[data-onb-edit]').forEach(b=>b.onclick=()=>onbStepForm(b.dataset.onbEdit));
+}
+function onbStepForm(id){
+ const s=id?(data.onbSteps||[]).find(x=>x.id===id):null;const courses=data.materials.filter(m=>m.kind==='courses'&&!m.trashed),paths=data.paths||[];
+ show(`<h2>${OW.addStep}</h2><form class="access-form"><label class="field">${OW.daySel}<input name="day" type="number" min="1" max="60" value="${s?.day||1}" required></label>${field('title',OW.stepTitle,'text',s?.title||'')}
+ <label class="field">${t('body')}<textarea name="body" rows="2" maxlength="2000">${esc(s?.body||'')}</textarea></label>
+ <label class="field">${OW.kind}${select('kind',[['check',OW.kCheck],['course',OW.kCourse],['path',OW.kPath]],s?.kind||'check')}</label>
+ <label class="field ob-ref" data-for="course">${OW.which}${select('course',courses.map(c=>[c.id,c.title]),s?.kind==='course'?s.ref:'')}</label>
+ <label class="field ob-ref" data-for="path">${OW.which}${select('path',paths.map(p=>[p.id,p.title]),s?.kind==='path'?s.ref:'')}</label>
+ <label class="field">${t('area')}${select('area',(lead()||data.me.area==='all'?['all','bar','kitchen']:[data.me.area]).map(k=>[k,t(k)]),s?.area||'all')}</label>
+ <p role="status"></p><button class="primary">${t('save')}</button>${s?` <button type="button" class="textbutton" id="onb-del">${OW.remove}</button>`:''} <button type="button" class="textbutton" id="onb-back">← ${t('back')}</button></form>`);
+ const form=dialog.querySelector('form');const sync=()=>form.querySelectorAll('.ob-ref').forEach(l=>l.hidden=l.dataset.for!==form.elements.kind.value);sync();form.elements.kind.onchange=sync;
+ form.querySelector('#onb-back').onclick=()=>onbEditor();
+ form.querySelector('#onb-del')?.addEventListener('click',async()=>{if(!confirm(OW.sure))return;const r=await sb.rpc('coffee_delete_onboarding_step',{step_id:s.id});if(r.error){form.querySelector('[role=status]').textContent=t('error');return;}await load(true);onbEditor();});
+ form.onsubmit=async e=>{e.preventDefault();const k=form.elements.kind.value;const ref=k==='course'?form.elements.course.value:k==='path'?form.elements.path.value:null;
+  if(k!=='check'&&!ref){form.querySelector('[role=status]').textContent=OW.which+'?';return;}
+  const day=Number(form.elements.day.value)||1;const pos=(data.onbSteps||[]).filter(x=>x.day===day&&x.id!==s?.id).length+1;
+  const r=await sb.rpc('coffee_save_onboarding_step',{step_id:s?.id||null,step_day:day,step_position:s?.position||pos,step_title:form.elements.title.value,step_body:form.elements.body.value,step_area:form.elements.area.value,step_kind:k,step_ref:ref||null});
+  if(r.error){form.querySelector('[role=status]').textContent=t('error');return;}await load(true);onbEditor();};
+}
+function onbBadge(p){if(['owner','director'].includes(p.role))return '';const st=onbStatus(p);if(!st.total||st.done===st.total)return '';return `<div class="ob-badge"><span>${OW.progress} ${st.done}/${st.total}</span><div class="rp-bar"><span style="--w:${st.pct}%"></span></div></div>`;}
+
+function homeView(){return heading(lead()?t('home'):data.me.display_name,t('connected'))+onboardingSection()+newsStrip()+`<section class="company-banner"><div><p class="eyebrow">${esc(data.me.display_name)}</p><h2>${t(data.me.role)}</h2><p>${t('nothingPending')}</p></div><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"></section><div class="stats"><div class="stat"><strong>${data.materials.filter(m=>m.published&&!m.trashed).length}</strong><small>${t('materials')}</small></div><div class="stat"><strong>${data.tasks.filter(task=>!task.done).length}</strong><small>${t('tasks')}</small></div><div class="stat"><strong>${data.progress.filter(p=>p.user_id===data.me.user_id).length}</strong><small>${t('done')}</small></div></div>${grainsSection()}<div class="module-grid">${['courses','recipes','gallery','tasks','messages',...(lead()?['people','materials']:[])].map(k=>`<a class="module-link" href="#${k}"><span class="module-icon">${icon(k)}</span><h3>${t(k)}</h3></a>`).join('')}</div>`;}
 /* ===== Cursos con lecciones, tests y tacita ===== */
 const CW={
  ru:{lessons:'Уроки',lesson:'Урок',noLessons:'В этом курсе пока нет уроков.',addLesson:'Добавить урок',editLesson:'Изменить урок',question:'Вопрос',option:'Вариант ответа',correct:'Верный',addQuestion:'+ Вопрос',finish:'Завершить урок',check:'Проверить ответы',passed:'Урок пройден',failed:'Нужно 70 % верных ответов. Попробуйте ещё раз.',score:'Верно',of:'из',cupDone:'Курс пройден! Отличная работа.',progress:'Прогресс',position:'Порядок',remove:'Удалить',newCourse:'Создать курс',courseTitle:'Название курса',startCourse:'Открыть курс',next:'Следующий урок',quizHelp:'Отметьте верный вариант. Без вопросов урок засчитывается при прочтении. При изменении отметьте верные ответы заново.',deleteSure:'Удалить этот урок?'},
@@ -420,7 +471,7 @@ function reportsView(){
 function view(){
  switch(page()){
  case 'home':return homeView();case 'profile':return profileView();case 'gallery':return materialsView('gallery');case 'courses':return coursesView();case 'recipes':return materialsView('recipes');case 'materials':return can('content')?materialsView():homeView();
- case 'people':return lead()?heading(t('people'))+`<button id="new-person" class="primary">+ ${t('newPerson')}</button><div class="grid" style="margin-top:24px">${peopleCards()}</div><div class="sectionhead"><h2>${t('pending')}</h2></div><div class="list">${data.pending.map(p=>`<div class="task"><span><strong>${esc(p.display_name)}</strong><br><small>${esc(p.email)} · ${t(p.role)}</small></span><button class="textbutton" data-set-password-email="${esc(p.email)}">${t('setPassword')}</button></div>`).join('')||`<p class="empty">${t('empty')}</p>`}</div>`:homeView();
+ case 'people':return lead()?heading(t('people'))+`<button id="new-person" class="primary">+ ${t('newPerson')}</button> <button id="onb-plan">🧭 ${OW.editPlan}</button><div class="grid" style="margin-top:24px">${peopleCards()}</div><div class="sectionhead"><h2>${t('pending')}</h2></div><div class="list">${data.pending.map(p=>`<div class="task"><span><strong>${esc(p.display_name)}</strong><br><small>${esc(p.email)} · ${t(p.role)}</small></span><button class="textbutton" data-set-password-email="${esc(p.email)}">${t('setPassword')}</button></div>`).join('')||`<p class="empty">${t('empty')}</p>`}</div>`:homeView();
  case 'news':return newsView();case 'tasks':return tasksView();case 'messages':return messagesView();
  case 'reports':return can('reports')?reportsView():homeView();
  case 'settings':return lead()?heading(t('settings'))+`<form id="settings-form" class="notice">${field('whatsapp',t('whatsapp'),'tel',data.settings.whatsapp).replace(' required','')}<button class="primary">${t('save')}</button></form>`+certEditorHtml():homeView();default:return homeView();
@@ -475,6 +526,9 @@ function bind(){
  document.querySelector('#new-person')?.addEventListener('click',createPerson);document.querySelector('#upload')?.addEventListener('click',uploadDialog);document.querySelector('#new-task')?.addEventListener('click',createTask);
  document.querySelector('#new-course')?.addEventListener('click',newCourse);
  bindCertEditor();
+ document.querySelector('#onb-plan')?.addEventListener('click',onbEditor);
+ document.querySelectorAll('[data-onb]').forEach(i=>i.onchange=()=>toggleOnb(i));
+ document.querySelector('#ob-close')?.addEventListener('click',()=>{localStorage.setItem('coffee-onb-done-'+data.me.user_id,'1');render();});
  document.querySelectorAll('.cc-item[data-cert]').forEach(b=>b.onclick=()=>showCertificate(b.dataset.cert));
  document.querySelector('#add-news')?.addEventListener('click',()=>newsEditor());
  document.querySelectorAll('[data-news-edit]').forEach(b=>b.onclick=()=>newsEditor(b.dataset.newsEdit));
