@@ -253,3 +253,103 @@ html[data-theme=light] .lv-brand img,html[data-theme=light] .lv-brand-m img,html
 /* 01/12: máximo 5 secciones en la barra inferior del celular; el resto está en el menú ☰ */
 @media (max-width:680px){nav a:nth-child(n+6){display:none!important}nav a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media (max-width:680px){nav a{font-size:11.5px!important;letter-spacing:-.2px;padding-left:2px!important;padding-right:2px!important}}
+
+/* ======================================================================
+   MODO CLARO completo (01/12): contraste, superficies, sombras y logo.
+   El modo oscuro no se toca: todo va bajo html[data-theme=light].
+   ====================================================================== */
+html[data-theme=light]{
+ --espresso:#f3ebdf;
+ --roast:#fffcf7;
+ --latte:#ece0cd;
+ --cream:#2e1f15;
+ --milk:#6b5644;
+ --gold:#8a5a1c;
+ --line:#e2d3bd;
+ --control:#f6eee2;
+ --good:#3f6b34;
+ --muted:#7a6550;
+ --glow:#8a5a1c26;
+ --track:#5a301822;
+ --soft:#5a30180a;
+ --soft-2:#5a301814;
+ --shadow-sm:0 1px 2px #5a301814,0 2px 8px -2px #5a30181a;
+ --shadow-md:0 1px 2px #5a301814,0 10px 28px -12px #5a301840;
+}
+html[data-theme=light] body{background:var(--espresso)}
+html[data-theme=light] body::before{background:radial-gradient(40% 35% at 15% 10%,#e7b86522,transparent 70%),radial-gradient(35% 30% at 90% 85%,#c48a4a12,transparent 70%)}
+
+/* Logo: versión bronce, sin sombra oscura */
+html[data-theme=light] .lv-brand img,html[data-theme=light] .lv-brand-m img,html[data-theme=light] .lv-drawer-logo{content:url("./assets/logo-bronce.svg");filter:none!important}
+
+/* Menú lateral diferenciado de la página */
+html[data-theme=light] .sidebar{background:#f8f1e6;border-right:1px solid var(--line)}
+html[data-theme=light] nav a{color:var(--milk)}
+html[data-theme=light] nav a.active,html[data-theme=light] nav a:hover{background:#fffcf7;color:var(--cream);box-shadow:var(--shadow-sm)}
+html[data-theme=light] .navicon,html[data-theme=light] .module-icon,html[data-theme=light] .lv-drawer-ic{color:var(--gold)}
+@media (max-width:680px){html[data-theme=light] nav{background:color-mix(in srgb,#fffcf7 92%,transparent)!important;border-top:1px solid var(--line)}}
+
+/* Superficies: tarjetas blancas cálidas con borde y sombra suave */
+html[data-theme=light] :is(.card,.module-link,.stat,.company-banner,.gallery-card,.notice,.photo-section,.conversation,.thread-list,.tablewrap,.cr-course-open,.pt-card,.nw-card,.rp-kpi,.rp-person,.gr-mine,.gr-medals,.gr-rank,.ob-section,.private-login-card,.lv-drawer){background-color:var(--roast);background-image:none;border:1px solid var(--line);box-shadow:var(--shadow-md)}
+html[data-theme=light] .cr-course-open{background:radial-gradient(120% 140% at 0% 0%,#e7b86514,transparent 55%),var(--roast)}
+html[data-theme=light] .pt-card,html[data-theme=light] .gr-mine{background:radial-gradient(120% 140% at 100% 0%,#e7b8651a,transparent 55%),var(--roast)}
+html[data-theme=light] .ob-section,html[data-theme=light] .nw-card.pinned{background:radial-gradient(120% 120% at 0% 0%,#e7b8651c,transparent 60%),var(--roast);border-color:#d9b98a}
+@media (hover:hover){html[data-theme=light] :is(.module-link,.card,.gallery-card,.stat,.cr-course-open,.pt-card,.nw-card,.rp-person):hover{border-color:var(--gold);box-shadow:0 2px 4px #5a301814,0 18px 36px -14px #5a301859}}
+html[data-theme=light] .module-link::after,html[data-theme=light] .card::after,html[data-theme=light] .gallery-card::after{background:linear-gradient(115deg,transparent 30%,#ffffff99 50%,transparent 70%)}
+html[data-theme=light] .lv-tilt::after{background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),#e7b86522,transparent 60%)!important}
+
+/* Bloques internos que en oscuro eran blanco transparente */
+html[data-theme=light] :is(.cr-lessons li>button:first-child,.ob-check,.ob-link,.gr-list li,.rp-course,.pt-steps button,.nw-who li,.cc-item,.ob-edit-list li,.pt-pick-row,.cr-option,.task,.lv-drawer-ic,.module-icon,.thread-choice){background:var(--soft)}
+html[data-theme=light] :is(.cr-option:hover,.cr-lessons li>button:first-child:hover,.pt-steps button:hover:not(:disabled)){background:var(--soft-2)}
+html[data-theme=light] .cr-option:has(input:checked),html[data-theme=light] .gr-list li.me,html[data-theme=light] .pt-steps li.current button{background:#e7b8652e}
+
+/* Barras, anillos, puntos y medallas */
+html[data-theme=light] :is(.cr-bar,.rp-bar){background:var(--track)}
+html[data-theme=light] .pt-ring{background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--track) 0)}
+html[data-theme=light] .pt-ring::before{background:var(--roast)}
+html[data-theme=light] .pt-chain b{background:var(--track)}
+html[data-theme=light] .pt-dot{background:#fffcf7;border-color:#c9b497}
+html[data-theme=light] .pt-dot.done{background:var(--gold);border-color:var(--gold)}
+html[data-theme=light] .pt-num,html[data-theme=light] .cr-num{background:var(--soft-2);color:var(--cream)}
+html[data-theme=light] .gr-medal span{background:var(--soft);border-color:#c9b497}
+html[data-theme=light] .gr-medal.won span{background:radial-gradient(circle,#e7b86555,#e7b86522);border-color:var(--gold);box-shadow:0 0 14px -4px var(--gold)}
+html[data-theme=light] .gr-switch{border-color:var(--line)}
+html[data-theme=light] .gr-switch button.on{color:#fff}
+
+/* Botones */
+html[data-theme=light] .primary,html[data-theme=light] .btn{background:linear-gradient(180deg,#9c6a28,#7f5119);color:#fff;border-color:#7f5119;box-shadow:0 6px 16px -8px #7f5119}
+html[data-theme=light] .primary::after{background:linear-gradient(115deg,transparent 35%,#ffffff40 50%,transparent 65%)}
+html[data-theme=light] button:not(.primary):not(.textbutton):not(.lv-burger):not(.cr-course-open):not(.pt-card):not(.ob-link):not(.cc-item):not(.cr-option){background:#fffcf7;border-color:var(--line);color:var(--cream)}
+html[data-theme=light] .lv-burger{background:#fffcf7;border-color:var(--line)}
+html[data-theme=light] .lv-burger span{background:var(--cream)}
+html[data-theme=light] .textbutton,html[data-theme=light] .action-link{color:var(--gold)}
+html[data-theme=light] input,html[data-theme=light] select,html[data-theme=light] textarea{background:#fffcf7;border-color:#d6c4aa;color:var(--cream)}
+html[data-theme=light] input:focus,html[data-theme=light] select:focus,html[data-theme=light] textarea:focus{border-color:var(--gold);outline:2px solid #8a5a1c33}
+
+/* Etiquetas y estados */
+html[data-theme=light] .tag{background:#8a5a1c14;color:#6e4416;border-color:#d9b98a}
+html[data-theme=light] .rp-badge.late{background:#c2522e1f;color:#9c3d1c}
+html[data-theme=light] .rp-badge.star{background:#8a5a1c1f;color:#6e4416}
+html[data-theme=light] .rp-badge.ok{background:#3f6b341f;color:#2f5326}
+html[data-theme=light] .cr-ok,html[data-theme=light] .nw-ok{color:#2f6b2a!important}
+html[data-theme=light] .cr-bad,html[data-theme=light] .bk-warn{color:#a5401c!important}
+html[data-theme=light] .rp-person.late{border-left-color:#c2522e}
+
+/* Ventanas emergentes */
+html[data-theme=light] dialog{background:var(--roast);color:var(--cream);border:1px solid var(--line);box-shadow:0 24px 60px -20px #5a301866}
+html[data-theme=light] dialog::backdrop,html[data-theme=light] .lv-drawer-backdrop{background:#3a24164d}
+
+/* Barra superior */
+html[data-theme=light] .topbar{background:color-mix(in srgb,var(--espresso) 80%,transparent)}
+
+/* Menú ☰ cerrado: que su sombra no asome por el borde (en ambos temas) */
+.lv-drawer{visibility:hidden;transition:transform .45s cubic-bezier(.2,.9,.2,1),visibility 0s linear .45s}
+.lv-drawer-open .lv-drawer{visibility:visible;transition:transform .45s cubic-bezier(.2,.9,.2,1),visibility 0s}
+
+/* Taza y vasos */
+html[data-theme=light] .cr-body{fill:#fff;stroke:#6e4416}
+html[data-theme=light] .cr-handle{stroke:#e9dcc8}
+html[data-theme=light] .cr-saucer{fill:#efe3d0;stroke:#6e4416}
+html[data-theme=light] .cr-steam path{stroke:#b59a7c}
+html[data-theme=light] .company-banner img,html[data-theme=light] .private-login>img{filter:drop-shadow(0 10px 14px #5a301833)}
+html[data-theme=light] .company-banner::before{background:radial-gradient(circle,#e7b8652e,transparent 70%)}
