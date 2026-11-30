@@ -281,6 +281,22 @@ function onbStepForm(id){
 }
 function onbBadge(p){if(['owner','director'].includes(p.role))return '';const st=onbStatus(p);if(!st.total||st.done===st.total)return '';return `<div class="ob-badge"><span>${OW.progress} ${st.done}/${st.total}</span><div class="rp-bar"><span style="--w:${st.pct}%"></span></div></div>`;}
 
+
+/* ===== Copia de seguridad (Dirección): baja todos los datos en un archivo JSON ===== */
+const BK={title:'Резервная копия',text:'Скачивает все данные приложения в один файл: команда, курсы, уроки, прогресс, маршруты, новости, сообщения, задачи и настройки. Фото и видео остаются в облаке. Храните файл в надёжном месте.',btn:'Скачать резервную копию',last:'Последняя копия',never:'ещё не скачивали',remind:'Прошло больше месяца с последней копии. Скачайте новую.',done:'Копия скачана.'};
+const BK_TABLES=['coffee_members','coffee_materials','coffee_lessons','coffee_lesson_progress','coffee_paths','coffee_news','coffee_news_seen','coffee_messages','coffee_receipts','coffee_tasks','coffee_progress','coffee_onboarding_steps','coffee_onboarding_done','coffee_settings'];
+function backupHtml(){
+ const last=Number(localStorage.getItem('coffee-backup-at'))||0,days=last?Math.floor((Date.now()-last)/864e5):null;
+ return `<section class="notice bk-section"><h2>💾 ${BK.title}</h2><p class="muted">${BK.text}</p>${days===null||days>30?`<p class="bk-warn">⚠ ${BK.remind}</p>`:''}<p>${BK.last}: <b>${last?new Date(last).toLocaleDateString('ru-RU'):BK.never}</b></p><p role="status" id="bk-status"></p><button class="primary" id="bk-download">⬇ ${BK.btn}</button></section>`;
+}
+async function downloadBackup(btn){
+ btn.disabled=true;const st=document.querySelector('#bk-status');const out={app:'КОФЕ РЕПАБЛИК · Команда',exported_at:new Date().toISOString(),by:data.me.display_name,tables:{}};
+ try{
+  for(const name of BK_TABLES){st.textContent=name+'…';const rows=[];for(let from=0;;from+=1000){const r=await sb.from(name).select('*').range(from,from+999);if(r.error)throw r.error;rows.push(...r.data);if(r.data.length<1000)break;}out.tables[name]=rows;}
+  const blob=new Blob([JSON.stringify(out,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=window.URL.createObjectURL(blob);a.download=`kofe-republic-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>window.URL.revokeObjectURL(a.href),4000);
+  localStorage.setItem('coffee-backup-at',String(Date.now()));st.textContent=BK.done;
+ }catch(e){st.textContent=t('error');}finally{btn.disabled=false;}
+}
 function homeView(){return heading(lead()?t('home'):data.me.display_name,t('connected'))+onboardingSection()+newsStrip()+`<section class="company-banner"><div><p class="eyebrow">${esc(data.me.display_name)}</p><h2>${t(data.me.role)}</h2><p>${t('nothingPending')}</p></div><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"></section><div class="stats"><div class="stat"><strong>${data.materials.filter(m=>m.published&&!m.trashed).length}</strong><small>${t('materials')}</small></div><div class="stat"><strong>${data.tasks.filter(task=>!task.done).length}</strong><small>${t('tasks')}</small></div><div class="stat"><strong>${data.progress.filter(p=>p.user_id===data.me.user_id).length}</strong><small>${t('done')}</small></div></div>${grainsSection()}<div class="module-grid">${['courses','recipes','gallery','tasks','messages',...(lead()?['people','materials']:[])].map(k=>`<a class="module-link" href="#${k}"><span class="module-icon">${icon(k)}</span><h3>${t(k)}</h3></a>`).join('')}</div>`;}
 /* ===== Cursos con lecciones, tests y tacita ===== */
 const CW={
@@ -474,7 +490,7 @@ function view(){
  case 'people':return lead()?heading(t('people'))+`<button id="new-person" class="primary">+ ${t('newPerson')}</button> <button id="onb-plan">🧭 ${OW.editPlan}</button><div class="grid" style="margin-top:24px">${peopleCards()}</div><div class="sectionhead"><h2>${t('pending')}</h2></div><div class="list">${data.pending.map(p=>`<div class="task"><span><strong>${esc(p.display_name)}</strong><br><small>${esc(p.email)} · ${t(p.role)}</small></span></div>`).join('')||`<p class="empty">${t('empty')}</p>`}</div>`:homeView();
  case 'news':return newsView();case 'tasks':return tasksView();case 'messages':return messagesView();
  case 'reports':return can('reports')?reportsView():homeView();
- case 'settings':return lead()?heading(t('settings'))+`<form id="settings-form" class="notice">${field('whatsapp',t('whatsapp'),'tel',data.settings.whatsapp).replace(' required','')}<button class="primary">${t('save')}</button></form>`+certEditorHtml():homeView();default:return homeView();
+ case 'settings':return lead()?heading(t('settings'))+`<form id="settings-form" class="notice">${field('whatsapp',t('whatsapp'),'tel',data.settings.whatsapp).replace(' required','')}<button class="primary">${t('save')}</button></form>`+certEditorHtml()+backupHtml():homeView();default:return homeView();
  }
 }
 function render(){
@@ -516,6 +532,7 @@ function bind(){
  document.querySelector('#new-person')?.addEventListener('click',createPerson);document.querySelector('#upload')?.addEventListener('click',uploadDialog);document.querySelector('#new-task')?.addEventListener('click',createTask);
  document.querySelector('#new-course')?.addEventListener('click',newCourse);
  bindCertEditor();
+ document.querySelector('#bk-download')?.addEventListener('click',e=>downloadBackup(e.currentTarget));
  document.querySelector('#onb-plan')?.addEventListener('click',onbEditor);
  document.querySelectorAll('[data-onb]').forEach(i=>i.onchange=()=>toggleOnb(i));
  document.querySelector('#ob-close')?.addEventListener('click',()=>{localStorage.setItem('coffee-onb-done-'+data.me.user_id,'1');render();});

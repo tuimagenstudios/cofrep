@@ -248,3 +248,5 @@
 @media (max-width:680px){.ob-section{padding:16px}.ob-day li small{padding-left:14px}}
 @media (prefers-reduced-motion:reduce){.ob-day li{animation:none;opacity:1}}
 .ob-ref[hidden]{display:none!important}
+/* Copia de seguridad (01/12) */
+.bk-section{margin-top:22px}.bk-warn{color:#f0a37a;font-weight:600}
