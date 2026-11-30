@@ -1,0 +1,17 @@
+{
+  "name": "Creador PDF · COFREP",
+  "short_name": "Creador PDF",
+  "description": "Tu estudio de documentos: de un Word, PDF o texto a un PDF con diseño.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "background_color": "#141414",
+  "theme_color": "#141414",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
