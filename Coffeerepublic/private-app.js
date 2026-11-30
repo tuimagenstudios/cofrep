@@ -158,13 +158,14 @@ const CC={ru:{cert:'Сертификат',get:'Получить сертифик
  es:{cert:'Certificado',get:'Obtener certificado',mine:'Mis certificados',none:'Terminá una ruta completa y acá aparece tu certificado.',download:'Descargar',heading:'СЕРТИФИКАТ',confirms:'подтверждает, что',passed:'успешно прошёл(а) маршрут обучения',courses:'Курсов',date:'Дата',team:'КОФЕ РЕПАБЛИК · Команда',sign:'Руководство'}};
 const ccT=k=>CC[lang][k]||k;
 // El certificado se escribe siempre en ruso: es el documento oficial del equipo.
-const CR=CC.ru;
+const certText=()=>({...CC.ru,stamp:true,...(data?.settings?.certificate||{})});
 function pathDoneDate(p){
  const ids=new Set(pathCourses(p).flatMap(m=>(data.lessons||[]).filter(l=>l.course_id===m.id).map(l=>l.id)));
  const t=(data.lessonProgress||[]).filter(x=>x.user_id===data.me.user_id&&ids.has(x.lesson_id)).map(x=>new Date(x.completed_at).getTime()).filter(Number.isFinite);
  return new Date(t.length?Math.max(...t):Date.now());
 }
-async function drawCertificate(p){
+async function drawCertificate(p,preview){
+ const CR=certText(),who=preview?.name||data.me.display_name,pathTitle=preview?.path||p.title;
  const W=2000,H=1414,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
  const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#fbf4e8');bg.addColorStop(1,'#f1e2c9');g.fillStyle=bg;g.fillRect(0,0,W,H);
  // marco doble dorado
@@ -178,18 +179,20 @@ async function drawCertificate(p){
  center(CR.heading,480,'700 112px Georgia, serif','#3a2214');
  g.strokeStyle='#b8873f';g.lineWidth=3;g.beginPath();g.moveTo(W/2-260,515);g.lineTo(W/2+260,515);g.stroke();
  center(CR.confirms,600,'italic 40px Georgia, serif','#7a5233');
- center(data.me.display_name,720,'700 96px Georgia, serif','#2b1a10');
+ center(who,720,'700 96px Georgia, serif','#2b1a10');
  g.beginPath();g.moveTo(W/2-420,750);g.lineTo(W/2+420,750);g.strokeStyle='#d6b98c';g.lineWidth=2;g.stroke();
  center(CR.passed,830,'40px Georgia, serif','#7a5233');
- center('«'+p.title+'»',925,'700 62px Georgia, serif','#5a3018');
- const n=pathCourses(p).length,date=pathDoneDate(p).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+ center('«'+pathTitle+'»',925,'700 62px Georgia, serif','#5a3018');
+ const n=preview?3:pathCourses(p).length,date=(preview?new Date():pathDoneDate(p)).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
  center(`${CR.courses}: ${n} · ${CR.date}: ${date}`,1010,'34px Georgia, serif','#7a5233');
  // sello
- const sx=W-360,sy=H-330;g.save();g.translate(sx,sy);g.rotate(-.18);g.strokeStyle='#b8873f';g.lineWidth=6;g.beginPath();g.arc(0,0,120,0,7);g.stroke();g.lineWidth=2;g.beginPath();g.arc(0,0,100,0,7);g.stroke();
- g.font='64px Georgia';g.fillStyle='#b8873f';g.textAlign='center';g.textBaseline='middle';g.fillText('★',0,4);g.textBaseline='alphabetic';g.restore();
+ if(CR.stamp!==false){const sx=W-360,sy=H-330;g.save();g.translate(sx,sy);g.rotate(-.18);g.strokeStyle='#b8873f';g.lineWidth=6;g.beginPath();g.arc(0,0,120,0,7);g.stroke();g.lineWidth=2;g.beginPath();g.arc(0,0,100,0,7);g.stroke();
+ g.font='64px Georgia';g.fillStyle='#b8873f';g.textAlign='center';g.textBaseline='middle';g.fillText('★',0,4);g.textBaseline='alphabetic';g.restore();}
  // firma
  g.strokeStyle='#5a3018';g.lineWidth=2;g.beginPath();g.moveTo(260,H-240);g.lineTo(700,H-240);g.stroke();
- g.font='30px Georgia, serif';g.fillStyle='#7a5233';g.textAlign='center';g.fillText(CR.sign,480,H-196);
+ g.font='30px Georgia, serif';g.fillStyle='#7a5233';g.textAlign='center';g.fillText(CR.signLabel||CR.sign,480,H-196);
+ if(CR.signName){g.font='italic 40px Georgia, serif';g.fillStyle='#3a2214';g.fillText(CR.signName,480,H-256);}
+ if(CR.extra)center(CR.extra,1075,'italic 30px Georgia, serif','#7a5233');
  return c;
 }
 async function showCertificate(id){
@@ -203,6 +206,29 @@ async function showCertificate(id){
 function certificatesSection(){
  const done=(data.paths||[]).filter(p=>pathCourses(p).length&&pathPct(p)>=100);
  return `<section class="photo-section cc-section"><h2>🏅 ${ccT('mine')}</h2>${done.length?`<div class="cc-list">${done.map((p,i)=>`<button class="cc-item" data-cert="${p.id}" style="--i:${i}"><span class="cc-ribbon">🏅</span><span><strong>${esc(p.title)}</strong><small>${pathDoneDate(p).toLocaleDateString(lang==='ru'?'ru-RU':'es-AR')}</small></span><b>${ccT('download')} →</b></button>`).join('')}</div>`:`<p class="muted">${ccT('none')}</p>`}</section>`;
+}
+
+function certEditorHtml(){
+ const c=certText();
+ const f=(k,label)=>`<label class="field">${label}<input name="${k}" maxlength="160" value="${esc(c[k]||'')}"></label>`;
+ return `<section class="notice ce-section"><h2>🏅 ${CC.ru.cert}</h2><p class="muted">${lang==='ru'?'Тексты сертификата. Имя сотрудника, маршрут и дата подставляются сами.':'Textos del certificado. El nombre, la ruta y la fecha se completan solos.'}</p>
+ <div class="ce-grid"><form id="cert-form" class="access-form">${f('heading',lang==='ru'?'Заголовок':'Título')}${f('confirms',lang==='ru'?'Строка над именем':'Texto arriba del nombre')}${f('passed',lang==='ru'?'Строка над маршрутом':'Texto arriba de la ruta')}${f('extra',lang==='ru'?'Дополнительная строка (необязательно)':'Línea extra (opcional)')}${f('signName',lang==='ru'?'Кто подписывает (имя)':'Quién firma (nombre)')}${f('signLabel',lang==='ru'?'Подпись под линией':'Texto bajo la firma')}
+ <label class="permission-option"><input type="checkbox" name="stamp" ${c.stamp!==false?'checked':''}>${lang==='ru'?'Печать со звездой':'Sello con estrella'}</label><p role="status"></p><button class="primary">${t('save')}</button> <button type="button" class="textbutton" id="cert-reset">${lang==='ru'?'Вернуть тексты по умолчанию':'Volver a los textos originales'}</button></form>
+ <div class="ce-preview"><img id="cert-preview" alt=""></div></div></section>`;
+}
+function readCertForm(form){const o={};['heading','confirms','passed','extra','signName','signLabel'].forEach(k=>{const v=form.elements[k].value.trim();if(v)o[k]=v;});o.stamp=form.elements.stamp.checked;return o;}
+let certTimer;
+async function refreshCertPreview(form){
+ const img=document.querySelector('#cert-preview');if(!img)return;
+ const saved=data.settings.certificate;data.settings.certificate=readCertForm(form);
+ try{const c=await drawCertificate({title:''},{name:lang==='ru'?'Иван Петров':'Iván Petrov',path:lang==='ru'?'Путь бариста':'Ruta del barista'});img.src=c.toDataURL('image/jpeg',.85);}finally{data.settings.certificate=saved;}
+}
+function bindCertEditor(){
+ const form=document.querySelector('#cert-form');if(!form)return;
+ refreshCertPreview(form);
+ form.addEventListener('input',()=>{clearTimeout(certTimer);certTimer=setTimeout(()=>refreshCertPreview(form),250);});
+ form.querySelector('#cert-reset').onclick=()=>{['heading','confirms','passed','extra','signName','signLabel'].forEach(k=>form.elements[k].value=CC.ru[k]||'');form.elements.signLabel.value=CC.ru.sign;form.elements.stamp.checked=true;refreshCertPreview(form);};
+ form.onsubmit=async e=>{e.preventDefault();const st=form.querySelector('[role=status]');const r=await sb.rpc('coffee_save_certificate',{cert:readCertForm(form)});if(r.error){st.textContent=t('error');return;}data.settings.certificate=readCertForm(form);st.textContent=t('saved');};
 }
 function homeView(){return heading(lead()?t('home'):data.me.display_name,t('connected'))+newsStrip()+`<section class="company-banner"><div><p class="eyebrow">${esc(data.me.display_name)}</p><h2>${t(data.me.role)}</h2><p>${t('nothingPending')}</p></div><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"></section><div class="stats"><div class="stat"><strong>${data.materials.filter(m=>m.published&&!m.trashed).length}</strong><small>${t('materials')}</small></div><div class="stat"><strong>${data.tasks.filter(task=>!task.done).length}</strong><small>${t('tasks')}</small></div><div class="stat"><strong>${data.progress.filter(p=>p.user_id===data.me.user_id).length}</strong><small>${t('done')}</small></div></div>${grainsSection()}<div class="module-grid">${['courses','recipes','gallery','tasks','messages',...(lead()?['people','materials']:[])].map(k=>`<a class="module-link" href="#${k}"><span class="module-icon">${icon(k)}</span><h3>${t(k)}</h3></a>`).join('')}</div>`;}
 /* ===== Cursos con lecciones, tests y tacita ===== */
@@ -397,7 +423,7 @@ function view(){
  case 'people':return lead()?heading(t('people'))+`<button id="new-person" class="primary">+ ${t('newPerson')}</button><div class="grid" style="margin-top:24px">${peopleCards()}</div><div class="sectionhead"><h2>${t('pending')}</h2></div><div class="list">${data.pending.map(p=>`<div class="task"><span><strong>${esc(p.display_name)}</strong><br><small>${esc(p.email)} · ${t(p.role)}</small></span><button class="textbutton" data-set-password-email="${esc(p.email)}">${t('setPassword')}</button></div>`).join('')||`<p class="empty">${t('empty')}</p>`}</div>`:homeView();
  case 'news':return newsView();case 'tasks':return tasksView();case 'messages':return messagesView();
  case 'reports':return can('reports')?reportsView():homeView();
- case 'settings':return lead()?heading(t('settings'))+`<form id="settings-form" class="notice">${field('whatsapp',t('whatsapp'),'tel',data.settings.whatsapp).replace(' required','')}<button class="primary">${t('save')}</button></form>`:homeView();default:return homeView();
+ case 'settings':return lead()?heading(t('settings'))+`<form id="settings-form" class="notice">${field('whatsapp',t('whatsapp'),'tel',data.settings.whatsapp).replace(' required','')}<button class="primary">${t('save')}</button></form>`+certEditorHtml():homeView();default:return homeView();
  }
 }
 function render(){
@@ -448,6 +474,7 @@ function bind(){
  document.querySelector('#page-back').onclick=()=>{if(trail.length>1){trail.pop();location.hash=trail.pop()||'home';}else location.hash='home';};
  document.querySelector('#new-person')?.addEventListener('click',createPerson);document.querySelector('#upload')?.addEventListener('click',uploadDialog);document.querySelector('#new-task')?.addEventListener('click',createTask);
  document.querySelector('#new-course')?.addEventListener('click',newCourse);
+ bindCertEditor();
  document.querySelectorAll('.cc-item[data-cert]').forEach(b=>b.onclick=()=>showCertificate(b.dataset.cert));
  document.querySelector('#add-news')?.addEventListener('click',()=>newsEditor());
  document.querySelectorAll('[data-news-edit]').forEach(b=>b.onclick=()=>newsEditor(b.dataset.newsEdit));

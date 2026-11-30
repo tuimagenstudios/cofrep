@@ -217,3 +217,10 @@
 .cc-item>span:nth-child(2){flex:1;display:grid;gap:2px}.cc-item small{color:var(--milk)}.cc-item b{color:var(--gold);white-space:nowrap}
 .cc-ribbon{font-size:30px;animation:gr-bean 3s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.cc-get,.cc-ribbon{animation:none}.cc-item{animation:none;opacity:1}}
+
+/* ===== Editor del certificado (01/12) ===== */
+.ce-section{margin-top:22px}
+.ce-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+.ce-preview{position:sticky;top:90px;border-radius:12px;overflow:hidden;box-shadow:0 16px 36px -14px #000c;background:#f1e2c9;aspect-ratio:2000/1414}
+.ce-preview img{width:100%;display:block}
+@media (max-width:860px){.ce-grid{grid-template-columns:1fr}.ce-preview{position:static;order:-1}}
