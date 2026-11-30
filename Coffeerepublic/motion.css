@@ -218,3 +218,19 @@ nav a{font-size:15px!important}
  p,li,.material-document,.message-body,.task span,label{font-size:16px!important}
  h1{font-size:30px!important}
 }
+
+/* ===== 01/12: logo a la izquierda, ☰ a la derecha, panel desde la derecha ===== */
+.topbar .mobilebrand{order:1;margin-right:auto}
+.topbar>.muted{order:2}
+.topbar .tools{order:3;margin-left:auto}
+.lv-burger{order:4;margin:0 0 0 12px!important}
+@media (max-width:680px){
+ .topbar{flex-wrap:wrap;row-gap:12px}
+ .topbar .mobilebrand{order:1}
+ .lv-burger{order:2;margin-left:auto!important}
+ .topbar .tools{order:3;width:100%;margin-left:0}
+}
+.lv-drawer{left:auto;right:0;border-right:0;border-left:1px solid var(--line);box-shadow:-24px 0 60px -20px #000000cc;transform:translateX(105%)}
+.lv-drawer-open .lv-drawer{transform:none}
+.lv-drawer-nav a{transform:translateX(18px)}
+.lv-drawer-nav a.active{box-shadow:inset -3px 0 0 var(--gold)}
