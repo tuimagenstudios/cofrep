@@ -234,3 +234,22 @@ nav a{font-size:15px!important}
 .lv-drawer-open .lv-drawer{transform:none}
 .lv-drawer-nav a{transform:translateX(18px)}
 .lv-drawer-nav a.active{box-shadow:inset -3px 0 0 var(--gold)}
+
+/* ===== Logo oficial en el menú (01/12): el vaso queda como adorno ===== */
+.lv-brand{display:grid!important;justify-items:start;gap:8px;margin-bottom:30px}
+.lv-brand img{width:170px!important;height:auto!important;object-fit:contain;filter:drop-shadow(0 3px 6px #0007)}
+.lv-brand small{letter-spacing:2px;font-size:12px!important;color:var(--milk)}
+.lv-brand-m img{width:132px!important;height:auto!important;filter:drop-shadow(0 2px 4px #0007)}
+.lv-brand-m span{display:none}
+.lv-drawer-head>div{display:grid;gap:6px}
+.lv-drawer-logo{width:150px!important;height:auto!important;filter:drop-shadow(0 2px 4px #0007)}
+html[data-theme=light] .lv-brand img,html[data-theme=light] .lv-brand-m img,html[data-theme=light] .lv-drawer-logo{filter:drop-shadow(0 1px 2px #5a301866)}
+/* 01/12: en celular el logo va solo en el encabezado, nunca dentro de la barra de menú */
+@media (max-width:680px){.sidebar .lv-brand,.sidebar .sidefoot{display:none!important}}
+@media (min-width:681px){.lv-brand-m{display:none!important}}
+/* 01/12: el desenfoque en .sidebar despegaba la barra inferior del celular; va en la barra misma */
+@media (max-width:680px){.sidebar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ nav{backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);background:color-mix(in srgb,var(--roast) 88%,transparent)!important}}
+/* 01/12: máximo 5 secciones en la barra inferior del celular; el resto está en el menú ☰ */
+@media (max-width:680px){nav a:nth-child(n+6){display:none!important}nav a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media (max-width:680px){nav a{font-size:11.5px!important;letter-spacing:-.2px;padding-left:2px!important;padding-right:2px!important}}

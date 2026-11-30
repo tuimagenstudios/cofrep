@@ -172,9 +172,9 @@ async function drawCertificate(p){
  // esquinas
  g.fillStyle='#b8873f';for(const [x,y] of [[96,96],[W-96,96],[96,H-96],[W-96,H-96]]){g.beginPath();g.arc(x,y,16,0,7);g.fill();}
  const center=(txt,y,font,color)=>{g.font=font;g.fillStyle=color;g.textAlign='center';g.fillText(txt,W/2,y);};
- const logo=new Image();logo.src='./assets/vaso.png';await new Promise(r=>{logo.onload=r;logo.onerror=r;});
- if(logo.naturalWidth){const lh=170,lw=lh*logo.naturalWidth/logo.naturalHeight;g.drawImage(logo,W/2-lw/2,140,lw,lh);}
- center('КОФЕ РЕПАБЛИК',360,'700 34px Georgia, serif','#5a3018');
+ // Logo oficial de la cafetería (elefante con taza y nombre), sin el vaso.
+ const logo=new Image();logo.src='./assets/logo-oro.svg';await new Promise(r=>{logo.onload=r;logo.onerror=r;});
+ if(logo.naturalWidth){const lw=600,lh=lw*50/158;g.save();g.shadowColor='#5a301855';g.shadowBlur=6;g.shadowOffsetY=3;g.drawImage(logo,W/2-lw/2,150,lw,lh);g.restore();}
  center(CR.heading,480,'700 112px Georgia, serif','#3a2214');
  g.strokeStyle='#b8873f';g.lineWidth=3;g.beginPath();g.moveTo(W/2-260,515);g.lineTo(W/2+260,515);g.stroke();
  center(CR.confirms,600,'italic 40px Georgia, serif','#7a5233');
@@ -186,11 +186,10 @@ async function drawCertificate(p){
  center(`${CR.courses}: ${n} · ${CR.date}: ${date}`,1010,'34px Georgia, serif','#7a5233');
  // sello
  const sx=W-360,sy=H-330;g.save();g.translate(sx,sy);g.rotate(-.18);g.strokeStyle='#b8873f';g.lineWidth=6;g.beginPath();g.arc(0,0,120,0,7);g.stroke();g.lineWidth=2;g.beginPath();g.arc(0,0,100,0,7);g.stroke();
- g.font='700 26px Georgia, serif';g.fillStyle='#b8873f';g.textAlign='center';g.fillText('КОФЕ',0,-12);g.fillText('РЕПАБЛИК',0,22);g.font='40px Georgia';g.fillText('★',0,72);g.restore();
+ g.font='64px Georgia';g.fillStyle='#b8873f';g.textAlign='center';g.textBaseline='middle';g.fillText('★',0,4);g.textBaseline='alphabetic';g.restore();
  // firma
  g.strokeStyle='#5a3018';g.lineWidth=2;g.beginPath();g.moveTo(260,H-240);g.lineTo(700,H-240);g.stroke();
  g.font='30px Georgia, serif';g.fillStyle='#7a5233';g.textAlign='center';g.fillText(CR.sign,480,H-196);
- center(CR.team,H-130,'26px Georgia, serif','#a07a52');
  return c;
 }
 async function showCertificate(id){
@@ -345,7 +344,7 @@ function drawerItems(){
 function drawerHtml(){
  const extra={settings:'<path d="M12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',profile:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>'};
  const ic=k=>extra[k]?`<svg class="lv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${extra[k]}</svg>`:icon(k);
- return `<div class="lv-drawer-backdrop" id="drawer-backdrop" hidden></div><aside class="lv-drawer" id="drawer" aria-hidden="true"><div class="lv-drawer-head"><img src="./assets/vaso.png" alt=""><div><strong>КОФЕ РЕПАБЛИК</strong><small>${esc(data.me.display_name)}</small></div><button class="lv-drawer-close" id="drawer-close" aria-label="${t('cancel')}">×</button></div><div class="lv-drawer-nav" role="navigation">${drawerItems().map((k,i)=>`<a href="#${k}" style="--i:${i}" ${page()===k?'class="active" aria-current="page"':''}><span class="lv-drawer-ic">${ic(k)}</span>${t(k)}</a>`).join('')}</div><button class="lv-drawer-out" id="drawer-logout">${t('logout')}</button></aside>`;
+ return `<div class="lv-drawer-backdrop" id="drawer-backdrop" hidden></div><aside class="lv-drawer" id="drawer" aria-hidden="true"><div class="lv-drawer-head"><div><img class="lv-drawer-logo" src="./assets/logo-oro.svg" alt="КОФЕ РЕПАБЛИК"><small>${esc(data.me.display_name)}</small></div><button class="lv-drawer-close" id="drawer-close" aria-label="${t('cancel')}">×</button></div><div class="lv-drawer-nav" role="navigation">${drawerItems().map((k,i)=>`<a href="#${k}" style="--i:${i}" ${page()===k?'class="active" aria-current="page"':''}><span class="lv-drawer-ic">${ic(k)}</span>${t(k)}</a>`).join('')}</div><button class="lv-drawer-out" id="drawer-logout">${t('logout')}</button></aside>`;
 }
 function bindDrawer(){
  const drawer=document.querySelector('#drawer'),back=document.querySelector('#drawer-backdrop'),btn=document.querySelector('#burger');if(!drawer||!btn)return;
@@ -408,7 +407,7 @@ function render(){
  if(!session){renderLogin();return;}
  if(!data){root.innerHTML=`<section class="private-login"><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"><p>${t('loading')}</p><p id="private-status" role="status">${esc(notice)}</p></section>`;return;}
  const menu=lead()?['home','news','people','courses','messages','reports']:['home','news','courses','tasks','messages'];
- root.innerHTML=`<div class="shell"><aside class="sidebar"><a href="#home" class="brand"><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"><div><strong>КОФЕ<br>РЕПАБЛИК</strong><small>${t('team')}</small></div></a><nav>${menu.map(k=>`<a href="#${k}" ${page()===k?'class="active" aria-current="page"':''}><span class="navicon">${icon(k)}</span>${t(k)}</a>`).join('')}</nav><div class="sidefoot"><strong>COFFEE REPUBLIC</strong><br>${esc(data.me.display_name)}<br>${t(data.me.role)}</div></aside><main class="main"><header class="topbar"><button id="burger" class="lv-burger" aria-label="Меню" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button><span class="muted">КОФЕ РЕПАБЛИК / ${t(page())}</span><a href="#home" class="mobilebrand"><img src="./assets/vaso.png" alt=""><span>КОФЕ<br>РЕПАБЛИК</span></a><div class="tools"><button id="theme">${t(theme==='dark'?'light':'dark')}</button><a class="action-link" href="#profile">${esc(data.me.display_name)}</a><button id="logout">${t('logout')}</button></div></header><div class="page-navigation"><div><button id="page-back">← ${t('back')}</button><a class="nav-home" href="#home">⌂ ${t('start')}</a><a class="nav-home" href="#gallery">▧ ${t('gallery')}</a></div>${lead()?`<a class="nav-home" href="#settings">${t('settings')}</a>`:''}</div><p id="private-status" class="access-status" role="status">${esc(notice)}</p>${view()}${data.settings.whatsapp?`<section class="notice contact-card"><a class="action-link" href="https://wa.me/${data.settings.whatsapp.replace(/\D/g,'')}" target="_blank" rel="noopener">${t('contact')}</a></section>`:''}</main></div>`;
+ root.innerHTML=`<div class="shell"><aside class="sidebar"><a href="#home" class="brand lv-brand"><img src="./assets/logo-oro.svg" alt="КОФЕ РЕПАБЛИК"><small>${t('team')}</small></a><nav>${menu.map(k=>`<a href="#${k}" ${page()===k?'class="active" aria-current="page"':''}><span class="navicon">${icon(k)}</span>${t(k)}</a>`).join('')}</nav><div class="sidefoot"><strong>COFFEE REPUBLIC</strong><br>${esc(data.me.display_name)}<br>${t(data.me.role)}</div></aside><main class="main"><header class="topbar"><button id="burger" class="lv-burger" aria-label="Меню" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button><span class="muted">КОФЕ РЕПАБЛИК / ${t(page())}</span><a href="#home" class="mobilebrand lv-brand-m"><img src="./assets/logo-oro.svg" alt="КОФЕ РЕПАБЛИК"></a><div class="tools"><button id="theme">${t(theme==='dark'?'light':'dark')}</button><a class="action-link" href="#profile">${esc(data.me.display_name)}</a><button id="logout">${t('logout')}</button></div></header><div class="page-navigation"><div><button id="page-back">← ${t('back')}</button><a class="nav-home" href="#home">⌂ ${t('start')}</a><a class="nav-home" href="#gallery">▧ ${t('gallery')}</a></div>${lead()?`<a class="nav-home" href="#settings">${t('settings')}</a>`:''}</div><p id="private-status" class="access-status" role="status">${esc(notice)}</p>${view()}${data.settings.whatsapp?`<section class="notice contact-card"><a class="action-link" href="https://wa.me/${data.settings.whatsapp.replace(/\D/g,'')}" target="_blank" rel="noopener">${t('contact')}</a></section>`:''}</main></div>`;
  root.insertAdjacentHTML('beforeend',drawerHtml());bind();bindDrawer();hydrate();
 }
 function renderLogin(){
