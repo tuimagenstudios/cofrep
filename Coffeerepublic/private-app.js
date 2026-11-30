@@ -65,7 +65,8 @@ async function load(silent=false){
   const [lessons,lessonProgress,paths]=await Promise.all([sb.from('coffee_lessons').select('*').order('position'),sb.from('coffee_lesson_progress').select('*'),sb.from('coffee_paths').select('*').order('created_at')]);result.paths=paths.error?[]:paths.data;
   const board=await sb.rpc('coffee_leaderboard');result.board=board.error?[]:board.data;
   const [news,seen]=await Promise.all([sb.from('coffee_news').select('*').order('created_at',{ascending:false}).limit(100),sb.from('coffee_news_seen').select('*')]);result.news=news.error?[]:news.data;result.newsSeen=seen.error?[]:seen.data;
-  const [onbSteps,onbDone]=await Promise.all([sb.from('coffee_onboarding_steps').select('*').order('day').order('position'),sb.from('coffee_onboarding_done').select('*')]);result.onbSteps=onbSteps.error?[]:onbSteps.data;result.onbDone=onbDone.error?[]:onbDone.data;
+  const [onbSteps,onbDone]=await Promise.all([sb.from('coffee_onboarding_steps').select('*').order('day').order('position'),sb.from('coffee_onboarding_done').select('*')]);result.onbSteps=onbSteps.error?[]:onbSteps.data;
+  if(['owner','director'].includes(result.me.role)){const st=await sb.rpc('coffee_storage_usage');result.storage=st.error?null:st.data;}result.onbDone=onbDone.error?[]:onbDone.data;
   result.lessons=lessons.error?[]:lessons.data;result.lessonProgress=lessonProgress.error?[]:lessonProgress.data;
   // Si nada cambió desde la última carga, no redibujar (evita parpadeos y animaciones repetidas).
   const signature=JSON.stringify(result);if(silent&&signature===lastSignature){return;}lastSignature=signature;
@@ -79,11 +80,11 @@ function materialsView(kind){
  const manage=can('content');const rows=data.materials.filter(m=>!m.trashed&&(!kind||m.kind===kind));
  return heading(kind?materialNames[lang][kind]:t('materials'))+(manage?`<button class="primary" id="upload">+ ${t('upload')}</button>`:'')+`<div class="gallery-grid">${rows.map(m=>`<article class="gallery-card">${m.object_path&&/\.(png|jpe?g|webp)$/i.test(m.filename||'')?`<button class="gallery-cover" data-open="${m.id}"><img class="material-thumbnail" data-image="${esc(m.object_path)}" alt="${esc(m.title)}"></button>`:m.kind==='gallery'?`<button class="gallery-cover video-cover" data-open="${m.id}"><span>▷</span><small>${esc(m.filename||'')}</small></button>`:''}<div class="gallery-card-body"><span class="tag">${materialNames[lang][m.kind]}${!m.published?' · '+t('draft'):''}</span><h2>${esc(m.title)}</h2><div class="gallery-card-actions"><button data-open="${m.id}">${t('open')}</button>${m.object_path?`<button class="textbutton" data-download="${m.id}">${t('download')}</button>`:''}${manage?`<button class="textbutton" data-material-trash="${m.id}">${t('trash')}</button>`:''}</div></div></article>`).join('')||`<div class="notice"><p>${t('empty')}</p></div>`}</div>`;
 }
-function tasksView(){return heading(t('tasks'))+(can('teamTasks')?`<button class="primary" id="new-task">+ ${t('newTask')}</button>`:'')+`<div class="list" style="margin-top:24px">${data.tasks.map(task=>`<label class="task ${task.done?'done':''}"><input type="checkbox" data-task="${task.id}" ${task.done?'checked':''}><span>${esc(task.title)}${can('teamTasks')?`<small> · ${esc(label(task.user_id))}</small>`:''}</span></label>`).join('')||`<p class="empty">${t('empty')}</p>`}</div>`;}
+function tasksView(){return heading(t('tasks'))+(can('teamTasks')?`<button class="primary" id="new-task">+ ${t('newTask')}</button>`:'')+`<div class="list" style="margin-top:24px">${data.tasks.map(task=>`<label class="task ${task.done?'done':''}"><input type="checkbox" data-task="${task.id}" ${task.done?'checked':''}><span>${esc(task.title)}${can('teamTasks')?`<small> · ${esc(label(task.user_id))}</small>`:''}</span>${can('teamTasks')?`<button class="textbutton del-x" data-task-del="${task.id}" aria-label="${MW.delTask}" title="${MW.delTask}">✕</button>`:''}</label>`).join('')||`<p class="empty">${t('empty')}</p>`}</div>`;}
 function messagesView(){
  const full=can('privateThreads');if(!full)thread=data.me.user_id;if(!thread)thread=data.people[0]?.user_id||data.me.user_id;
  const rows=data.messages.filter(m=>m.employee_id===thread);
- return heading(t('messages'))+`<div class="conversation-layout ${full?'':'employee-conversation'}">${full?`<aside class="thread-list">${data.people.map(p=>`<button class="thread-choice ${thread===p.user_id?'selected':''}" data-thread="${p.user_id}">${avatar(p)}<strong>${esc(p.display_name)}</strong></button>`).join('')}</aside>`:''}<section class="conversation"><header class="conversation-header"><h2>${esc(label(thread))}</h2></header><div class="message-log">${rows.map(m=>`<article class="message"><span class="message-label">${t('messageKinds')[m.kind]}</span><p class="message-body">${esc(m.body)}</p><div class="message-meta"><strong>${esc(label(m.author_id))}</strong><small>${new Date(m.created_at).toLocaleString(lang==='ru'?'ru-RU':'es-AR')}</small></div>${m.need_ack?data.receipts.some(r=>r.message_id===m.id)?`<p class="receipt confirmed">${t('ackDone')}</p>`:thread===data.me.user_id?`<button data-ack="${m.id}">${t('ack')}</button><small>${t('ackNote')}</small>`:`<p class="receipt">${t('askAck')}</p>`:''}</article>`).join('')||`<p class="empty">${t('empty')}</p>`}</div><form id="message-form" class="message-form">${full?`<label class="field">${t('message')}${select('kind',t('messageKinds').map((x,i)=>[String(i),x]),'0')}</label><label class="ack-option"><input type="checkbox" name="need_ack">${t('askAck')}</label>`:''}<label class="field">${t('message')}<textarea name="body" rows="4" maxlength="4000" required></textarea></label><button class="primary">${t('send')}</button></form></section></div>`;
+ return heading(t('messages'))+`<div class="conversation-layout ${full?'':'employee-conversation'}">${full?`<aside class="thread-list">${data.people.map(p=>`<button class="thread-choice ${thread===p.user_id?'selected':''}" data-thread="${p.user_id}">${avatar(p)}<strong>${esc(p.display_name)}</strong></button>`).join('')}</aside>`:''}<section class="conversation"><header class="conversation-header"><h2>${esc(label(thread))}</h2></header><div class="message-log">${rows.map(m=>`<article class="message"><span class="message-label">${t('messageKinds')[m.kind]}</span>${m.author_id===data.me.user_id||can('privateThreads')?`<button class="textbutton del-x msg-del" data-msg-del="${m.id}" aria-label="${MW.delMsg}" title="${MW.delMsg}">🗑</button>`:''}<p class="message-body">${esc(m.body)}</p><div class="message-meta"><strong>${esc(label(m.author_id))}</strong><small>${new Date(m.created_at).toLocaleString(lang==='ru'?'ru-RU':'es-AR')}</small></div>${m.need_ack?data.receipts.some(r=>r.message_id===m.id)?`<p class="receipt confirmed">${t('ackDone')}</p>`:thread===data.me.user_id?`<button data-ack="${m.id}">${t('ack')}</button><small>${t('ackNote')}</small>`:`<p class="receipt">${t('askAck')}</p>`:''}</article>`).join('')||`<p class="empty">${t('empty')}</p>`}</div><form id="message-form" class="message-form">${full?`<label class="field">${t('message')}${select('kind',t('messageKinds').map((x,i)=>[String(i),x]),'0')}</label><label class="ack-option"><input type="checkbox" name="need_ack">${t('askAck')}</label>`:''}<label class="field">${t('message')}<textarea name="body" rows="4" maxlength="4000" required></textarea></label><button class="primary">${t('send')}</button></form></section></div>`;
 }
 function profileView(){return heading(data.me.display_name,t('accountName'))+`<section class="photo-section"><h2>${t('photo')}</h2><div class="photo-controls">${avatar(data.me,true)}<label class="action-link photo-picker">${t('upload')}<input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></label></div><p class="muted">${t('photoHelp')}</p><p>${esc(data.me.email)} · ${t(data.me.role)}</p></section>`+(lead()?'':certificatesSection());}
 /* ===== Granos de café, medallas y ranking ===== */
@@ -297,7 +298,42 @@ async function downloadBackup(btn){
   localStorage.setItem('coffee-backup-at',String(Date.now()));st.textContent=BK.done;
  }catch(e){st.textContent=t('error');}finally{btn.disabled=false;}
 }
-function homeView(){return heading(lead()?t('home'):data.me.display_name,t('connected'))+onboardingSection()+newsStrip()+`<section class="company-banner"><div><p class="eyebrow">${esc(data.me.display_name)}</p><h2>${t(data.me.role)}</h2><p>${t('nothingPending')}</p></div><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"></section><div class="stats"><div class="stat"><strong>${data.materials.filter(m=>m.published&&!m.trashed).length}</strong><small>${t('materials')}</small></div><div class="stat"><strong>${data.tasks.filter(task=>!task.done).length}</strong><small>${t('tasks')}</small></div><div class="stat"><strong>${data.progress.filter(p=>p.user_id===data.me.user_id).length}</strong><small>${t('done')}</small></div></div>${grainsSection()}<div class="module-grid">${['courses','recipes','gallery','tasks','messages',...(lead()?['people','materials']:[])].map(k=>`<a class="module-link" href="#${k}"><span class="module-icon">${icon(k)}</span><h3>${t(k)}</h3></a>`).join('')}</div>`;}
+/* ===== 02/12: candado en cursos sueltos, borrar tareas y mensajes, espacio y papelera ===== */
+const MW={locked:'Откроется после предыдущего курса маршрута',lockedShort:'Закрыто',delTask:'Удалить задачу',delTaskSure:'Удалить эту задачу?',delMsg:'Удалить сообщение',delMsgSure:'Удалить это сообщение? Его не увидит никто.',storage:'Место для файлов',used:'Использовано',of:'из',files:'файлов',trash:'В корзине',purge:'Очистить корзину',purgeSure:'Удалить навсегда все материалы из корзины вместе с файлами? Отменить будет нельзя.',purged:'Корзина очищена.',full:'Место для файлов почти закончилось',fullText:'Когда место закончится, новые фото, видео и файлы не загрузятся. Очистите корзину в «Настройках» или удалите ненужные материалы.',storageHelp:'Бесплатный тариф даёт 1 ГБ. Если место закончится, уже загруженное продолжит работать, но новые файлы не загрузятся.'};
+const LIMIT=1024*1024*1024;
+const mb=b=>Math.round(b/1048576);
+// Un curso suelto queda cerrado si pertenece a una ruta publicada y ahí todavía no le toca.
+function courseLocked(id){
+ if(lead()||can('content'))return false;
+ return (data.paths||[]).some(p=>p.published&&pathState(p).some(s=>s.m.id===id&&s.state==='locked'));
+}
+function storageHtml(){
+ const u=data.storage;if(!u)return '';const pct=Math.min(100,Math.round(u.bytes*100/LIMIT));
+ return `<section class="notice st-section"><h2>💽 ${MW.storage}</h2><p class="muted">${MW.storageHelp}</p>
+ <div class="st-bar ${pct>=80?'warn':''}"><span style="--w:${pct}%"></span></div>
+ <p>${MW.used}: <b>${mb(u.bytes)} МБ</b> ${MW.of} 1024 МБ (${pct}%) · ${u.files} ${MW.files}</p>
+ <p>${MW.trash}: <b>${mb(u.trash_bytes)} МБ</b></p><p role="status" id="st-status"></p>
+ <button id="st-purge" ${data.materials.some(m=>m.trashed)?'':'disabled'}>🗑 ${MW.purge}</button></section>`;
+}
+function storageWarning(){
+ const u=data.storage;if(!u||!lead())return '';const pct=Math.round(u.bytes*100/LIMIT);if(pct<80)return '';
+ return `<section class="notice st-alert"><h2>⚠ ${MW.full} (${pct}%)</h2><p>${MW.fullText}</p><a class="action-link" href="#settings">${t('settings')} →</a></section>`;
+}
+async function purgeTrash(btn){
+ if(!confirm(MW.purgeSure))return;btn.disabled=true;const st=document.querySelector('#st-status');
+ try{
+  for(const m of data.materials.filter(x=>x.trashed)){
+   st.textContent=m.title+'…';
+   if(m.object_path){const r=await sb.storage.from('coffee-private').remove([m.object_path]);if(r.error)throw r.error;}
+   const r2=await sb.rpc('coffee_purge_material',{material_id:m.id});if(r2.error)throw r2.error;
+  }
+  await load(true);feedback(MW.purged);
+ }catch{st.textContent=t('error');btn.disabled=false;}
+}
+async function deleteTask(id){if(!confirm(MW.delTaskSure))return;const r=await sb.rpc('coffee_delete_task',{task_id:id});if(r.error){feedback(t('error'));return;}await load(true);}
+async function deleteMessage(id){if(!confirm(MW.delMsgSure))return;const r=await sb.rpc('coffee_delete_message',{message_id:id});if(r.error){feedback(t('error'));return;}await load(true);}
+
+function homeView(){return heading(lead()?t('home'):data.me.display_name,t('connected'))+storageWarning()+onboardingSection()+newsStrip()+`<section class="company-banner"><div><p class="eyebrow">${esc(data.me.display_name)}</p><h2>${t(data.me.role)}</h2><p>${t('nothingPending')}</p></div><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"></section><div class="stats"><div class="stat"><strong>${data.materials.filter(m=>m.published&&!m.trashed).length}</strong><small>${t('materials')}</small></div><div class="stat"><strong>${data.tasks.filter(task=>!task.done).length}</strong><small>${t('tasks')}</small></div><div class="stat"><strong>${data.progress.filter(p=>p.user_id===data.me.user_id).length}</strong><small>${t('done')}</small></div></div>${grainsSection()}<div class="module-grid">${['courses','recipes','gallery','tasks','messages',...(lead()?['people','materials']:[])].map(k=>`<a class="module-link" href="#${k}"><span class="module-icon">${icon(k)}</span><h3>${t(k)}</h3></a>`).join('')}</div>`;}
 /* ===== Cursos con lecciones, tests y tacita ===== */
 const CW={
  ru:{lessons:'Уроки',lesson:'Урок',noLessons:'В этом курсе пока нет уроков.',addLesson:'Добавить урок',editLesson:'Изменить урок',question:'Вопрос',option:'Вариант ответа',correct:'Верный',addQuestion:'+ Вопрос',finish:'Завершить урок',check:'Проверить ответы',passed:'Урок пройден',failed:'Нужно 70 % верных ответов. Попробуйте ещё раз.',score:'Верно',of:'из',cupDone:'Курс пройден! Отличная работа.',progress:'Прогресс',position:'Порядок',remove:'Удалить',newCourse:'Создать курс',courseTitle:'Название курса',startCourse:'Открыть курс',next:'Следующий урок',quizHelp:'Отметьте верный вариант. Без вопросов урок засчитывается при прочтении. При изменении отметьте верные ответы заново.',deleteSure:'Удалить этот урок?'},
@@ -360,14 +396,14 @@ function pathEditor(id){
 function coursesView(){
  const manage=can('content');const rows=data.materials.filter(m=>m.kind==='courses'&&!m.trashed&&(m.published||manage));
  return heading(t('courses'))+pathsSection()+(manage?`<button class="primary" id="new-course">+ ${ct('newCourse')}</button>`:'')+
- `<div class="cr-course-grid">${rows.map((m,i)=>{const pct=coursePct(m.id),n=courseLessons(m.id).length;return `<article class="cr-course" style="--i:${i}"><button class="cr-course-open" data-course="${m.id}">${cupSvg(pct)}<div class="cr-course-text"><span class="tag">${n} ${ct('lessons').toLowerCase()}${!m.published?' · '+t('draft'):''}</span><h2>${esc(m.title)}</h2><div class="cr-bar"><span style="width:${pct}%"></span></div></div></button></article>`;}).join('')||`<div class="notice"><p>${t('noCourse')}</p></div>`}</div>`;
+ `<div class="cr-course-grid">${rows.map((m,i)=>{const pct=coursePct(m.id),n=courseLessons(m.id).length;const lk=courseLocked(m.id);return `<article class="cr-course ${lk?'locked':''}" style="--i:${i}"><button class="cr-course-open" ${lk?`disabled title="${MW.locked}"`:`data-course="${m.id}"`}>${lk?`<span class="cr-lock">🔒 ${MW.lockedShort}</span>`:''}${cupSvg(pct)}<div class="cr-course-text"><span class="tag">${n} ${ct('lessons').toLowerCase()}${!m.published?' · '+t('draft'):''}</span><h2>${esc(m.title)}</h2><div class="cr-bar"><span style="width:${pct}%"></span></div></div></button></article>`;}).join('')||`<div class="notice"><p>${t('noCourse')}</p></div>`}</div>`;
 }
 function celebrate(target){
  const cup=target.querySelector('.cr-cup');if(!cup)return;cup.classList.remove('cheer');void cup.offsetWidth;cup.classList.add('cheer');
  try{navigator.vibrate?.([30,40,60]);}catch{}
 }
 function openCourse(id,justFinished){
- const m=data.materials.find(x=>x.id===id);if(!m)return;const list=courseLessons(id),pct=coursePct(id),manage=can('content');
+ const m=data.materials.find(x=>x.id===id);if(!m)return;if(courseLocked(id)){feedback(MW.locked);return;}const list=courseLessons(id),pct=coursePct(id),manage=can('content');
  show(`<div class="cr-course-head">${cupSvg(pct,true)}<div><p class="eyebrow">${t('courses')}</p><h2>${esc(m.title)}</h2><p class="muted">${pct>=100?ct('cupDone'):ct('progress')+' · '+pct+'%'}</p></div></div>
  ${m.body?`<p class="material-document">${esc(m.body)}</p>`:''}
  <ol class="cr-lessons">${list.map((l,i)=>`<li class="${lessonDone(l.id)?'done':''}" style="--i:${i}"><button data-lesson="${l.id}"><span class="cr-num">${lessonDone(l.id)?'✓':i+1}</span><span>${esc(l.title)}</span></button>${manage?`<button class="textbutton" data-edit-lesson="${l.id}">${ct('editLesson')}</button>`:''}</li>`).join('')||`<li class="empty">${ct('noLessons')}</li>`}</ol>
@@ -490,7 +526,7 @@ function view(){
  case 'people':return lead()?heading(t('people'))+`<button id="new-person" class="primary">+ ${t('newPerson')}</button> <button id="onb-plan">🧭 ${OW.editPlan}</button><div class="grid" style="margin-top:24px">${peopleCards()}</div><div class="sectionhead"><h2>${t('pending')}</h2></div><div class="list">${data.pending.map(p=>`<div class="task"><span><strong>${esc(p.display_name)}</strong><br><small>${esc(p.email)} · ${t(p.role)}</small></span></div>`).join('')||`<p class="empty">${t('empty')}</p>`}</div>`:homeView();
  case 'news':return newsView();case 'tasks':return tasksView();case 'messages':return messagesView();
  case 'reports':return can('reports')?reportsView():homeView();
- case 'settings':return lead()?heading(t('settings'))+`<form id="settings-form" class="notice">${field('whatsapp',t('whatsapp'),'tel',data.settings.whatsapp).replace(' required','')}<button class="primary">${t('save')}</button></form>`+certEditorHtml()+backupHtml():homeView();default:return homeView();
+ case 'settings':return lead()?heading(t('settings'))+`<form id="settings-form" class="notice">${field('whatsapp',t('whatsapp'),'tel',data.settings.whatsapp).replace(' required','')}<button class="primary">${t('save')}</button></form>`+storageHtml()+certEditorHtml()+backupHtml():homeView();default:return homeView();
  }
 }
 function render(){
@@ -532,6 +568,9 @@ function bind(){
  document.querySelector('#new-person')?.addEventListener('click',createPerson);document.querySelector('#upload')?.addEventListener('click',uploadDialog);document.querySelector('#new-task')?.addEventListener('click',createTask);
  document.querySelector('#new-course')?.addEventListener('click',newCourse);
  bindCertEditor();
+ document.querySelectorAll('[data-task-del]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();deleteTask(b.dataset.taskDel);});
+ document.querySelectorAll('[data-msg-del]').forEach(b=>b.onclick=()=>deleteMessage(b.dataset.msgDel));
+ document.querySelector('#st-purge')?.addEventListener('click',e=>purgeTrash(e.currentTarget));
  document.querySelector('#bk-download')?.addEventListener('click',e=>downloadBackup(e.currentTarget));
  document.querySelector('#onb-plan')?.addEventListener('click',onbEditor);
  document.querySelectorAll('[data-onb]').forEach(i=>i.onchange=()=>toggleOnb(i));
@@ -566,7 +605,7 @@ function bind(){
 window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close();trail.push(page());if(trail.length>40)trail.shift();notice='';render();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session)load(true);});
 sb.auth.onAuthStateChange((_event,current)=>{session=current;if(!current)clear();else setTimeout(()=>load(true),0);});
-setInterval(()=>{if(session&&!document.hidden)load(true);},30000);
+setInterval(()=>{if(session&&!document.hidden)load(true);},120000);
 (async()=>{render();try{const current=await sb.auth.getSession();session=current.data.session;booting=false;if(session){render();await load();}else{render();}api('/auth/status').then(s=>{loginReady=s.ready;if(!session&&useCode)renderLogin();}).catch(()=>{});}catch{booting=false;notice=t('error');render();}})();
 // Tarjetas vivas: inclinación 3D con el mouse y onda al tocar (sin librerías).
 (()=>{
