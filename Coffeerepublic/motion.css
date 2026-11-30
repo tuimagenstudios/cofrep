@@ -167,3 +167,35 @@ dialog::backdrop{background:#0b0806aa;backdrop-filter:blur(6px);-webkit-backdrop
 @keyframes lv-cup-soft{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
 @keyframes lv-cup-soft{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-4px) rotate(1.5deg)}}
 @keyframes lv-cup-soft{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+
+/* ===== Menú hamburguesa (01/12) ===== */
+.lv-burger{width:44px;height:44px;padding:0!important;display:inline-grid;place-content:center;gap:5px;border-radius:12px!important;flex:none;margin-right:12px}
+.lv-burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--cream);transition:transform .35s var(--spring),opacity .2s,width .3s var(--ease)}
+.lv-burger span:nth-child(2){width:14px;justify-self:start}
+@media (hover:hover){.lv-burger:hover span:nth-child(2){width:20px}}
+.lv-drawer-open .lv-burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.lv-drawer-open .lv-burger span:nth-child(2){opacity:0;transform:translateX(-8px)}
+.lv-drawer-open .lv-burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.topbar{display:flex;align-items:center}
+.lv-drawer-backdrop{position:fixed;inset:0;z-index:40;background:#0b0806a8;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:lv-fade .3s ease both}
+.lv-drawer{position:fixed;z-index:41;top:0;left:0;bottom:0;width:min(320px,86vw);display:flex;flex-direction:column;padding:22px 18px calc(22px + env(safe-area-inset-bottom));
+ background:linear-gradient(180deg,#ffffff0a,transparent 30%),var(--roast);border-right:1px solid var(--line);box-shadow:24px 0 60px -20px #000000cc;
+ transform:translateX(-105%);transition:transform .45s cubic-bezier(.2,.9,.2,1);overflow-y:auto}
+.lv-drawer-open .lv-drawer{transform:none}
+.lv-drawer-open{overflow:hidden}
+.lv-drawer-head{display:flex;align-items:center;gap:12px;padding-bottom:16px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.lv-drawer-head img{width:36px;height:54px;object-fit:contain}
+.lv-drawer-head strong{display:block;letter-spacing:1px;font-size:14px}.lv-drawer-head small{color:var(--milk);font-size:12px}
+.lv-drawer-close{margin-left:auto;width:38px;height:38px;padding:0!important;border-radius:50%!important;font-size:22px;line-height:1}
+.lv-drawer-nav{display:grid;gap:4px}
+.lv-drawer-nav a{display:flex;align-items:center;gap:14px;padding:12px 12px;border-radius:12px;color:var(--milk);font-size:15px;
+ opacity:0;transform:translateX(-18px);transition:background-color .2s,color .2s}
+.lv-drawer-open .lv-drawer-nav a{animation:lv-drawer-item .45s var(--ease) both;animation-delay:calc(.08s + var(--i,0)*45ms)}
+@keyframes lv-drawer-item{to{opacity:1;transform:none}}
+.lv-drawer-nav a:hover,.lv-drawer-nav a:focus-visible{background:#ffffff0d;color:var(--cream)}
+.lv-drawer-nav a.active{background:#e7b8651f;color:var(--cream);box-shadow:inset 3px 0 0 var(--gold)}
+.lv-drawer-ic{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:10px;background:#ffffff0a;color:var(--gold);transition:transform .3s var(--spring)}
+.lv-drawer-nav a:hover .lv-drawer-ic{transform:scale(1.1) rotate(-6deg)}
+.lv-drawer-out{margin-top:auto;width:100%}
+@media (prefers-reduced-motion:reduce){.lv-drawer{transition:none}.lv-drawer-nav a{opacity:1;transform:none}}
+.lv-drawer-nav{grid-template-columns:1fr!important}.lv-drawer-nav a{flex-direction:row!important;justify-content:flex-start!important;font-size:15px!important;text-align:left}

@@ -173,6 +173,27 @@ function newCourse(){
  show(`<h2>${ct('newCourse')}</h2><form class="access-form">${field('title',ct('courseTitle'))}<label class="field">${t('area')}${select('area',(lead()||data.me.area==='all'?['all','bar','kitchen']:[data.me.area]).map(k=>[k,t(k)]),lead()?'all':data.me.area)}</label><label class="field">${t('body')}<textarea name="body" rows="3" maxlength="2000"></textarea></label><p role="status"></p><button class="primary">${t('save')}</button></form>`);
  const form=dialog.querySelector('form');form.onsubmit=async e=>{e.preventDefault();try{const m=await api('/materials',{title:form.elements.title.value,kind:'courses',area:form.elements.area.value,body:form.elements.body.value});await load(true);openCourse(m.id);}catch(error){form.querySelector('[role=status]').textContent=error.message;}};
 }
+/* ===== Menú hamburguesa: todas las secciones a las que la persona tiene acceso ===== */
+function drawerItems(){
+ const all=['home','courses','recipes','gallery','tasks','messages'];
+ if(lead())all.push('people','materials','reports','settings');else if(can('content'))all.push('materials');
+ all.push('profile');return all;
+}
+function drawerHtml(){
+ const extra={settings:'<path d="M12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/>',profile:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>'};
+ const ic=k=>extra[k]?`<svg class="lv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${extra[k]}</svg>`:icon(k);
+ return `<div class="lv-drawer-backdrop" id="drawer-backdrop" hidden></div><aside class="lv-drawer" id="drawer" aria-hidden="true"><div class="lv-drawer-head"><img src="./assets/vaso.png" alt=""><div><strong>КОФЕ РЕПАБЛИК</strong><small>${esc(data.me.display_name)}</small></div><button class="lv-drawer-close" id="drawer-close" aria-label="${t('cancel')}">×</button></div><div class="lv-drawer-nav" role="navigation">${drawerItems().map((k,i)=>`<a href="#${k}" style="--i:${i}" ${page()===k?'class="active" aria-current="page"':''}><span class="lv-drawer-ic">${ic(k)}</span>${t(k)}</a>`).join('')}</div><button class="lv-drawer-out" id="drawer-logout">${t('logout')}</button></aside>`;
+}
+function bindDrawer(){
+ const drawer=document.querySelector('#drawer'),back=document.querySelector('#drawer-backdrop'),btn=document.querySelector('#burger');if(!drawer||!btn)return;
+ const set=open=>{document.body.classList.toggle('lv-drawer-open',open);drawer.setAttribute('aria-hidden',String(!open));btn.setAttribute('aria-expanded',String(open));back.hidden=!open;if(open)drawer.querySelector('a.active,a')?.focus({preventScroll:true});};
+ btn.onclick=()=>set(!document.body.classList.contains('lv-drawer-open'));
+ back.onclick=()=>set(false);document.querySelector('#drawer-close').onclick=()=>set(false);
+ drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>set(false)));
+ document.querySelector('#drawer-logout').onclick=async()=>{set(false);await sb.auth.signOut({scope:'local'});clear();};
+ document.onkeydown=e=>{if(e.key==='Escape'&&document.body.classList.contains('lv-drawer-open'))set(false);};
+ document.body.classList.remove('lv-drawer-open');
+}
 function view(){
  switch(page()){
  case 'home':return homeView();case 'profile':return profileView();case 'gallery':return materialsView('gallery');case 'courses':return coursesView();case 'recipes':return materialsView('recipes');case 'materials':return can('content')?materialsView():homeView();
@@ -189,8 +210,8 @@ function render(){
  if(!session){renderLogin();return;}
  if(!data){root.innerHTML=`<section class="private-login"><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"><p>${t('loading')}</p><p id="private-status" role="status">${esc(notice)}</p></section>`;return;}
  const menu=lead()?['home','people','courses','messages','reports']:['home','courses','recipes','tasks','messages'];
- root.innerHTML=`<div class="shell"><aside class="sidebar"><a href="#home" class="brand"><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"><div><strong>КОФЕ<br>РЕПАБЛИК</strong><small>${t('team')}</small></div></a><nav>${menu.map(k=>`<a href="#${k}" ${page()===k?'class="active" aria-current="page"':''}><span class="navicon">${icon(k)}</span>${t(k)}</a>`).join('')}</nav><div class="sidefoot"><strong>COFFEE REPUBLIC</strong><br>${esc(data.me.display_name)}<br>${t(data.me.role)}</div></aside><main class="main"><header class="topbar"><span class="muted">КОФЕ РЕПАБЛИК / ${t(page())}</span><a href="#home" class="mobilebrand"><img src="./assets/vaso.png" alt=""><span>КОФЕ<br>РЕПАБЛИК</span></a><div class="tools"><button id="theme">${t(theme==='dark'?'light':'dark')}</button><a class="action-link" href="#profile">${esc(data.me.display_name)}</a><button id="logout">${t('logout')}</button></div></header><div class="page-navigation"><div><button id="page-back">← ${t('back')}</button><a class="nav-home" href="#home">⌂ ${t('start')}</a><a class="nav-home" href="#gallery">▧ ${t('gallery')}</a></div>${lead()?`<a class="nav-home" href="#settings">${t('settings')}</a>`:''}</div><p id="private-status" class="access-status" role="status">${esc(notice)}</p>${view()}${data.settings.whatsapp?`<section class="notice contact-card"><a class="action-link" href="https://wa.me/${data.settings.whatsapp.replace(/\D/g,'')}" target="_blank" rel="noopener">${t('contact')}</a></section>`:''}</main></div>`;
- bind();hydrate();
+ root.innerHTML=`<div class="shell"><aside class="sidebar"><a href="#home" class="brand"><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"><div><strong>КОФЕ<br>РЕПАБЛИК</strong><small>${t('team')}</small></div></a><nav>${menu.map(k=>`<a href="#${k}" ${page()===k?'class="active" aria-current="page"':''}><span class="navicon">${icon(k)}</span>${t(k)}</a>`).join('')}</nav><div class="sidefoot"><strong>COFFEE REPUBLIC</strong><br>${esc(data.me.display_name)}<br>${t(data.me.role)}</div></aside><main class="main"><header class="topbar"><button id="burger" class="lv-burger" aria-label="Меню" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button><span class="muted">КОФЕ РЕПАБЛИК / ${t(page())}</span><a href="#home" class="mobilebrand"><img src="./assets/vaso.png" alt=""><span>КОФЕ<br>РЕПАБЛИК</span></a><div class="tools"><button id="theme">${t(theme==='dark'?'light':'dark')}</button><a class="action-link" href="#profile">${esc(data.me.display_name)}</a><button id="logout">${t('logout')}</button></div></header><div class="page-navigation"><div><button id="page-back">← ${t('back')}</button><a class="nav-home" href="#home">⌂ ${t('start')}</a><a class="nav-home" href="#gallery">▧ ${t('gallery')}</a></div>${lead()?`<a class="nav-home" href="#settings">${t('settings')}</a>`:''}</div><p id="private-status" class="access-status" role="status">${esc(notice)}</p>${view()}${data.settings.whatsapp?`<section class="notice contact-card"><a class="action-link" href="https://wa.me/${data.settings.whatsapp.replace(/\D/g,'')}" target="_blank" rel="noopener">${t('contact')}</a></section>`:''}</main></div>`;
+ root.insertAdjacentHTML('beforeend',drawerHtml());bind();bindDrawer();hydrate();
 }
 function renderLogin(){
  if(!useCode){
