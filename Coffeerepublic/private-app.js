@@ -60,7 +60,7 @@ async function load(silent=false){
  if(!session||loading)return;loading=true;
  try{const result=await api('/bootstrap');
   // Lecciones y avance se leen directo de la base (las reglas de acceso las aplica Supabase).
-  const [lessons,lessonProgress]=await Promise.all([sb.from('coffee_lessons').select('*').order('position'),sb.from('coffee_lesson_progress').select('*')]);
+  const [lessons,lessonProgress,paths]=await Promise.all([sb.from('coffee_lessons').select('*').order('position'),sb.from('coffee_lesson_progress').select('*'),sb.from('coffee_paths').select('*').order('created_at')]);result.paths=paths.error?[]:paths.data;
   result.lessons=lessons.error?[]:lessons.data;result.lessonProgress=lessonProgress.error?[]:lessonProgress.data;
   // Si nada cambió desde la última carga, no redibujar (evita parpadeos y animaciones repetidas).
   const signature=JSON.stringify(result);if(silent&&signature===lastSignature){return;}lastSignature=signature;
@@ -103,9 +103,46 @@ function cupSvg(pct,big=false){
  <g class="cr-beans"><ellipse cx="20" cy="60" rx="5" ry="3.5"/><ellipse cx="100" cy="52" rx="5" ry="3.5"/><ellipse cx="30" cy="20" rx="4" ry="3"/><ellipse cx="92" cy="16" rx="4" ry="3"/></g></svg>
  <span class="cr-cup-pct">${pct}%</span></div>`;
 }
+/* ===== Rutas de formación: cursos en orden, el siguiente se abre al terminar el anterior ===== */
+const PW={ru:{paths:'Маршруты обучения',path:'Маршрут',newPath:'Создать маршрут',editPath:'Изменить',pathTitle:'Название маршрута',locked:'Откроется после предыдущего курса',done:'Пройден',current:'Сейчас',courses:'Курсы по порядку',chooseCourses:'Отметьте курсы и задайте порядок (1, 2, 3…)',publishPath:'Опубликовать для команды',removePath:'Удалить маршрут',removeSure:'Удалить этот маршрут? Курсы останутся.',steps:'шагов',completeAll:'Маршрут пройден! Поздравляем.',noPaths:'Маршрутов пока нет.'},
+ es:{paths:'Rutas de formación',path:'Ruta',newPath:'Crear ruta',editPath:'Editar',pathTitle:'Nombre de la ruta',locked:'Se abre al terminar el curso anterior',done:'Terminado',current:'Ahora',courses:'Cursos en orden',chooseCourses:'Tildá los cursos y poné el orden (1, 2, 3…)',publishPath:'Publicar para el equipo',removePath:'Eliminar ruta',removeSure:'¿Eliminar esta ruta? Los cursos quedan.',steps:'pasos',completeAll:'¡Ruta completa! Felicitaciones.',noPaths:'Todavía no hay rutas.'}};
+const pt=k=>PW[lang][k]||k;
+const pathCourses=p=>(p.courses||[]).map(id=>data.materials.find(m=>m.id===id&&!m.trashed)).filter(Boolean);
+function pathState(p){const list=pathCourses(p);let open=true;return list.map(m=>{const pct=coursePct(m.id),done=pct>=100,state=done?'done':open?'current':'locked';if(!done)open=false;return {m,pct,state};});}
+function pathPct(p){const st=pathState(p);if(!st.length)return 0;return Math.round(st.reduce((a,s)=>a+s.pct,0)/st.length);}
+function pathsSection(){
+ const manage=can('content');const list=(data.paths||[]).filter(p=>p.published||manage);
+ if(!list.length&&!manage)return '';
+ return `<section class="pt-section"><div class="pt-head"><h2>${pt('paths')}</h2>${manage?`<button id="new-path">+ ${pt('newPath')}</button>`:''}</div><div class="pt-grid">${list.map((p,i)=>{const st=pathState(p),pct=pathPct(p);return `<button class="pt-card" data-path="${p.id}" style="--i:${i}"><div class="pt-ring" style="--p:${pct}"><span>${pct}%</span></div><div class="pt-body"><span class="tag">${t(p.area)} · ${st.length} ${pt('steps')}${!p.published?' · '+t('draft'):''}</span><h3>${esc(p.title)}</h3><div class="pt-chain">${st.map(s=>`<i class="pt-dot ${s.state}" title="${esc(s.m.title)}"></i>`).join('<b></b>')}</div></div></button>`;}).join('')||`<p class="empty">${pt('noPaths')}</p>`}</div></section>`;
+}
+function openPath(id){
+ const p=(data.paths||[]).find(x=>x.id===id);if(!p)return;const st=pathState(p),pct=pathPct(p),manage=can('content');
+ show(`<div class="cr-course-head"><div class="pt-ring big" style="--p:${pct}"><span>${pct}%</span></div><div><p class="eyebrow">${pt('path')}</p><h2>${esc(p.title)}</h2><p class="muted">${pct>=100?pt('completeAll'):esc(p.body||'')}</p></div></div>
+ <ol class="pt-steps">${st.map((s,i)=>`<li class="${s.state}" style="--i:${i}"><button ${s.state==='locked'?'disabled':''} data-step="${s.m.id}"><span class="pt-num">${s.state==='done'?'✓':s.state==='locked'?'🔒':i+1}</span><span class="pt-step-text"><strong>${esc(s.m.title)}</strong><small>${s.state==='done'?pt('done'):s.state==='locked'?pt('locked'):pt('current')+' · '+s.pct+'%'}</small></span></button></li>`).join('')}</ol>
+ ${manage?`<button id="edit-path">${pt('editPath')}</button>`:''}`);
+ dialog.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>openCourse(b.dataset.step));
+ dialog.querySelector('#edit-path')?.addEventListener('click',()=>pathEditor(p.id));
+}
+function pathEditor(id){
+ const p=id?(data.paths||[]).find(x=>x.id===id):null;const order=new Map((p?.courses||[]).map((c,i)=>[c,i+1]));
+ const courses=data.materials.filter(m=>m.kind==='courses'&&!m.trashed);
+ show(`<h2>${p?pt('editPath'):pt('newPath')}</h2><form class="access-form">${field('title',pt('pathTitle'),'text',p?.title||'')}
+ <label class="field">${t('area')}${select('area',(lead()||data.me.area==='all'?['all','bar','kitchen']:[data.me.area]).map(k=>[k,t(k)]),p?.area||(lead()?'all':data.me.area))}</label>
+ <label class="field">${t('body')}<textarea name="body" rows="2" maxlength="2000">${esc(p?.body||'')}</textarea></label>
+ <p class="composer-note">${pt('chooseCourses')}</p><div class="pt-pick">${courses.map(m=>`<label class="pt-pick-row"><input type="checkbox" name="c" value="${m.id}" ${order.has(m.id)?'checked':''}><span>${esc(m.title)}</span><input type="number" min="1" max="30" name="o_${m.id}" value="${order.get(m.id)||''}" placeholder="#"></label>`).join('')||`<p class="empty">${t('noCourse')}</p>`}</div>
+ <label class="permission-option"><input type="checkbox" name="published" ${p?.published?'checked':''}>${pt('publishPath')}</label>
+ <p role="status"></p><button class="primary">${t('save')}</button>${p?` <button type="button" class="textbutton" id="del-path">${pt('removePath')}</button>`:''}</form>`);
+ const form=dialog.querySelector('form');
+ form.querySelectorAll('[name=c]').forEach(cb=>cb.onchange=()=>{const o=form.elements['o_'+cb.value];if(cb.checked&&!o.value)o.value=form.querySelectorAll('[name=c]:checked').length;if(!cb.checked)o.value='';});
+ form.querySelector('#del-path')?.addEventListener('click',async()=>{if(!confirm(pt('removeSure')))return;const r=await sb.rpc('coffee_delete_path',{path_id:p.id});if(r.error){form.querySelector('[role=status]').textContent=t('error');return;}dialog.close();await load(true);});
+ form.onsubmit=async e=>{e.preventDefault();const status=form.querySelector('[role=status]');
+  const chosen=[...form.querySelectorAll('[name=c]:checked')].map(cb=>({id:cb.value,o:Number(form.elements['o_'+cb.value].value)||99})).sort((a,b)=>a.o-b.o).map(x=>x.id);
+  const r=await sb.rpc('coffee_save_path',{path_id:p?.id||null,path_title:form.elements.title.value,path_body:form.elements.body.value,path_area:form.elements.area.value,path_published:form.elements.published.checked,path_courses:chosen});
+  if(r.error){status.textContent=t('error');return;}await load(true);openPath(r.data);};
+}
 function coursesView(){
  const manage=can('content');const rows=data.materials.filter(m=>m.kind==='courses'&&!m.trashed&&(m.published||manage));
- return heading(t('courses'))+(manage?`<button class="primary" id="new-course">+ ${ct('newCourse')}</button>`:'')+
+ return heading(t('courses'))+pathsSection()+(manage?`<button class="primary" id="new-course">+ ${ct('newCourse')}</button>`:'')+
  `<div class="cr-course-grid">${rows.map((m,i)=>{const pct=coursePct(m.id),n=courseLessons(m.id).length;return `<article class="cr-course" style="--i:${i}"><button class="cr-course-open" data-course="${m.id}">${cupSvg(pct)}<div class="cr-course-text"><span class="tag">${n} ${ct('lessons').toLowerCase()}${!m.published?' · '+t('draft'):''}</span><h2>${esc(m.title)}</h2><div class="cr-bar"><span style="width:${pct}%"></span></div></div></button></article>`;}).join('')||`<div class="notice"><p>${t('noCourse')}</p></div>`}</div>`;
 }
 function celebrate(target){
@@ -251,6 +288,8 @@ function bind(){
  document.querySelector('#page-back').onclick=()=>{if(trail.length>1){trail.pop();location.hash=trail.pop()||'home';}else location.hash='home';};
  document.querySelector('#new-person')?.addEventListener('click',createPerson);document.querySelector('#upload')?.addEventListener('click',uploadDialog);document.querySelector('#new-task')?.addEventListener('click',createTask);
  document.querySelector('#new-course')?.addEventListener('click',newCourse);
+ document.querySelector('#new-path')?.addEventListener('click',()=>pathEditor());
+ document.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>openPath(b.dataset.path));
  document.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>openCourse(b.dataset.course));
  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openMaterial(b.dataset.open));document.querySelectorAll('[data-download]').forEach(b=>b.onclick=()=>download(b.dataset.download));
  document.querySelectorAll('[data-material-trash]').forEach(b=>b.onclick=()=>action('/materials/update',{id:b.dataset.materialTrash,trashed:true}).catch(()=>{}));

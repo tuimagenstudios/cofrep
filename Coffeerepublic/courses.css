@@ -72,3 +72,42 @@
  .cr-cup.cheer .cr-beans ellipse,.cr-cup.cheer::after{animation:none}
 }
 .cr-liquid{animation:cr-fill 1.3s cubic-bezier(.2,.8,.2,1) both}@keyframes cr-fill{from{transform:translateY(55px)}to{transform:none}}.cr-cup.cheer .cr-beans ellipse:nth-child(1){--bx:-18px}.cr-cup.cheer .cr-beans ellipse:nth-child(2){--bx:18px}.cr-cup.cheer .cr-beans ellipse:nth-child(3){--bx:-10px}.cr-cup.cheer .cr-beans ellipse:nth-child(4){--bx:12px}@media (prefers-reduced-motion:reduce){.cr-liquid{animation:none}}
+
+/* ===== Rutas de formación (01/12) ===== */
+@property --p{syntax:"<number>";inherits:true;initial-value:0}
+.pt-section{margin:22px 0 30px}
+.pt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.pt-head h2{margin:0}
+.pt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.pt-card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:16px;align-items:center;padding:18px;border-radius:22px;border:1px solid var(--line);position:relative;overflow:hidden;
+ background:radial-gradient(120% 140% at 100% 0%,#e7b8651f,transparent 55%),var(--roast);box-shadow:0 1px 0 #ffffff0d inset,0 12px 30px -14px #000a;
+ opacity:0;animation:lv-deal .6s var(--ease,ease) forwards;animation-delay:calc(var(--i,0)*80ms);transition:transform .3s,border-color .3s}
+@media (hover:hover){.pt-card:hover{transform:translateY(-5px);border-color:var(--gold)}}
+.pt-card:active{transform:scale(.98)}
+.pt-body{min-width:0;flex:1}.pt-body h3{margin:6px 0 10px;font-size:19px}
+.pt-ring{--size:78px;width:var(--size);height:var(--size);flex:none;border-radius:50%;display:grid;place-items:center;
+ background:conic-gradient(var(--gold) calc(var(--p)*1%),#ffffff14 0);animation:pt-ring 1.3s cubic-bezier(.2,.8,.2,1) both;position:relative}
+.pt-ring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--roast)}
+.pt-ring span{position:relative;font-weight:700;font-size:16px;color:var(--gold)}
+.pt-ring.big{--size:104px}.pt-ring.big span{font-size:20px}
+@keyframes pt-ring{from{--p:0}}
+.pt-chain{display:flex;align-items:center;flex-wrap:wrap;gap:0}
+.pt-chain b{width:14px;height:2px;background:#ffffff24}
+.pt-dot{width:14px;height:14px;border-radius:50%;background:#ffffff1f;border:2px solid #ffffff2e}
+.pt-dot.done{background:var(--gold);border-color:var(--gold)}
+.pt-dot.current{border-color:var(--gold);box-shadow:0 0 0 4px #e7b86533;animation:pt-pulse 1.8s ease-in-out infinite}
+@keyframes pt-pulse{50%{box-shadow:0 0 0 7px #e7b86511}}
+.pt-steps{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px;position:relative}
+.pt-steps li{opacity:0;animation:cr-in .45s ease forwards;animation-delay:calc(var(--i,0)*70ms)}
+.pt-steps button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;border:1px solid var(--line);background:#ffffff08;transition:transform .2s,border-color .2s,background .2s}
+.pt-steps button:hover:not(:disabled){transform:translateX(4px);border-color:var(--gold)}
+.pt-steps li.locked button{cursor:not-allowed;opacity:.55}
+.pt-steps li.current button{border-color:var(--gold);background:#e7b86514}
+.pt-num{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#ffffff14;font-size:16px}
+.pt-steps li.done .pt-num{background:var(--gold);color:#241a14}
+.pt-steps li.current .pt-num{background:var(--gold);color:#241a14;animation:pt-pulse 1.8s ease-in-out infinite}
+.pt-step-text{display:grid;gap:2px}.pt-step-text small{color:var(--milk)}
+.pt-pick{display:grid;gap:8px;max-height:46vh;overflow:auto;padding:4px}
+.pt-pick-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#ffffff08}
+.pt-pick-row span{flex:1}.pt-pick-row input[type=number]{width:64px}.pt-pick-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
+@media (max-width:680px){.pt-grid{grid-template-columns:1fr}.pt-card{padding:14px;gap:12px}.pt-ring{--size:66px}.pt-ring.big{--size:86px}}
+@media (prefers-reduced-motion:reduce){.pt-card,.pt-steps li{animation:none;opacity:1}.pt-ring,.pt-dot.current,.pt-steps li.current .pt-num{animation:none}}
