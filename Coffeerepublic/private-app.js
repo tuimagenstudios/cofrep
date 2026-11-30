@@ -84,7 +84,7 @@ function messagesView(){
  const rows=data.messages.filter(m=>m.employee_id===thread);
  return heading(t('messages'))+`<div class="conversation-layout ${full?'':'employee-conversation'}">${full?`<aside class="thread-list">${data.people.map(p=>`<button class="thread-choice ${thread===p.user_id?'selected':''}" data-thread="${p.user_id}">${avatar(p)}<strong>${esc(p.display_name)}</strong></button>`).join('')}</aside>`:''}<section class="conversation"><header class="conversation-header"><h2>${esc(label(thread))}</h2></header><div class="message-log">${rows.map(m=>`<article class="message"><span class="message-label">${t('messageKinds')[m.kind]}</span><p class="message-body">${esc(m.body)}</p><div class="message-meta"><strong>${esc(label(m.author_id))}</strong><small>${new Date(m.created_at).toLocaleString(lang==='ru'?'ru-RU':'es-AR')}</small></div>${m.need_ack?data.receipts.some(r=>r.message_id===m.id)?`<p class="receipt confirmed">${t('ackDone')}</p>`:thread===data.me.user_id?`<button data-ack="${m.id}">${t('ack')}</button><small>${t('ackNote')}</small>`:`<p class="receipt">${t('askAck')}</p>`:''}</article>`).join('')||`<p class="empty">${t('empty')}</p>`}</div><form id="message-form" class="message-form">${full?`<label class="field">${t('message')}${select('kind',t('messageKinds').map((x,i)=>[String(i),x]),'0')}</label><label class="ack-option"><input type="checkbox" name="need_ack">${t('askAck')}</label>`:''}<label class="field">${t('message')}<textarea name="body" rows="4" maxlength="4000" required></textarea></label><button class="primary">${t('send')}</button></form></section></div>`;
 }
-function profileView(){return heading(data.me.display_name,t('accountName'))+`<section class="photo-section"><h2>${t('photo')}</h2><div class="photo-controls">${avatar(data.me,true)}<label class="action-link photo-picker">${t('upload')}<input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></label></div><p class="muted">${t('photoHelp')}</p><p>${esc(data.me.email)} · ${t(data.me.role)}</p></section><section class="photo-section"><h2>${t('myPassword')}</h2><form id="my-password" class="access-form"><label class="field">${t('newPassword')}<input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label><button class="primary">${t('save')}</button></form></section>`;}
+function profileView(){return heading(data.me.display_name,t('accountName'))+`<section class="photo-section"><h2>${t('photo')}</h2><div class="photo-controls">${avatar(data.me,true)}<label class="action-link photo-picker">${t('upload')}<input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></label></div><p class="muted">${t('photoHelp')}</p><p>${esc(data.me.email)} · ${t(data.me.role)}</p></section><section class="photo-section"><h2>${t('myPassword')}</h2><form id="my-password" class="access-form"><label class="field">${t('newPassword')}<input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label><button class="primary">${t('save')}</button></form></section>`+(lead()?'':certificatesSection());}
 /* ===== Granos de café, medallas y ranking ===== */
 const GW={ru:{grains:'Мои зёрна',grainsHint:'10 зёрен за урок, +5 за тест без ошибок, +50 за пройденный курс',medals:'Медали',ranking:'Рейтинг недели',rankingAll:'За всё время',week:'неделя',total:'всего',you:'вы',noRank:'Рейтинг появится, когда команда начнёт проходить уроки.',plus:'зёрен',
  m:{first:['Первая чашка','Пройти первый курс'],perfect:['Отличник','3 теста без ошибок'],fast:['Быстрый старт','3 урока за один день'],path:['Маршрут пройден','Пройти маршрут целиком'],five:['Марафонец','Пройти 5 курсов']}},
@@ -153,6 +153,58 @@ async function markSeen(id,btn){
  if(r.error&&r.error.code!=='23505'){btn.disabled=false;feedback(t('error'));return;}
  const card=btn.closest('.nw-card');card?.classList.add('just-seen');setTimeout(()=>load(true),500);
 }
+/* ===== Certificado al terminar una ruta (se dibuja en el navegador y se descarga como imagen) ===== */
+const CC={ru:{cert:'Сертификат',get:'Получить сертификат',mine:'Мои сертификаты',none:'Пройдите маршрут целиком — здесь появится ваш сертификат.',download:'Скачать',heading:'СЕРТИФИКАТ',confirms:'подтверждает, что',passed:'успешно прошёл(а) маршрут обучения',courses:'Курсов',date:'Дата',team:'КОФЕ РЕПАБЛИК · Команда',sign:'Руководство'},
+ es:{cert:'Certificado',get:'Obtener certificado',mine:'Mis certificados',none:'Terminá una ruta completa y acá aparece tu certificado.',download:'Descargar',heading:'СЕРТИФИКАТ',confirms:'подтверждает, что',passed:'успешно прошёл(а) маршрут обучения',courses:'Курсов',date:'Дата',team:'КОФЕ РЕПАБЛИК · Команда',sign:'Руководство'}};
+const ccT=k=>CC[lang][k]||k;
+// El certificado se escribe siempre en ruso: es el documento oficial del equipo.
+const CR=CC.ru;
+function pathDoneDate(p){
+ const ids=new Set(pathCourses(p).flatMap(m=>(data.lessons||[]).filter(l=>l.course_id===m.id).map(l=>l.id)));
+ const t=(data.lessonProgress||[]).filter(x=>x.user_id===data.me.user_id&&ids.has(x.lesson_id)).map(x=>new Date(x.completed_at).getTime()).filter(Number.isFinite);
+ return new Date(t.length?Math.max(...t):Date.now());
+}
+async function drawCertificate(p){
+ const W=2000,H=1414,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#fbf4e8');bg.addColorStop(1,'#f1e2c9');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ // marco doble dorado
+ g.strokeStyle='#b8873f';g.lineWidth=14;g.strokeRect(60,60,W-120,H-120);g.lineWidth=3;g.strokeRect(96,96,W-192,H-192);
+ // esquinas
+ g.fillStyle='#b8873f';for(const [x,y] of [[96,96],[W-96,96],[96,H-96],[W-96,H-96]]){g.beginPath();g.arc(x,y,16,0,7);g.fill();}
+ const center=(txt,y,font,color)=>{g.font=font;g.fillStyle=color;g.textAlign='center';g.fillText(txt,W/2,y);};
+ const logo=new Image();logo.src='./assets/vaso.png';await new Promise(r=>{logo.onload=r;logo.onerror=r;});
+ if(logo.naturalWidth){const lh=170,lw=lh*logo.naturalWidth/logo.naturalHeight;g.drawImage(logo,W/2-lw/2,140,lw,lh);}
+ center('КОФЕ РЕПАБЛИК',360,'700 34px Georgia, serif','#5a3018');
+ center(CR.heading,480,'700 112px Georgia, serif','#3a2214');
+ g.strokeStyle='#b8873f';g.lineWidth=3;g.beginPath();g.moveTo(W/2-260,515);g.lineTo(W/2+260,515);g.stroke();
+ center(CR.confirms,600,'italic 40px Georgia, serif','#7a5233');
+ center(data.me.display_name,720,'700 96px Georgia, serif','#2b1a10');
+ g.beginPath();g.moveTo(W/2-420,750);g.lineTo(W/2+420,750);g.strokeStyle='#d6b98c';g.lineWidth=2;g.stroke();
+ center(CR.passed,830,'40px Georgia, serif','#7a5233');
+ center('«'+p.title+'»',925,'700 62px Georgia, serif','#5a3018');
+ const n=pathCourses(p).length,date=pathDoneDate(p).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+ center(`${CR.courses}: ${n} · ${CR.date}: ${date}`,1010,'34px Georgia, serif','#7a5233');
+ // sello
+ const sx=W-360,sy=H-330;g.save();g.translate(sx,sy);g.rotate(-.18);g.strokeStyle='#b8873f';g.lineWidth=6;g.beginPath();g.arc(0,0,120,0,7);g.stroke();g.lineWidth=2;g.beginPath();g.arc(0,0,100,0,7);g.stroke();
+ g.font='700 26px Georgia, serif';g.fillStyle='#b8873f';g.textAlign='center';g.fillText('КОФЕ',0,-12);g.fillText('РЕПАБЛИК',0,22);g.font='40px Georgia';g.fillText('★',0,72);g.restore();
+ // firma
+ g.strokeStyle='#5a3018';g.lineWidth=2;g.beginPath();g.moveTo(260,H-240);g.lineTo(700,H-240);g.stroke();
+ g.font='30px Georgia, serif';g.fillStyle='#7a5233';g.textAlign='center';g.fillText(CR.sign,480,H-196);
+ center(CR.team,H-130,'26px Georgia, serif','#a07a52');
+ return c;
+}
+async function showCertificate(id){
+ const p=(data.paths||[]).find(x=>x.id===id);if(!p||pathPct(p)<100)return;
+ show(`<h2>${ccT('cert')}</h2><div class="cc-preview"><div class="cc-loading"></div></div><button class="primary" id="cc-download">⬇ ${ccT('download')}</button>`);
+ const canvas=await drawCertificate(p);const url=canvas.toDataURL('image/png');
+ const box=dialog.querySelector('.cc-preview');if(!box)return;box.innerHTML=`<img src="${url}" alt="${esc(ccT('cert'))}">`;
+ dialog.querySelector('#cc-download').onclick=()=>{const a=document.createElement('a');a.href=url;a.download=`sertifikat-${(p.title||'').replace(/[^\p{L}\p{N}]+/gu,'-')}.png`;a.click();};
+ celebrate(box);
+}
+function certificatesSection(){
+ const done=(data.paths||[]).filter(p=>pathCourses(p).length&&pathPct(p)>=100);
+ return `<section class="photo-section cc-section"><h2>🏅 ${ccT('mine')}</h2>${done.length?`<div class="cc-list">${done.map((p,i)=>`<button class="cc-item" data-cert="${p.id}" style="--i:${i}"><span class="cc-ribbon">🏅</span><span><strong>${esc(p.title)}</strong><small>${pathDoneDate(p).toLocaleDateString(lang==='ru'?'ru-RU':'es-AR')}</small></span><b>${ccT('download')} →</b></button>`).join('')}</div>`:`<p class="muted">${ccT('none')}</p>`}</section>`;
+}
 function homeView(){return heading(lead()?t('home'):data.me.display_name,t('connected'))+newsStrip()+`<section class="company-banner"><div><p class="eyebrow">${esc(data.me.display_name)}</p><h2>${t(data.me.role)}</h2><p>${t('nothingPending')}</p></div><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"></section><div class="stats"><div class="stat"><strong>${data.materials.filter(m=>m.published&&!m.trashed).length}</strong><small>${t('materials')}</small></div><div class="stat"><strong>${data.tasks.filter(task=>!task.done).length}</strong><small>${t('tasks')}</small></div><div class="stat"><strong>${data.progress.filter(p=>p.user_id===data.me.user_id).length}</strong><small>${t('done')}</small></div></div>${grainsSection()}<div class="module-grid">${['courses','recipes','gallery','tasks','messages',...(lead()?['people','materials']:[])].map(k=>`<a class="module-link" href="#${k}"><span class="module-icon">${icon(k)}</span><h3>${t(k)}</h3></a>`).join('')}</div>`;}
 /* ===== Cursos con lecciones, tests y tacita ===== */
 const CW={
@@ -191,7 +243,8 @@ function openPath(id){
  const p=(data.paths||[]).find(x=>x.id===id);if(!p)return;const st=pathState(p),pct=pathPct(p),manage=can('content');
  show(`<div class="cr-course-head"><div class="pt-ring big" style="--p:${pct}"><span>${pct}%</span></div><div><p class="eyebrow">${pt('path')}</p><h2>${esc(p.title)}</h2><p class="muted">${pct>=100?pt('completeAll'):esc(p.body||'')}</p></div></div>
  <ol class="pt-steps">${st.map((s,i)=>`<li class="${s.state}" style="--i:${i}"><button ${s.state==='locked'?'disabled':''} data-step="${s.m.id}"><span class="pt-num">${s.state==='done'?'✓':s.state==='locked'?'🔒':i+1}</span><span class="pt-step-text"><strong>${esc(s.m.title)}</strong><small>${s.state==='done'?pt('done'):s.state==='locked'?pt('locked'):pt('current')+' · '+s.pct+'%'}</small></span></button></li>`).join('')}</ol>
- ${manage?`<button id="edit-path">${pt('editPath')}</button>`:''}`);
+ ${pct>=100&&!lead()?`<button class="primary cc-get" data-cert="${p.id}">🏅 ${ccT('get')}</button> `:''}${manage?`<button id="edit-path">${pt('editPath')}</button>`:''}`);
+ dialog.querySelector('.cc-get')?.addEventListener('click',e=>showCertificate(e.currentTarget.dataset.cert));
  dialog.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>openCourse(b.dataset.step));
  dialog.querySelector('#edit-path')?.addEventListener('click',()=>pathEditor(p.id));
 }
@@ -396,6 +449,7 @@ function bind(){
  document.querySelector('#page-back').onclick=()=>{if(trail.length>1){trail.pop();location.hash=trail.pop()||'home';}else location.hash='home';};
  document.querySelector('#new-person')?.addEventListener('click',createPerson);document.querySelector('#upload')?.addEventListener('click',uploadDialog);document.querySelector('#new-task')?.addEventListener('click',createTask);
  document.querySelector('#new-course')?.addEventListener('click',newCourse);
+ document.querySelectorAll('.cc-item[data-cert]').forEach(b=>b.onclick=()=>showCertificate(b.dataset.cert));
  document.querySelector('#add-news')?.addEventListener('click',()=>newsEditor());
  document.querySelectorAll('[data-news-edit]').forEach(b=>b.onclick=()=>newsEditor(b.dataset.newsEdit));
  document.querySelectorAll('[data-news-who]').forEach(b=>b.onclick=()=>newsWho(b.dataset.newsWho));
