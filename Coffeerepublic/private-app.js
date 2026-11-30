@@ -431,7 +431,7 @@ function newCourse(){
 /* ===== Menú hamburguesa: todas las secciones a las que la persona tiene acceso ===== */
 function drawerItems(){
  const all=['home','news','courses','recipes','gallery','tasks','messages'];
- if(lead())all.push('people','materials','reports','settings');else if(can('content'))all.push('materials');
+ if(lead())all.push('people','materials','reports','settings');else{if(can('content'))all.push('materials');if(can('reports'))all.push('reports');}
  all.push('profile');return all;
 }
 function drawerHtml(){
