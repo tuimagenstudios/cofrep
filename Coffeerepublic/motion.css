@@ -155,3 +155,9 @@ dialog::backdrop{background:#0b0806aa;backdrop-filter:blur(6px);-webkit-backdrop
 .private-login>img{animation:lv-splash-in .7s var(--spring) both,lv-cup-dance 2.4s ease-in-out .7s infinite!important}
 @keyframes lv-cup-dance{0%,100%{transform:translateY(0) rotate(-6deg) scale(1)}25%{transform:translateY(-14px) rotate(0) scale(1.04)}50%{transform:translateY(-4px) rotate(6deg) scale(1)}75%{transform:translateY(-16px) rotate(0) scale(1.04)}}
 .company-banner img{animation:lv-float 3.6s ease-in-out infinite}
+
+/* 01/12: el logo del costado queda quieto; el vaso grande del inicio baila más visible */
+.brand img,.mobilebrand img{animation:none!important}
+.company-banner img{animation:lv-cup-dance 3s ease-in-out infinite!important;transform-origin:50% 90%;filter:drop-shadow(0 14px 18px #0006)}
+@media (hover:hover){.company-banner:hover img{animation-duration:1.4s!important}}
+@media (prefers-reduced-motion:reduce){.company-banner img{animation:none!important}}
