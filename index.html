@@ -113,6 +113,10 @@
   .paso h3{font-size:1.1rem;margin-bottom:4px}.paso p{color:var(--suave);font-size:.94rem}
   .url{display:inline-block;margin-top:24px;background:var(--fondo2);border:1px dashed var(--acento);border-radius:6px;padding:12px 16px;font-family:Consolas,monospace;font-size:1rem}
   .url b{color:var(--acento)}
+  .plan .plan-etq{display:block;font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--suave);margin-bottom:8px}
+  .plan h3{font-size:1.5rem}
+  .plan.destacado{border:2px solid var(--acento);border-left-width:4px}
+  .plan.destacado .plan-etq,.plan.destacado h3{color:var(--acento)}
 
   .franja{background:var(--acento);color:#000}
   .franja .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;padding-top:40px;padding-bottom:40px}
@@ -131,7 +135,7 @@
 
 <header class="nav"><div class="wrap">
   <a class="logo" href="#">COF<b>REP</b></a>
-  <nav><a href="#modelos">Modelos</a><a href="#incluye">Qué incluye</a><a href="#como">Cómo funciona</a></nav>
+  <nav><a href="#modelos">Modelos</a><a href="#incluye">Qué incluye</a><a href="#planes">Planes</a><a href="#como">Cómo funciona</a></nav>
   <a class="btn" href="https://wa.me/5492281565279?text=Hola!%20Quiero%20un%20men%C3%BA%20digital">Quiero mi menú</a>
 </div></header>
 
@@ -141,7 +145,7 @@
     <h1>Tu carta en el celular de <span>cada cliente</span></h1>
     <p>Menú online con código QR, fotos de tus platos y pedidos que llegan directo a tu WhatsApp. Sin apps, sin comisiones.</p>
     <div class="acciones"><a class="btn" href="#modelos">Ver modelos</a><a class="btn sec" href="#como">Cómo funciona</a></div>
-    <p class="dato">Listo en <b>48 horas</b> · Pago único, sin cuota mensual</p>
+    <p class="dato">Listo en <b>48 horas</b> · Abono mensual o <b>plan anual con ahorro</b></p>
   </div>
   <div class="tel"><img src="assets/img/captura-cafeteria.webp" alt="Menú digital de cafetería en el celular" width="854" height="1600"></div>
 </div></section>
@@ -175,6 +179,22 @@
   </div>
 </div></section>
 
+<section id="planes"><div class="wrap">
+  <h2>Elegí cómo <em>pagar</em></h2>
+  <p class="sub">Las dos opciones incluyen la puesta en marcha de tu menú, el alojamiento en cofrep.com/tu-negocio/ y el mantenimiento técnico.</p>
+  <div class="grid g2">
+    <div class="card plan"><span class="plan-etq">Opción 1</span><h3>Abono mensual</h3><p>Una puesta en marcha para arrancar y después una cuota fija por mes, con alojamiento y mantenimiento técnico incluidos.</p></div>
+    <div class="card plan destacado"><span class="plan-etq">Opción 2 · Ahorrás</span><h3>Plan anual</h3><p>Pagás una sola vez el primer año completo por adelantado y te sale menos que mes a mes. Los 12 meses se cuentan desde que publicamos tu carta.</p></div>
+  </div>
+  <p class="sub" style="margin:24px 0 14px">Disponible en <b style="color:var(--texto)">Carta Simple</b> y <b style="color:var(--texto)">Carta Premium</b> (con video de portada, fotos con zoom y promociones). <b style="color:var(--acento)">Escribinos por Instagram, Facebook o WhatsApp</b> y te pasamos los valores al toque.</p>
+  <div class="acciones">
+    <a class="btn" href="https://wa.me/5492281565279?text=Hola!%20Quiero%20saber%20los%20valores%20del%20men%C3%BA%20digital">WhatsApp</a>
+    <a class="btn sec" href="https://ig.me/m/tuimagen_studio" target="_blank" rel="noopener">Instagram</a>
+    <a class="btn sec" href="https://www.facebook.com/tuimagenstudios" target="_blank" rel="noopener">Facebook</a>
+  </div>
+  <p class="dato">Al terminar el período, el servicio se renueva con la tarifa vigente, que te avisamos antes del vencimiento.</p>
+</div></section>
+
 <section id="como"><div class="wrap">
   <h2>Cómo <em>funciona</em></h2>
   <p class="sub">Tres pasos y tu negocio tiene su menú digital funcionando.</p>
@@ -187,7 +207,7 @@
 </div></section>
 
 <div class="franja"><div class="wrap">
-  <div><h2>¿Querés el tuyo?</h2><p>Escribinos y te mostramos cómo quedaría tu carta.</p></div>
+  <div><h2>¿Querés el tuyo?</h2><p>Escribinos por Instagram, Facebook o WhatsApp: te pasamos los valores y te mostramos cómo quedaría tu carta.</p></div>
   <a class="btn" href="https://wa.me/5492281565279?text=Hola!%20Quiero%20un%20men%C3%BA%20digital">Hablar por WhatsApp</a>
 </div></div>
 
@@ -196,6 +216,7 @@
     <span>Seguí a Tuimagen Studio</span>
     <div>
       <a href="https://www.instagram.com/tuimagen_studio" target="_blank" rel="noopener" aria-label="Instagram de Tuimagen Studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><b>Instagram</b></a>
+      <a href="https://www.facebook.com/tuimagenstudios" target="_blank" rel="noopener" aria-label="Facebook de Tuimagen Studio"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8z"/></svg><b>Facebook</b></a>
       <a href="https://www.youtube.com/@Tuimagenstudio" target="_blank" rel="noopener" aria-label="YouTube de Tuimagen Studio"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg><b>YouTube</b></a>
       <a href="https://tuimagenstudios.com" target="_blank" rel="noopener" aria-label="Web de Tuimagen Studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><b>Web</b></a>
     </div>
