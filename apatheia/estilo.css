@@ -637,3 +637,11 @@ img { max-width: 100%; }
   .ritual-fondo img { transform: none; object-position: center 45%; }
   .ritual-fondo::after { background: linear-gradient(180deg, color-mix(in srgb, var(--arena) 45%, transparent) 0%, color-mix(in srgb, var(--arena) 70%, transparent) 60%, var(--arena) 100%); }
 }
+
+/* ---------- Carta sin precios (04/12/2026) ----------
+   Con «Mostrar precios: NO» en la planilla la carta no muestra números:
+   el nombre ocupa todo el ancho y el botón Agregar queda solo en la ficha. */
+.sin-precios .item-btn { grid-template-columns: 1fr; }
+.sin-precios .prod-pie { justify-content: flex-start; }
+.sin-precios .prod-pie .btn { flex: 1; }
+.sin-precios .sel-item { padding: 14px 0; }

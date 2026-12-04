@@ -19,6 +19,11 @@
     moneda: 'ARS'
   };
 
+  /* Precios: desde el 04/12/2026 la carta se muestra SIN precios (pedido de Karen).
+     Los precios no se borraron: se vuelven a mostrar poniendo SI en la pestaña «Ajustes»
+     de la planilla («Mostrar precios»). Si la planilla no responde, vale este valor. */
+  var MOSTRAR_PRECIOS = false;
+
   /* ---------- 2. Carta (precios de muestra) ----------
      foto = foto propia del local para la sección o el producto (carpeta fotos/).
      tipo = dibujo lineal del sello (espresso, leche, frio, horno, dulce, salado). */
@@ -268,7 +273,7 @@
     var c = seleccion[p.id] || 0;
     return '<li class="item revelar" style="--i:' + (i || 0) + '"><button class="item-btn" type="button" data-prod="' + p.id + '">' +
       '<span class="item-nombre">' + esc(nom(p)) + (p.etiqueta ? '<span class="item-tag">' + esc(etq(p)) + '</span>' : '') + '</span>' +
-      '<span class="item-precio">' + plata(p.precio) + '</span>' +
+      (MOSTRAR_PRECIOS && p.precio ? '<span class="item-precio">' + plata(p.precio) + '</span>' : '') +
       (des(p) ? '<p class="item-desc">' + esc(des(p)) + '</p>' : '') +
       '<span class="item-cant" data-cant="' + p.id + '"' + (c ? '' : ' hidden') + '>' + c + ' ' + txt('enSeleccion') + '</span>' +
       '</button></li>';
@@ -285,7 +290,7 @@
       (p.etiqueta ? '<p class="eyebrow">' + esc(etq(p)) + '</p>' : '') +
       '<h2 id="prod-nombre">' + esc(nom(p)) + '</h2>' +
       (des(p) ? '<p class="prod-desc">' + esc(des(p)) + '</p>' : '') + notas +
-      '<div class="prod-pie"><span class="prod-precio">' + plata(p.precio) + '</span>' +
+      '<div class="prod-pie">' + (MOSTRAR_PRECIOS && p.precio ? '<span class="prod-precio">' + plata(p.precio) + '</span>' : '') +
       '<button class="btn" type="button" data-sumar="' + p.id + '">' + txt('agregar') + ' <span aria-hidden="true">+</span></button></div>' +
       '<p class="prod-legal">' + txt('legal') + '</p>';
     abrir('prod-dialog');
@@ -301,7 +306,7 @@
   }
   function totales() {
     var cant = 0, total = 0;
-    Object.keys(seleccion).forEach(function (id) { cant += seleccion[id]; total += seleccion[id] * productos[id].precio; });
+    Object.keys(seleccion).forEach(function (id) { cant += seleccion[id]; total += seleccion[id] * (productos[id].precio || 0); });
     return { cant: cant, total: total };
   }
   function pintarSeleccion() {
@@ -309,7 +314,11 @@
     $('#sel-num').textContent = t.cant;
     $('#barra-sel').hidden = !t.cant;
     $('#barra-cant').textContent = t.cant + ' ' + (t.cant === 1 ? txt('producto') : txt('productos'));
+    var conPrecios = MOSTRAR_PRECIOS && t.total > 0;
+    document.documentElement.classList.toggle('sin-precios', !MOSTRAR_PRECIOS);
     $('#barra-total').textContent = plata(t.total);
+    $('#barra-total').hidden = !conPrecios;
+    $('.barra-sep').hidden = !conPrecios;
     $('#sel-total').textContent = plata(t.total);
     document.querySelectorAll('[data-cant]').forEach(function (el) {
       var c = seleccion[el.dataset.cant] || 0;
@@ -319,22 +328,23 @@
     $('#sel-lista').innerHTML = ids.length ? ids.map(function (id) {
       var p = productos[id];
       return '<div class="sel-item"><div><div class="sel-item-nombre">' + esc(nom(p)) + '</div>' +
-        '<div class="sel-item-precio">' + plata(p.precio * seleccion[id]) + '</div></div>' +
+        (MOSTRAR_PRECIOS && p.precio ? '<div class="sel-item-precio">' + plata(p.precio * seleccion[id]) + '</div>' : '') + '</div>' +
         '<div class="cant"><button type="button" data-cambiar="-1" data-id="' + id + '" aria-label="' + txt('quitarUno') + ': ' + esc(nom(p)) + '">−</button>' +
         '<span>' + seleccion[id] + '</span>' +
         '<button type="button" data-cambiar="1" data-id="' + id + '" aria-label="' + txt('sumarUno') + ': ' + esc(nom(p)) + '">+</button></div></div>';
     }).join('') : '<p class="sel-vacia">' + txt('vacia') + '</p>';
     $('#sel-checkout').hidden = false;
     $('#sel-info').hidden = !ids.length;
-    $('.sel-total').hidden = !ids.length;
+    $('.sel-total').hidden = !ids.length || !conPrecios;
     $('#sel-vaciar').hidden = !ids.length;
   }
   function textoPedido(datos) {
     var lineas = ['Hola ' + NEGOCIO.nombre + ', quiero pedir:', ''];
     Object.keys(seleccion).forEach(function (id) {
-      lineas.push('• ' + seleccion[id] + ' × ' + productos[id].nombre + ' — ' + plata(productos[id].precio * seleccion[id]));
+      lineas.push('• ' + seleccion[id] + ' × ' + productos[id].nombre +
+        (MOSTRAR_PRECIOS && productos[id].precio ? ' — ' + plata(productos[id].precio * seleccion[id]) : ''));
     });
-    lineas.push('', 'Total: ' + plata(totales().total));
+    if (MOSTRAR_PRECIOS && totales().total) lineas.push('', 'Total: ' + plata(totales().total));
     lineas.push('Nombre: ' + datos.nombre);
     lineas.push('Modo: ' + datos.modo + (datos.modo === 'Mesa' && datos.mesa ? ' ' + datos.mesa : ''));
     if (datos.notas) lineas.push('Notas: ' + datos.notas);
@@ -480,7 +490,19 @@
       seleccion = {}; guardar(CLAVE_SEL, '{}'); pintarSeleccion(); aviso(txt('vaciada'));
     });
 
-    if (window.CofrepPlanilla) window.CofrepPlanilla.cargar({ alGuardada: desdePlanilla, alNueva: desdePlanilla });
+    // Aviso de "precios de muestra": solo tiene sentido si se muestran precios
+    $('#aviso-demo').hidden = !MOSTRAR_PRECIOS;
+    if (window.CofrepPlanilla) {
+      window.CofrepPlanilla.cargar({ alGuardada: desdePlanilla, alNueva: desdePlanilla });
+      // Interruptor «Mostrar precios» de la pestaña «Ajustes»
+      if (window.CofrepPlanilla.ajustes) window.CofrepPlanilla.ajustes().then(function (a) {
+        if (!a || !a['mostrar precios']) return;
+        var si = a['mostrar precios'] === 'si';
+        if (si === MOSTRAR_PRECIOS) return;
+        MOSTRAR_PRECIOS = si;
+        render();
+      });
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();

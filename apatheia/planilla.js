@@ -87,7 +87,7 @@
     Object.keys(COLUMNAS).forEach(function (k) {
       idx[k] = titulos.findIndex(function (t) { return COLUMNAS[k].indexOf(t) !== -1; });
     });
-    if (idx.producto < 0 || idx.precio < 0) return [];
+    if (idx.producto < 0) return [];
     var ultimaCategoria = '';
     return tabla.slice(1).map(function (f) {
       var get = function (k) { return idx[k] >= 0 ? f[idx[k]] : ''; };
@@ -105,7 +105,28 @@
         etiqueta_en: limpio(get('etiqueta_en')),
         mostrar: sinTildes(get('mostrar')) !== 'no'
       };
-    }).filter(function (p) { return p.producto && p.precio > 0 && p.mostrar; });
+    }).filter(function (p) { return p.producto && p.mostrar; });
+  }
+
+  /* Pestaña «Ajustes» (opcional): filas «Ajuste | Valor», por ejemplo «Mostrar precios | NO».
+     Devuelve { 'mostrar precios': 'no', ... } o null si no se pudo leer. */
+  function ajustes() {
+    var prueba = urlDePrueba(), id = idDeLaCarta();
+    if (prueba || !id) return Promise.resolve(null);
+    var url = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(id) +
+      '/gviz/tq?tqx=out:csv&sheet=Ajustes';
+    return fetch(url, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('ajustes ' + r.status); return r.text(); })
+      .then(function (t) {
+        if (/^\s*</.test(t)) throw new Error('ajustes no públicos');
+        var out = {};
+        parseCSV(t).forEach(function (f) { var k = sinTildes(f[0]); if (k) out[k] = sinTildes(f[1]); });
+        try { localStorage.setItem(CLAVE + 'ajustes-' + id, JSON.stringify(out)); } catch (e) {}
+        return out;
+      })
+      .catch(function () {
+        try { return JSON.parse(localStorage.getItem(CLAVE + 'ajustes-' + id)); } catch (e) { return null; }
+      });
   }
 
   function guardada(id) {
@@ -119,7 +140,7 @@
       .then(function (t) {
         if (/^\s*</.test(t)) throw new Error('la planilla no es pública');
         var filas = aFilas(t);
-        if (!filas.length) throw new Error('planilla vacía o sin columnas Producto y Precio');
+        if (!filas.length) throw new Error('planilla vacía o sin columna Producto');
         return filas;
       });
   }
@@ -145,5 +166,5 @@
     });
   }
 
-  window.CofrepPlanilla = { cargar: cargar, _aFilas: aFilas };
+  window.CofrepPlanilla = { cargar: cargar, ajustes: ajustes, _aFilas: aFilas };
 })();
