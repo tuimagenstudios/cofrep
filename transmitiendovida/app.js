@@ -13,10 +13,11 @@
     { k: 'Montevideo', pais: 'Uruguay', dir: 'Av. 18 de Julio 1332', q: 'Av. 18 de Julio 1332, Montevideo, Uruguay' },
     { k: 'Tres Arroyos', pais: 'Buenos Aires', dir: 'Av. Rivadavia 558', q: 'Av. Rivadavia 558, Tres Arroyos, Buenos Aires' }
   ];
+  /* Radios. Para ocultar una sin borrarla, agregar 'oculta' al final de su fila; para volver a mostrarla, quitarlo. */
   var RADIOS = [
     ['Radio Colonia', 'AM 530', [['5:30', 'de la mañana'], ['00:00', 'medianoche']]],
     ['Radio Cristiana', 'FM 92.5', [['7:00', 'de la mañana']]],
-    ['Radio Kairós', 'FM 87.7', [['8:00', 'de la mañana'], ['21:00', 'de la noche']]],
+    ['Radio Kairós', 'FM 87.7', [['8:00', 'de la mañana'], ['21:00', 'de la noche']], 'oculta'], /* oculta desde el 4/12/2026 */
     ['Radio Welcome', 'FM 105.9', [['8:30', 'de la mañana']]],
     ['Radio JCB', 'FM 94.5', [['9:30', 'de la mañana']]],
     ['LU24 Tres Arroyos', 'Radio LU24', [['22:00', 'de la noche']]],
@@ -34,7 +35,7 @@
   function mapa(q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
 
   /* ---------- Radios ---------- */
-  $('radios-lista').innerHTML = RADIOS.map(function (r, i) {
+  $('radios-lista').innerHTML = RADIOS.filter(function (r) { return r[3] !== 'oculta'; }).map(function (r, i) {
     return '<li class="item revelar" style="--i:' + i + '"><div class="fila"><span class="item-nombre">' + r[0] + ' <span class="item-tag">' + r[1] + '</span></span>' +
       '<span class="radio-horas">' + r[2].map(function (x) { return '<span class="item-dato">' + x[0] + ' horas</span><small>' + x[1] + '</small>'; }).join('') + '</span></div></li>';
   }).join('');
