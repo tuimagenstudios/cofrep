@@ -169,16 +169,16 @@
 </div></section>
 
 <section style="background:#181818"><div class="wrap">
-  <h2>Tu carta, <em>un solo pago</em></h2>
-  <p class="sub">Pagás el diseño una sola vez y te la dejamos lista para usar. Sin cuotas mensuales: los precios y productos los manejás vos.</p>
+  <h2>Tu carta, <em>funcionando todo el año</em></h2>
+  <p class="sub">Elegí cómo pagar: puesta en marcha más un abono mensual, o el primer año por adelantado y ahorrás. Los precios los cambiás vos cuando quieras.</p>
   <div class="planes" id="planes"></div>
   <div class="plan">
-    <div class="cab"><h3>Después de publicar, el control es tuyo</h3><p>Sin cuota mensual · Sin permanencia</p></div>
+    <div class="cab"><h3>Qué incluye el abono</h3><p>Mensual o anual por adelantado</p></div>
     <div class="cols">
-      <div><h4>Lo cambiás vos, gratis (Google Sheets)</h4><ul>
+      <div><h4>Incluido</h4><ul>
+        <li>Alojamiento en cofrep.com/tu-negocio/</li><li>Mantenimiento técnico</li></ul></div>
+      <div><h4>Lo cambiás vos (Google Sheets)</h4><ul>
         <li>Precios</li><li>Productos nuevos, nombres y descripciones</li><li>Agotados y productos de temporada</li></ul></div>
-      <div><h4>Arreglos sin costo</h4><ul>
-        <li>Si se borró algo o se cargó mal por error, lo dejamos como estaba</li><li>Si la carta deja de funcionar, la revisamos y la arreglamos</li></ul></div>
     </div>
     <div class="precio" id="precio"></div>
   </div>
@@ -208,9 +208,11 @@
    sin carta, elegí un modelo: &modelo=premium | simple | dom | burger | restaurante */
 const CONFIG={
   whatsapp:"5492281565279",
-  simple:25000,      /* pago único por el diseño */
-  premium:35000,     /* pago único por el diseño */
-  renovacion:5000    /* por cada pedido de cambio que hagamos nosotros */
+  simple:25000,          /* puesta en marcha */
+  premium:35000,         /* puesta en marcha */
+  mensual:15000,         /* abono mensual: alojamiento + mantenimiento técnico */
+  anualSimple:185000,    /* primer año por adelantado (en vez de 25.000 + 12 x 15.000) */
+  anualPremium:195000    /* primer año por adelantado (en vez de 35.000 + 12 x 15.000) */
 };
 let MODELOS={
  premium:{nombre:"Cafetería Premium",plan:"Premium",ruta:"/demo/coffee-republic/",desc:"Para cafeterías de especialidad con carta amplia: categorías con foto, tamaños, video y buscador.",lista:["Categorías visuales con foto","Tamaños y precios por producto","Buscador y modo claro / oscuro","Precios desde Google Sheets"]},
@@ -226,15 +228,15 @@ const cliente=(q.get("cliente")||"").trim();
 if(cliente){document.getElementById("cliente").textContent=cliente;document.title="Propuesta para "+cliente+" | COFREP"}
 document.getElementById("fecha").textContent=new Date().toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric"});
 const $$=n=>"$ "+n.toLocaleString("es-AR");
-document.getElementById("precio").innerHTML=`<div>Renovaciones<b>${$$(CONFIG.renovacion)}</b><small>por pedido: fotos nuevas, cambios de diseño o productos que prefieras que carguemos nosotros</small></div><div>Arreglos por errores<b>Gratis</b><small>si se borró o se rompió algo, lo dejamos como estaba</small></div>`;
-const plan=(n,k,que,items,dest)=>{const precio=CONFIG[k];
+document.getElementById("precio").innerHTML=`<div>Abono mensual<b>${$$(CONFIG.mensual)}</b><small>alojamiento y mantenimiento técnico</small></div><div>Pago anual<b>Ahorrás ${$$(CONFIG.simple+12*CONFIG.mensual-CONFIG.anualSimple)}</b><small>el primer año por adelantado. Los 12 meses se cuentan desde la publicación; la renovación se cotiza con la tarifa vigente y se informa antes del vencimiento</small></div>`;
+const plan=(n,k,que,items,dest)=>{const inicio=CONFIG[k],anual=CONFIG[k==="simple"?"anualSimple":"anualPremium"],total=inicio+12*CONFIG.mensual;
  return `<div class="pl${dest?" dest":""}">${dest?'<div class="badge">Más completo</div>':""}<h3>${n}</h3><p class="que">${que}</p>
- <div class="ahora">${$$(precio)}</div><div class="ahorro">Pago único · sin cuota mensual</div>
+ <div class="ahora">${$$(inicio)}</div><div class="ahorro">Puesta en marcha + ${$$(CONFIG.mensual)} por mes</div>
  <ul>${items.map(i=>`<li>${i}</li>`).join("")}</ul>
- <p class="pago">En 2 pagos: ${$$(precio/2)} al empezar y ${$$(precio/2)} al publicar. Después no pagás nada más por mes.</p></div>`};
+ <p class="pago">O pagá el primer año por adelantado: <b>${$$(anual)}</b> en vez de ${$$(total)}. Ahorrás ${$$(total-anual)}.</p></div>`};
 document.getElementById("planes").innerHTML=
- plan("Carta Simple","simple","Cafeterías, bares y locales con carta clara.",["Diseño con tu logo y colores","Carga de todos tus productos","Precios y productos editables desde Google Sheets","Pedido por WhatsApp con número de mesa","Carta en español e inglés (otro idioma a pedido)","QR para imprimir y tu link"],false)+
- plan("Carta Premium","premium","Para destacar: fotos, video y movimiento.",["Todo lo de la Carta Simple","Video de portada y animaciones","Fotos de cada producto con zoom","Promociones con banner","Diseño a medida de tu marca"],true);
+ plan("Carta Simple","simple","Cafeterías, bares y locales con carta clara.",["Diseño con tu logo y colores","Carga de todos tus productos","Precios y productos editables desde Google Sheets","Pedidos por WhatsApp con número de mesa","Carta en español e inglés (otro idioma a pedido)","QR para cada mesa y tu link"],false)+
+ plan("Carta Premium","premium","La carta digital más completa para destacar tu local.",["Todo lo de la Carta Simple","Video de portada y animaciones","Fotos de cada producto con zoom","Promociones con banner","Diseño a medida de tu marca"],true);
 document.getElementById("wa").href=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hola! Vi la propuesta de COFREP"+(cliente?" para "+cliente:"")+" y quiero mi carta digital.")}`;
 
 const carta=(q.get("carta")||"").trim().toLowerCase().replace(/[^a-z0-9-]/g,"");
