@@ -13,7 +13,7 @@
   var NEGOCIO = {
     nombre: 'Apatheia Coffee',
     whatsapp: '',            // número completo con 549 (el de wa.link/5i7ob8). Vacío = modo muestra.
-    horario: 'Abierto de lunes a lunes',
+    horario: 'Lunes a lunes · 8 a 13 h y 17 a 21 h',
     direccion: 'Rubén César de Paula 569, Azul',
     wifi: 'Pet friendly',
     moneda: 'ARS'
