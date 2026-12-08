@@ -26,3 +26,4 @@ dialog::backdrop{background:#0009}dialog h2,dialog form{margin:0}dialog label{di
   .toast{bottom:calc(var(--bottom-nav) + 10px + env(safe-area-inset-bottom))}
   input,textarea,select,.filters select{font-size:16px}
 }
+.urgent-text{color:var(--red)}#loginDialog{max-width:420px;width:calc(100% - 32px);background:var(--roast);color:var(--cream);border:1px solid var(--line);border-radius:12px}#loginDialog::backdrop{background:#000a}

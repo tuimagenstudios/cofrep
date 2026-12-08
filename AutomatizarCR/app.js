@@ -2,6 +2,7 @@
 
 const $ = id => document.getElementById(id);
 const demoMode = new URLSearchParams(location.search).get("demo") === "1";
+const remoteMode = !demoMode && remote.enabled;
 const storageKey = "coffee-republic-demo-reviews-v1";
 const soundKey = "coffee-republic-sound-preference";
 const templatesKey = "coffee-republic-reply-templates-v1";
@@ -53,6 +54,10 @@ let sound = false;
 let wantsSound = stored(soundKey) === true;
 let toastTimer;
 let sampleIndex = 0;
+let remoteChannels = [];
+let lastReceived = 0;
+let remoteUser = null;
+let draftTimer;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -97,7 +102,13 @@ function ratingText(rating) {
 function channelName(channel) {
   if (channel === channels[0]) return t("channels.yandex");
   if (channel === channels[1]) return t("channels.2gis");
+  if (channel === "Яндекс Еда") return t("channels.yandexEda");
+  if (channel === "Демо") return t("channels.demo");
   return channel;
+}
+
+function isAnswered(review) {
+  return ["published", "moderation", "external"].includes(review.replyStatus);
 }
 
 function getVisible() {
@@ -108,7 +119,7 @@ function getVisible() {
     const matchesText = [review.name, review.text, review.channel, channelName(review.channel)].some(value =>
       value.toLocaleLowerCase(reviewLanguage).includes(query));
     const matchesStatus = !status || ({
-      new: review.unread, pending: review.replyStatus !== "published", draft: Boolean(review.draft),
+      new: review.unread, pending: !isAnswered(review), draft: Boolean(review.draft),
       saved: Boolean(review.saved),
     })[status];
     return matchesText && (!source || review.channel === source) && matchesStatus;
@@ -129,9 +140,13 @@ function renderList() {
     if (review.unread) meta.append(element("span", t("review.new"), "pill"));
     if (review.rating <= 2) meta.append(element("span", t("review.priority"), "pill urgent"));
     if (review.saved) meta.append(element("span", t("reply.local"), "pill"));
+    if (remoteMode && review.replyStatus !== "none") {
+      meta.append(element("span", t("status." + review.replyStatus), "pill" + (review.replyStatus === "failed" ? " urgent" : "")));
+    }
     button.append(row, meta, element("span", review.text, "review-excerpt"));
     button.addEventListener("click", () => {
       activeId = review.id;
+      if (remoteMode && review.unread) remote.call("POST", `/api/reviews/${review.id}/read`).catch(() => {});
       review.unread = false;
       persist();
       render();
@@ -140,11 +155,11 @@ function renderList() {
     item.append(button);
     return item;
   }));
-  if (!visible.length) $("reviewList").append(element("li", t(demoMode ? "inbox.noMatches" : "inbox.noConnection"), "empty"));
+  if (!visible.length) $("reviewList").append(element("li", t(demoMode || (remoteMode && reviews.length) ? "inbox.noMatches" : remoteMode ? "inbox.empty" : "inbox.noConnection"), "empty"));
   $("average").textContent = reviews.length
     ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toLocaleString(reviewLanguage, { maximumFractionDigits: 1 })
     : "—";
-  $("unanswered").textContent = reviews.filter(review => review.replyStatus !== "published").length;
+  $("unanswered").textContent = reviews.filter(review => !isAnswered(review)).length;
   $("unread").textContent = reviews.filter(review => review.unread).length;
   $("draftCount").textContent = reviews.filter(review => review.draft).length;
 }
@@ -168,9 +183,9 @@ function renderDetail() {
   const reply = element("textarea");
   reply.id = "reply";
   reply.placeholder = t("reply.placeholder");
-  reply.value = review.draft || review.saved;
+  reply.value = review.draft || review.saved || review.replyText || "";
   const actions = element("div", undefined, "actions");
-  const save = element("button", t("reply.save"), "primary");
+  const save = element("button", t(remoteMode ? "reply.saveDraft" : "reply.save"), remoteMode ? "" : "primary");
   save.type = "button";
   save.disabled = !reply.value.trim();
   const templateSelect = element("select");
@@ -180,20 +195,40 @@ function renderDetail() {
   const template = element("button", t("templates.insert"));
   template.type = "button";
   template.disabled = !templates.length;
-  const publish = element("button", t("reply.publish"));
+  const channel = remoteMode ? remoteChannels.find(item => item.platform === review.platform) : null;
+  const canPublish = Boolean(channel?.publish && channel.connected);
+  const publish = element("button", t("reply.publish"), canPublish ? "primary" : "");
   publish.type = "button";
-  publish.disabled = true;
+  const lockPublish = () => { publish.disabled = !canPublish || !reply.value.trim() || review.replyStatus === "sending"; };
+  lockPublish();
   publish.setAttribute("aria-describedby", "publishStatus");
-  const info = element("p", t("reply.publishHint"), "muted publish-note");
+  const hint = !remoteMode ? "reply.publishHint" : canPublish ? "reply.publishReady" : channel?.panelUrl ? "reply.panelOnly" : "reply.publishHint";
+  const info = element("p", t(hint), "muted publish-note");
   info.id = "publishStatus";
   actions.append(save, templateSelect, template, publish);
   detail.append(header, meta, element("blockquote", review.text, "quote"), label, reply, actions, info);
+  if (remoteMode && !canPublish && channel?.panelUrl) {
+    const panel = element("a", t("reply.openPanel"), "mode-link");
+    panel.href = channel.panelUrl;
+    panel.target = "_blank";
+    panel.rel = "noopener noreferrer";
+    detail.append(panel);
+  }
+  if (remoteMode && review.replyStatus !== "none") {
+    detail.append(element("p", t("status." + review.replyStatus), review.replyStatus === "failed" ? "urgent-text" : "saved"));
+  }
   if (review.saved) detail.append(element("p", t("reply.savedBadge"), "saved"));
 
   function updateDraft() {
     review.draft = reply.value === review.saved ? "" : reply.value;
     persist();
     save.disabled = !reply.value.trim();
+    lockPublish();
+    if (remoteMode) {
+      clearTimeout(draftTimer);
+      const value = reply.value;
+      draftTimer = setTimeout(() => remote.call("PUT", `/api/reviews/${review.id}/draft`, { text: value }).catch(() => {}), 1200);
+    }
     renderList();
   }
   reply.addEventListener("input", updateDraft);
@@ -206,8 +241,34 @@ function renderDetail() {
     updateDraft();
     reply.focus();
   });
-  save.addEventListener("click", () => {
+  publish.addEventListener("click", async () => {
+    const value = reply.value.trim();
+    if (!value || !canPublish) return;
+    clearTimeout(draftTimer);
+    review.replyStatus = "sending";
+    lockPublish();
+    try {
+      const result = await remote.call("POST", `/api/reviews/${review.id}/publish`, { text: value });
+      Object.assign(review, fromServer(result.review));
+      notify(t("status." + result.status));
+    } catch {
+      review.replyStatus = "failed";
+      notify(t("remote.error"));
+    }
+    render();
+  });
+  save.addEventListener("click", async () => {
     if (!reply.value.trim()) return;
+    if (remoteMode) {
+      clearTimeout(draftTimer);
+      try {
+        await remote.call("PUT", `/api/reviews/${review.id}/draft`, { text: reply.value });
+        notify(t("reply.draftSaved"));
+      } catch {
+        notify(t("remote.error"));
+      }
+      return;
+    }
     review.saved = reply.value.trim();
     review.draft = "";
     review.unread = false;
@@ -224,7 +285,7 @@ function render() {
 
 function updateSoundLabel() {
   $("sound").textContent = t(sound ? "sound.enabled" : "sound.enable");
-  $("soundHint").textContent = t(wantsSound ? "sound.savedPreference" : "sound.hint");
+  $("soundHint").textContent = t(wantsSound ? "sound.savedPreference" : remoteMode ? "sound.hintRemote" : "sound.hint");
 }
 
 $("sound").addEventListener("click", async () => {
@@ -278,15 +339,19 @@ document.addEventListener("review-language-change", () => {
   render();
 });
 function applyMode() {
-  $("modeTitle").textContent = t(demoMode ? "mode.demo" : "mode.disconnected");
-  $("modeInfo").textContent = t(demoMode ? "mode.demoHint" : "mode.connectHint");
+  $("modeTitle").textContent = t(demoMode ? "mode.demo" : remoteMode ? "mode.remote" : "mode.disconnected");
+  $("modeInfo").textContent = remoteMode && !demoMode
+    ? (remoteUser ? remoteUser.name + " · " : "") + t(remoteChannels.some(item => item.connected) ? "mode.remoteHint" : "mode.remoteNoChannels")
+    : t(demoMode ? "mode.demoHint" : "mode.connectHint");
+  $("logout").hidden = !(remoteMode && remote.loggedIn);
   const url = new URL(location.href);
   if (demoMode) url.searchParams.delete("demo");
   else url.searchParams.set("demo", "1");
   url.hash = "";
   $("modeLink").href = url.href;
   $("modeLink").textContent = t(demoMode ? "mode.closeDemo" : "mode.openDemo");
-  for (const id of ["sample", "sound", "soundHint"]) $(id).hidden = !demoMode;
+  for (const id of ["sound", "soundHint"]) $(id).hidden = !(demoMode || remoteMode);
+  $("sample").hidden = !demoMode;
 }
 
 function fillTemplates(select, preferred, allowNew = false) {
@@ -327,6 +392,7 @@ $("templateForm").addEventListener("submit", event => {
   const index = templates.findIndex(template => template.id === id);
   if (index < 0) templates.push({ id, name, text });
   else templates[index] = { id, name, text };
+  if (remoteMode) remote.call("PUT", `/api/templates/${id}`, { name, text }).catch(() => notify(t("remote.error")));
   persistTemplates(id, "templates.saved");
 });
 
@@ -342,12 +408,16 @@ $("templateRemove").addEventListener("click", () => {
   const id = $("templateChoice").value;
   if (!id || !window.confirm(t("templates.confirmRemove"))) return;
   templates = templates.filter(template => template.id !== id);
+  if (remoteMode) remote.call("DELETE", `/api/templates/${id}`).catch(() => notify(t("remote.error")));
   persistTemplates("", "templates.removed");
 });
 
 $("templateRestore").addEventListener("click", () => {
   const custom = templates.filter(template => !defaultTemplates.some(item => item.id === template.id));
   templates = [...defaultTemplates, ...custom];
+  if (remoteMode) {
+    for (const item of defaultTemplates) remote.call("PUT", `/api/templates/${item.id}`, { name: item.name, text: item.text }).catch(() => {});
+  }
   persistTemplates(defaultTemplates[0].id, "templates.restored");
 });
 
@@ -379,8 +449,97 @@ window.addEventListener("scroll", () => {
   if (visible.length) markSection("#" + visible.at(-1).id);
 }, { passive: true });
 markSection(location.hash || "#reviews");
+function fromServer(item) {
+  return {
+    id: item.id, platform: item.platform, name: item.author, rating: item.rating,
+    text: item.textPurged ? t("review.purged") : item.text, channel: remote.platforms[item.platform] || item.platform,
+    unread: item.unread, date: item.createdAt, received: item.receivedAt, draft: item.draft, saved: "",
+    replyStatus: item.replyStatus, replyText: item.replyText,
+  };
+}
+
+function renderChannels() {
+  if (!remoteMode || !remoteChannels.length) return;
+  $("channelList").replaceChildren(...remoteChannels.map(channel => {
+    const item = element("li", channelName(remote.platforms[channel.platform] || channel.label));
+    const state = channel.connected ? (channel.publish ? "channels.connected" : "channels.readOnly")
+      : channel.reason === "no_official_api" ? "channels.panelOnly" : "channels.disconnected";
+    item.append(element("span", t(state)));
+    return item;
+  }));
+}
+
+async function loadRemote() {
+  try {
+    const [me, list, channelData, templateData] = await Promise.all([
+      remote.call("GET", "/api/me"), remote.call("GET", "/api/reviews"),
+      remote.call("GET", "/api/channels"), remote.call("GET", "/api/templates"),
+    ]);
+    remoteUser = me.user;
+    remoteChannels = channelData.channels;
+    reviews.splice(0, reviews.length, ...list.reviews.map(fromServer));
+    lastReceived = Math.max(0, ...reviews.map(review => review.received));
+    templates = templateData.templates;
+    activeId = reviews[0]?.id;
+    applyMode();
+    renderChannels();
+    refreshTemplateChoices();
+    showTemplate();
+    render();
+  } catch (error) {
+    if (error.status !== 401) notify(t("remote.error"));
+  }
+}
+
+async function pollRemote() {
+  if (!remote.loggedIn || document.hidden) return;
+  try {
+    const { reviews: fresh } = await remote.call("GET", "/api/reviews?since=" + lastReceived);
+    const added = fresh.map(fromServer).filter(item => !reviews.some(review => review.id === item.id));
+    if (!added.length) return;
+    reviews.unshift(...added);
+    lastReceived = Math.max(lastReceived, ...added.map(review => review.received));
+    render();
+    ring();
+    const newest = added[0];
+    notify(t("reviews.newArrived") + " · " + channelName(newest.channel) + " · " + newest.rating + "/5");
+  } catch { /* se reintenta en el próximo ciclo */ }
+}
+
+function showLogin() {
+  $("loginError").textContent = "";
+  if (!$("loginDialog").open) $("loginDialog").showModal();
+}
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  $("loginError").textContent = "";
+  try {
+    await remote.login($("loginUser").value.trim(), $("loginPassword").value);
+    $("loginPassword").value = "";
+    $("loginDialog").close();
+    await loadRemote();
+  } catch (error) {
+    $("loginError").textContent = t(error.message === "locked" ? "login.locked" : error.message === "bad_credentials" ? "login.bad" : "remote.error");
+  }
+});
+$("logout").addEventListener("click", async () => {
+  await remote.logout();
+  reviews.splice(0, reviews.length);
+  applyMode();
+  render();
+  showLogin();
+});
+document.addEventListener("remote-login-required", showLogin);
+document.addEventListener("review-language-change", renderChannels);
+
 applyMode();
 refreshTemplateChoices();
 showTemplate();
 updateSoundLabel();
 render();
+if (remoteMode) {
+  if (remote.loggedIn) loadRemote(); else showLogin();
+  setInterval(pollRemote, 60000);
+  document.addEventListener("visibilitychange", pollRemote);
+}

@@ -9,8 +9,11 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="theme-color" content="#191310">
+  <!-- Dirección del servidor de reseñas (vacía = modo local). -->
+  <meta name="cr-api" content="https://coffee-republic-reviews.tuimagenstudio.workers.dev">
   <link rel="stylesheet" href="style.css">
   <script src="language.js" defer></script>
+  <script src="remote.js" defer></script>
   <script src="app.js" defer></script>
   <script src="install.js" defer></script>
 </head>
@@ -32,6 +35,7 @@
       <div class="top-actions">
         <button id="language" type="button" lang="es">Español</button>
         <button id="installOpen" type="button" data-i18n="install.open">Установка</button>
+        <button id="logout" type="button" data-i18n="login.logout" hidden>Выйти</button>
         <button id="sound" type="button" aria-pressed="false" aria-describedby="soundHint" hidden data-i18n="sound.enable">♧ Включить звук</button>
       </div>
     </header>
@@ -61,7 +65,7 @@
             <label class="sr" for="statusFilter" data-i18n="filters.status">Статус</label>
             <select id="statusFilter"><option value="" data-i18n="filters.allStatuses">Все статусы</option><option value="new" data-i18n="reviews.new">Новые</option><option value="pending" data-i18n="reviews.unanswered">Без ответа</option><option value="draft" data-i18n="reviews.drafts">Черновики</option><option value="saved" data-i18n="filters.localReplies">Локальные ответы</option></select>
             <label class="sr" for="sourceFilter" data-i18n="filters.channel">Площадка</label>
-            <select id="sourceFilter"><option value="" data-i18n="filters.allChannels">Все площадки</option><option value="Яндекс Карты" data-i18n="channels.yandex">Яндекс Карты</option><option value="2ГИС" data-i18n="channels.2gis">2ГИС</option><option value="Google Maps">Google Maps</option></select>
+            <select id="sourceFilter"><option value="" data-i18n="filters.allChannels">Все площадки</option><option value="Яндекс Карты" data-i18n="channels.yandex">Яндекс Карты</option><option value="2ГИС" data-i18n="channels.2gis">2ГИС</option><option value="Google Maps">Google Maps</option><option value="Яндекс Еда" data-i18n="channels.yandexEda">Яндекс Еда</option></select>
           </div>
         </div>
         <ul id="reviewList" class="review-list"></ul>
@@ -86,9 +90,20 @@
     </section>
     <section id="channels" class="channels" aria-labelledby="channelsTitle">
       <h2 id="channelsTitle" data-i18n="channels.title">Площадки</h2>
-      <ul><li>Яндекс Карты <span data-i18n="channels.disconnected">Не подключено</span></li><li>2ГИС <span data-i18n="channels.disconnected">Не подключено</span></li><li>Google Maps <span data-i18n="channels.disconnected">Не подключено</span></li></ul>
+      <ul id="channelList"><li>Яндекс Карты <span data-i18n="channels.disconnected">Не подключено</span></li><li>2ГИС <span data-i18n="channels.disconnected">Не подключено</span></li><li>Google Maps <span data-i18n="channels.disconnected">Не подключено</span></li></ul>
     </section>
     <div id="toast" class="toast" role="status" hidden></div>
+    <dialog id="loginDialog" aria-labelledby="loginTitle">
+      <form id="loginForm" class="template-form">
+        <h2 id="loginTitle" data-i18n="login.title">Вход в Coffee Republic</h2>
+        <label for="loginUser" data-i18n="login.user">Пользователь</label>
+        <input id="loginUser" autocomplete="username" required maxlength="60" autocapitalize="none">
+        <label for="loginPassword" data-i18n="login.password">Пароль</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" required>
+        <p id="loginError" class="urgent-text" role="alert"></p>
+        <button type="submit" class="primary" data-i18n="login.submit">Войти</button>
+      </form>
+    </dialog>
     <dialog id="installDialog" aria-labelledby="installTitle">
       <div class="detail-top">
         <h2 id="installTitle" data-i18n="install.title">Установить Coffee Republic</h2>

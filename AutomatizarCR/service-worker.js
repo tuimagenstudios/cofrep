@@ -8,7 +8,7 @@ const legacyCache = scope.pathname + ":coffee-republic-coffee-republic-shell-v1"
 const revisionKey = "__cr_release";
 const revisionPattern = /^[a-f0-9]{64}$/;
 const shell = [
-  "./index.html", "./style.css", "./language.js", "./app.js", "./install.js",
+  "./index.html", "./style.css", "./language.js", "./remote.js", "./app.js", "./install.js",
   "./manifest.json", "./logo.svg", "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/maskable-512.png", "./icons/apple-touch-icon.png",
 ].map(file => new URL(file, scope).href);
