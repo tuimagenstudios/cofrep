@@ -39,6 +39,7 @@
       <a href="#metrics"><span aria-hidden="true">↗</span><span data-i18n="nav.summary">Сводка</span></a>
       <a href="#templates"><span aria-hidden="true">≡</span><span data-i18n="templates.title">Шаблоны</span></a>
       <a href="#channels"><span aria-hidden="true">◎</span><span data-i18n="nav.channels">Каналы</span></a>
+      <a href="#team" id="navTeam" hidden><span aria-hidden="true">☺</span><span data-i18n="nav.team">Команда</span></a>
     </nav>
     <p class="rail-foot">Coffee Republic<br><small data-i18n="app.team">Панель команды</small></p>
   </aside>
@@ -101,20 +102,47 @@
         </div>
       </form>
     </section>
+    <section id="team" class="channels" aria-labelledby="teamTitle" hidden>
+      <h2 id="teamTitle" data-i18n="team.title">Команда</h2>
+      <p class="muted" data-i18n="team.help">Добавьте человека по рабочему адресу электронной почты. Он войдёт, получив код на этот адрес.</p>
+      <form id="teamForm" class="template-form">
+        <label for="teamName" data-i18n="team.name">Имя</label>
+        <input id="teamName" required maxlength="80">
+        <label for="teamEmail" data-i18n="team.email">Электронная почта</label>
+        <input id="teamEmail" type="email" required maxlength="254" autocapitalize="none">
+        <label for="teamRole" data-i18n="team.role">Роль</label>
+        <select id="teamRole">
+          <option value="owner" data-i18n="team.roleOwner">Полный доступ</option>
+          <option value="manager" data-i18n="team.roleManager">Отвечает и публикует</option>
+          <option value="staff" data-i18n="team.roleStaff">Только просмотр</option>
+        </select>
+        <button type="submit" class="primary" data-i18n="team.add">Добавить</button>
+      </form>
+      <ul id="teamList" class="channels-list"></ul>
+    </section>
     <section id="channels" class="channels" aria-labelledby="channelsTitle">
       <h2 id="channelsTitle" data-i18n="channels.title">Площадки</h2>
       <ul id="channelList"><li>Яндекс Карты <span data-i18n="channels.disconnected">Не подключено</span></li><li>2ГИС <span data-i18n="channels.disconnected">Не подключено</span></li><li>Google Maps <span data-i18n="channels.disconnected">Не подключено</span></li></ul>
     </section>
     <div id="toast" class="toast" role="status" hidden></div>
     <dialog id="loginDialog" aria-labelledby="loginTitle">
-      <form id="loginForm" class="template-form">
-        <h2 id="loginTitle" data-i18n="login.title">Вход в Coffee Republic</h2>
-        <label for="loginUser" data-i18n="login.user">Пользователь</label>
-        <input id="loginUser" autocomplete="username" required maxlength="60" autocapitalize="none">
-        <label for="loginPassword" data-i18n="login.password">Пароль</label>
-        <input id="loginPassword" type="password" autocomplete="current-password" required>
+      <h2 id="loginTitle" data-i18n="login.title">Вход · Coffee Republic</h2>
+      <form id="emailForm" class="template-form">
+        <label for="loginEmail" data-i18n="login.email">Электронная почта</label>
+        <input id="loginEmail" type="email" autocomplete="email" required maxlength="254" autocapitalize="none">
+        <p class="muted" data-i18n="login.emailHelp">Мы отправим код на этот адрес.</p>
         <p id="loginError" class="urgent-text" role="alert"></p>
-        <button type="submit" class="primary" data-i18n="login.submit">Войти</button>
+        <button type="submit" class="primary" data-i18n="login.sendCode">Получить код</button>
+      </form>
+      <form id="codeForm" class="template-form" hidden>
+        <p id="codeSent" class="muted"></p>
+        <label for="loginCode" data-i18n="login.code">Код из письма</label>
+        <input id="loginCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" required>
+        <p id="codeError" class="urgent-text" role="alert"></p>
+        <div class="actions">
+          <button type="submit" class="primary" data-i18n="login.enter">Войти</button>
+          <button type="button" id="codeBack" data-i18n="login.back">Назад</button>
+        </div>
       </form>
     </dialog>
     <dialog id="installDialog" aria-labelledby="installTitle">

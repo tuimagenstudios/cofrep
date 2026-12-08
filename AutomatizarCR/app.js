@@ -344,6 +344,9 @@ function applyMode() {
     ? (remoteUser ? remoteUser.name + " · " : "") + t(remoteChannels.some(item => item.connected) ? "mode.remoteHint" : "mode.remoteNoChannels")
     : t(demoMode ? "mode.demoHint" : "mode.connectHint");
   $("logout").hidden = !(remoteMode && remote.loggedIn);
+  const owner = remoteMode && remoteUser?.role === "owner";
+  $("navTeam").hidden = !owner;
+  $("team").hidden = !owner;
   const url = new URL(location.href);
   if (demoMode) url.searchParams.delete("demo");
   else url.searchParams.set("demo", "1");
@@ -432,7 +435,9 @@ for (const link of navigation) link.addEventListener("click", () => markSection(
 window.addEventListener("hashchange", () => markSection(location.hash || "#reviews"));
 window.addEventListener("scroll", () => {
   const sections = navigation.map(link => document.querySelector(link.hash))
+    .filter(section => section && section.offsetParent !== null)
     .sort((a, b) => a.offsetTop - b.offsetTop);
+  if (!sections.length) return;
   const visible = sections.filter(section => {
     const rect = section.getBoundingClientRect();
     return rect.top < innerHeight * .42 && rect.bottom > 0;
@@ -486,10 +491,59 @@ async function loadRemote() {
     refreshTemplateChoices();
     showTemplate();
     render();
+    if (remoteUser.role === "owner") loadTeam();
   } catch (error) {
     if (error.status !== 401) notify(t("remote.error"));
   }
 }
+
+async function loadTeam() {
+  try {
+    const { users } = await remote.call("GET", "/api/users");
+    renderTeam(users);
+  } catch { /* se reintenta al reabrir */ }
+}
+
+function roleLabel(role) {
+  return t(role === "owner" ? "team.roleOwner" : role === "manager" ? "team.roleManager" : "team.roleStaff");
+}
+
+function renderTeam(users) {
+  $("teamList").replaceChildren(...users.map(person => {
+    const item = element("li");
+    const info = element("span", undefined, "team-info");
+    info.append(element("strong", person.name), element("span", person.email + " · " + roleLabel(person.role), "message-meta"));
+    item.append(info);
+    if (person.email !== remoteUser.email) {
+      const remove = element("button", t("team.remove"));
+      remove.type = "button";
+      remove.addEventListener("click", async () => {
+        if (!window.confirm(t("team.confirmRemove") + "\n" + person.name + " · " + person.email)) return;
+        try { await remote.call("DELETE", "/api/users/" + encodeURIComponent(person.email)); loadTeam(); notify(t("team.removed")); }
+        catch { notify(t("remote.error")); }
+      });
+      item.append(remove);
+    }
+    return item;
+  }));
+}
+
+if ($("teamForm")) $("teamForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const name = $("teamName").value.trim();
+  const email = $("teamEmail").value.trim().toLowerCase();
+  const role = $("teamRole").value;
+  if (!name || !email) return;
+  try {
+    await remote.call("POST", "/api/users", { name, email, role });
+    $("teamName").value = "";
+    $("teamEmail").value = "";
+    notify(t("team.added"));
+    loadTeam();
+  } catch (error) {
+    notify(t(error.message === "email_taken" ? "team.emailTaken" : "remote.error"));
+  }
+});
 
 async function pollRemote() {
   if (!remote.loggedIn || document.hidden) return;
@@ -506,32 +560,59 @@ async function pollRemote() {
   } catch { /* se reintenta en el próximo ciclo */ }
 }
 
+let pendingEmail = "";
+
 function showLogin() {
   $("loginError").textContent = "";
+  $("codeError").textContent = "";
+  $("emailForm").hidden = false;
+  $("codeForm").hidden = true;
   if (!$("loginDialog").open) $("loginDialog").showModal();
 }
 
-$("loginForm").addEventListener("submit", async event => {
+$("emailForm").addEventListener("submit", async event => {
   event.preventDefault();
   $("loginError").textContent = "";
+  const email = $("loginEmail").value.trim().toLowerCase();
+  if (!email) return;
   try {
-    await remote.login($("loginUser").value.trim(), $("loginPassword").value);
-    $("loginPassword").value = "";
+    const data = await remote.requestCode(email);
+    pendingEmail = email;
+    $("codeSent").textContent = t("login.codeSent") + " " + email;
+    if (data.devCode) $("loginCode").value = data.devCode; // solo en pruebas locales
+    $("emailForm").hidden = true;
+    $("codeForm").hidden = false;
+    $("loginCode").focus();
+  } catch (error) {
+    $("loginError").textContent = t(error.status === 503 ? "login.mailSoon" : "remote.error");
+  }
+});
+
+$("codeForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  $("codeError").textContent = "";
+  try {
+    await remote.verifyCode(pendingEmail, $("loginCode").value);
+    $("loginCode").value = "";
     $("loginDialog").close();
     await loadRemote();
   } catch (error) {
-    $("loginError").textContent = t(error.message === "locked" ? "login.locked" : error.message === "bad_credentials" ? "login.bad" : "remote.error");
+    $("codeError").textContent = t(error.status === 429 ? "login.tooMany" : error.message === "code_expired" ? "login.expired" : "login.badCode");
   }
 });
+
+$("codeBack").addEventListener("click", () => { $("codeForm").hidden = true; $("emailForm").hidden = false; });
+
 $("logout").addEventListener("click", async () => {
   await remote.logout();
+  remoteUser = null;
   reviews.splice(0, reviews.length);
   applyMode();
   render();
   showLogin();
 });
 document.addEventListener("remote-login-required", showLogin);
-document.addEventListener("review-language-change", renderChannels);
+document.addEventListener("review-language-change", () => { renderChannels(); if (remoteUser?.role === "owner") loadTeam(); });
 
 applyMode();
 refreshTemplateChoices();

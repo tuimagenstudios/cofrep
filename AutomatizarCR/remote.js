@@ -1,7 +1,7 @@
 "use strict";
 
-// Conexión con el servidor de reseñas (server/). Sin dirección configurada, la app sigue en modo local.
-// La dirección se define en <meta name="cr-api"> o, para pruebas, con ?api=https://... (queda guardada).
+// Conexión con el servidor de reseñas (server/). Login por correo + código.
+// La dirección del servidor va en <meta name="cr-api"> o, para pruebas, con ?api=https://...
 const apiKey = "coffee-republic-api-base";
 const sessionKey = "coffee-republic-session";
 
@@ -13,7 +13,7 @@ const remote = (() => {
       if (value) localStorage.setItem(apiKey, value.replace(/\/+$/, ""));
       else localStorage.removeItem(apiKey);
     }
-  } catch { /* Sin almacenamiento: solo la meta. */ }
+  } catch { /* sin almacenamiento */ }
   let base = document.querySelector('meta[name="cr-api"]')?.content?.trim() || "";
   try { base = localStorage.getItem(apiKey) || base; } catch { /* idem */ }
   let token = "";
@@ -23,6 +23,11 @@ const remote = (() => {
     google: "Google Maps", yandex: "Яндекс Карты", "2gis": "2ГИС", yandex_eda: "Яндекс Еда", demo: "Демо",
   };
 
+  function setToken(value) {
+    token = value;
+    try { value ? localStorage.setItem(sessionKey, value) : localStorage.removeItem(sessionKey); } catch { /* idem */ }
+  }
+
   async function call(method, path, body) {
     const response = await fetch(base + path, {
       method,
@@ -30,7 +35,7 @@ const remote = (() => {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const data = await response.json().catch(() => ({}));
-    if (response.status === 401 && path !== "/api/login") {
+    if (response.status === 401 && !path.startsWith("/api/auth/")) {
       setToken("");
       document.dispatchEvent(new Event("remote-login-required"));
     }
@@ -42,18 +47,16 @@ const remote = (() => {
     return data;
   }
 
-  function setToken(value) {
-    token = value;
-    try { value ? localStorage.setItem(sessionKey, value) : localStorage.removeItem(sessionKey); } catch { /* idem */ }
-  }
-
   return {
     enabled: Boolean(base),
     platforms,
     get loggedIn() { return Boolean(token); },
     call,
-    async login(username, password) {
-      const data = await call("POST", "/api/login", { username, password });
+    // Paso 1: pedir el código al correo. devCode solo llega en pruebas locales.
+    async requestCode(email) { return call("POST", "/api/auth/request", { email: String(email || "").trim().toLowerCase() }); },
+    // Paso 2: verificar el código y quedar con sesión abierta.
+    async verifyCode(email, code) {
+      const data = await call("POST", "/api/auth/verify", { email: String(email || "").trim().toLowerCase(), code: String(code || "").replace(/\D/g, "") });
       setToken(data.token);
       return data.user;
     },
