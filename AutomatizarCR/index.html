@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title data-i18n="app.title">Отзывы · Coffee Republic</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#191310">
+  <link rel="stylesheet" href="style.css">
+  <script src="language.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="install.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <img src="logo.svg" alt="Coffee Republic" width="158" height="58">
+    <div class="rail-title" data-i18n="app.area">Управление репутацией</div>
+    <nav aria-label="Разделы" data-i18n-label="nav.label">
+      <a href="#reviews" aria-current="location"><span aria-hidden="true">▤</span><span data-i18n="nav.reviews">Отзывы</span></a>
+      <a href="#metrics"><span aria-hidden="true">↗</span><span data-i18n="nav.summary">Сводка</span></a>
+      <a href="#templates"><span aria-hidden="true">≡</span><span data-i18n="templates.title">Шаблоны</span></a>
+      <a href="#channels"><span aria-hidden="true">◎</span><span data-i18n="nav.channels">Каналы</span></a>
+    </nav>
+    <p class="rail-foot">Coffee Republic<br><small data-i18n="app.team">Панель команды</small></p>
+  </aside>
+  <main>
+    <header class="top">
+      <div><p class="eyebrow" data-i18n="app.eyebrow">ПАНЕЛЬ РЕПУТАЦИИ</p><h1 data-i18n="reviews.title">Отзывы гостей</h1></div>
+      <div class="top-actions">
+        <button id="language" type="button" lang="es">Español</button>
+        <button id="installOpen" type="button" data-i18n="install.open">Установка</button>
+        <button id="sound" type="button" aria-pressed="false" aria-describedby="soundHint" hidden data-i18n="sound.enable">♧ Включить звук</button>
+      </div>
+    </header>
+    <aside id="appUpdate" class="notice" hidden>
+      <strong role="status" data-i18n="update.available">Доступна новая версия</strong>
+      <button id="applyAppUpdate" type="button" class="primary" data-i18n="update.apply">Обновить</button>
+    </aside>
+    <section class="notice" aria-label="Статус подключения" data-i18n-label="connection.status">
+      <div><strong id="modeTitle" data-i18n="mode.disconnected">Режим без подключения</strong><br><span id="modeInfo" data-i18n="mode.connectHint">Подключите площадку, чтобы получать настоящие отзывы.</span><p id="soundHint" class="sound-hint" hidden></p></div>
+      <div class="actions">
+        <a id="modeLink" class="mode-link" href="?demo=1" data-i18n="mode.openDemo">Открыть деморежим</a>
+        <button id="sample" type="button" hidden data-i18n="reviews.addSample">Добавить тестовый отзыв</button>
+      </div>
+    </section>
+    <section id="metrics" class="metrics" aria-label="Сводка отзывов" data-i18n-label="metrics.title">
+      <article><span data-i18n="metrics.average">Средняя оценка</span><strong id="average">—</strong></article>
+      <article><span data-i18n="reviews.unanswered">Без ответа</span><strong id="unanswered">—</strong></article>
+      <article><span data-i18n="reviews.new">Новые</span><strong id="unread">—</strong></article>
+      <article><span data-i18n="reviews.drafts">Черновики</span><strong id="draftCount">—</strong></article>
+    </section>
+    <section id="reviews" class="workspace" aria-label="Входящие отзывы" data-i18n-label="inbox.label">
+      <div class="inbox">
+        <div class="inbox-head"><h2 data-i18n="inbox.title">Входящие</h2>
+          <label class="sr" for="search" data-i18n="inbox.searchLabel">Поиск отзывов</label>
+          <input id="search" type="search" placeholder="Поиск по отзывам" data-i18n-placeholder="inbox.searchPlaceholder">
+          <div class="filters">
+            <label class="sr" for="statusFilter" data-i18n="filters.status">Статус</label>
+            <select id="statusFilter"><option value="" data-i18n="filters.allStatuses">Все статусы</option><option value="new" data-i18n="reviews.new">Новые</option><option value="pending" data-i18n="reviews.unanswered">Без ответа</option><option value="draft" data-i18n="reviews.drafts">Черновики</option><option value="saved" data-i18n="filters.localReplies">Локальные ответы</option></select>
+            <label class="sr" for="sourceFilter" data-i18n="filters.channel">Площадка</label>
+            <select id="sourceFilter"><option value="" data-i18n="filters.allChannels">Все площадки</option><option value="Яндекс Карты" data-i18n="channels.yandex">Яндекс Карты</option><option value="2ГИС" data-i18n="channels.2gis">2ГИС</option><option value="Google Maps">Google Maps</option></select>
+          </div>
+        </div>
+        <ul id="reviewList" class="review-list"></ul>
+      </div>
+      <article id="detail" class="detail" aria-label="Ответ на отзыв" data-i18n-label="reply.panel"></article>
+    </section>
+    <section id="templates" class="channels" aria-labelledby="templatesTitle">
+      <h2 id="templatesTitle" data-i18n="templates.title">Шаблоны</h2>
+      <form id="templateForm" class="template-form">
+        <label for="templateChoice" data-i18n="templates.choose">Выбрать шаблон</label>
+        <select id="templateChoice"></select>
+        <label for="templateName" data-i18n="templates.name">Название шаблона</label>
+        <input id="templateName" required maxlength="80">
+        <label for="templateText" data-i18n="templates.text">Текст шаблона</label>
+        <textarea id="templateText" required maxlength="2000" rows="3"></textarea>
+        <div class="actions">
+          <button type="submit" data-i18n="templates.save">Сохранить шаблон</button>
+          <button id="templateRemove" type="button" data-i18n="templates.remove" disabled>Удалить шаблон</button>
+          <button id="templateRestore" type="button" data-i18n="templates.restore">Восстановить шаблоны</button>
+        </div>
+      </form>
+    </section>
+    <section id="channels" class="channels" aria-labelledby="channelsTitle">
+      <h2 id="channelsTitle" data-i18n="channels.title">Площадки</h2>
+      <ul><li>Яндекс Карты <span data-i18n="channels.disconnected">Не подключено</span></li><li>2ГИС <span data-i18n="channels.disconnected">Не подключено</span></li><li>Google Maps <span data-i18n="channels.disconnected">Не подключено</span></li></ul>
+    </section>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <dialog id="installDialog" aria-labelledby="installTitle">
+      <div class="detail-top">
+        <h2 id="installTitle" data-i18n="install.title">Установить Coffee Republic</h2>
+        <form method="dialog"><button type="submit" aria-label="Закрыть инструкции" data-i18n-label="install.close">×</button></form>
+      </div>
+      <label for="installDevice" data-i18n="install.device">Устройство</label>
+      <select id="installDevice">
+        <option value="desktop">Windows</option><option value="mac">Mac</option>
+        <option value="android">Android</option><option value="ios">iPhone / iPad</option>
+      </select>
+      <p id="installSteps"></p>
+      <p id="installStatus" class="muted" role="status"></p>
+      <button id="installNow" type="button" class="primary" data-i18n="install.now" hidden>Установить приложение</button>
+    </dialog>
+  </main>
+</body>
+</html>

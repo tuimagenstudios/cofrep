@@ -1,0 +1,137 @@
+"use strict";
+
+const scope = new URL(self.registration.scope);
+const cachePrefix = scope.pathname + ":coffee-republic-shell-";
+const stateCache = cachePrefix + "state";
+const stateKey = new URL("./.offline-release", scope).href;
+const legacyCache = scope.pathname + ":coffee-republic-coffee-republic-shell-v1";
+const revisionKey = "__cr_release";
+const revisionPattern = /^[a-f0-9]{64}$/;
+const shell = [
+  "./index.html", "./style.css", "./language.js", "./app.js", "./install.js",
+  "./manifest.json", "./logo.svg", "./icons/icon-192.png", "./icons/icon-512.png",
+  "./icons/maskable-512.png", "./icons/apple-touch-icon.png",
+].map(file => new URL(file, scope).href);
+const entry = new URL(shell[0]);
+const assets = new Set(shell.slice(1));
+let refreshInProgress;
+
+async function digest(bytes) {
+  const hash = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function savedRelease() {
+  const state = await caches.match(stateKey, { cacheName: stateCache });
+  return state ? state.text() : null;
+}
+
+async function downloadRelease() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  let files;
+  try {
+    files = await Promise.all(shell.map(async url => {
+      const response = await fetch(url, { cache: "no-cache", signal: controller.signal, redirect: "error" });
+      if (!response.ok) throw new Error("Missing app file: " + url);
+      return { url, response, hash: await digest(await response.clone().arrayBuffer()) };
+    }));
+  } catch (error) {
+    controller.abort();
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+  const revision = await digest(new TextEncoder().encode(files.map(file => file.hash).join("")));
+  if (revision === await savedRelease()) return revision;
+
+  // Publish the revision only once every file is cached. A partial fetch leaves the last release intact.
+  const cache = await caches.open(cachePrefix + revision);
+  await Promise.all(files.map(file => cache.put(file.url, file.response)));
+  const state = await caches.open(stateCache);
+  await state.put(stateKey, new Response(revision));
+
+  // Retain two previous revisions so in-flight pages can finish loading their own scripts and CSS.
+  const previous = (await caches.keys()).filter(name => name.startsWith(cachePrefix) &&
+    revisionPattern.test(name.slice(cachePrefix.length)) && name !== cachePrefix + revision);
+  await Promise.all(previous.slice(0, -2).map(name => caches.delete(name)));
+  return revision;
+}
+
+function refreshRelease() {
+  refreshInProgress ??= downloadRelease().finally(() => { refreshInProgress = undefined; });
+  return refreshInProgress;
+}
+
+async function cachedPage(revision) {
+  if (!revision) return null;
+  const page = await caches.match(entry.href, { cacheName: cachePrefix + revision });
+  return page ? { revision, page } : null;
+}
+
+async function servePage(request, saved, refresh) {
+  const snapshot = await saved ?? await cachedPage(await refresh);
+  if (!snapshot) return fetch(request);
+  const { revision, page } = snapshot;
+
+  // Pin scripts and CSS to the same revision as this page, even if another tab downloads an update.
+  const html = (await page.text())
+    .replace("</head>", '<meta name="coffee-republic-release" content="' + revision + '"></head>')
+    .replace(/\b(src|href)="([^"]+\.(?:css|js))"/g, (original, attribute, file) => {
+      if (!assets.has(new URL(file, scope).href)) return original;
+      return attribute + '="' + file + "?" + revisionKey + "=" + revision + '"';
+    });
+  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+}
+
+async function serveAsset(request, url, pinned) {
+  const revision = pinned || await savedRelease();
+  if (revision) {
+    const response = await caches.match(url.href, { cacheName: cachePrefix + revision });
+    if (response) return response;
+  }
+  return fetch(request);
+}
+
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    await refreshRelease();
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    await caches.delete(legacyCache);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("message", event => {
+  if (event.data?.type !== "CHECK_APP_RELEASE" || !event.source) return;
+  event.waitUntil((async () => {
+    const saved = await savedRelease();
+    if (saved) event.source.postMessage({ type: "APP_RELEASE", revision: saved });
+    const revision = await refreshRelease().catch(() => null);
+    if (revision && revision !== saved) event.source.postMessage({ type: "APP_RELEASE", revision });
+  })());
+});
+
+self.addEventListener("fetch", event => {
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== scope.origin) return;
+  if (event.request.mode === "navigate" &&
+      (url.pathname === scope.pathname || url.pathname === entry.pathname)) {
+    // Choose the saved page before starting the refresh. Only an empty cache waits for the network.
+    const saved = savedRelease().then(cachedPage).catch(() => null);
+    const refresh = saved.then(() => refreshRelease()).catch(() => null);
+    event.waitUntil(refresh);
+    event.respondWith(servePage(event.request, saved, refresh));
+    return;
+  }
+  const candidate = url.searchParams.get(revisionKey);
+  const pinned = revisionPattern.test(candidate ?? "") ? candidate : null;
+  if (pinned) url.searchParams.delete(revisionKey);
+  if (assets.has(url.href)) event.respondWith(serveAsset(event.request, url, pinned));
+});

@@ -22,5 +22,7 @@ Disallow: /propuesta/
 Disallow: /qr/
 Disallow: /transmitiendovida/
 Disallow: /tonnarello/
+Disallow: /AutomatizarCR/
+Disallow: /automatizarcr/
 
 Sitemap: https://cofrep.com/sitemap.xml
