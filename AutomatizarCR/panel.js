@@ -1,11 +1,12 @@
 "use strict";
 
 const platforms = [
-  { names: ["2ГИС", "2GIS"], panel: "https://account.2gis.com/", listing: "https://2gis.ru/khabarovsk/firm/70000001017399078/tab/reviews" },
-  { names: ["Google Maps", "Google Maps"], panel: "https://business.google.com/", listing: "https://www.google.com/maps/place/Coffee+Republic/data=!4m2!3m1!1s0x5efaea21b3c38837:0xaa7355dea957936f" },
-  { names: ["Яндекс Карты", "Yandex Maps"], panel: "https://business.yandex.ru/sprav/", listing: "https://yandex.com/maps/org/kofe_repablik/1353015756/reviews/" },
-  { names: ["Яндекс Еда", "Yandex Eda"] },
+  { names: ["2ГИС", "2GIS"], main: "listing", panel: "https://account.2gis.com/", listing: "https://2gis.ru/khabarovsk/firm/70000001017399078/tab/reviews" },
+  { names: ["Google Maps", "Google Maps"], main: "request", panel: "https://business.google.com/", request: "https://g.page/r/CW-TV6neVXOqEAE/review" },
+  { names: ["Яндекс Карты", "Yandex Maps"], main: "listing", panel: "https://business.yandex.ru/sprav/", listing: "https://yandex.ru/maps/org/kofe_repablik/1353015756/reviews/?ll=135.070022%2C48.478852&z=13" },
+  { names: ["Яндекс Еда", "Yandex Eda"], main: "vendor", vendor: "https://vendor.yandex.ru/active" },
 ];
+const openedAction = { panel: "openedPanel", listing: "openedListing", request: "openedRequest", vendor: "openedVendor" };
 const rounds = ["07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00"];
 const timeZone = "Asia/Vladivostok";
 const storageKey = "coffee-republic-v2-panel";
@@ -22,17 +23,19 @@ const copy = {
   noVisits: ["Пока ничего не открывали.", "Todavía no abriste ninguna plataforma."],
   openedPanel: ["Открыт кабинет", "Panel abierto"],
   openedListing: ["Открыта карточка", "Ficha abierta"],
+  openedRequest: ["Открыта форма отзыва", "Formulario de reseña abierto"],
+  openedVendor: ["Открыт кабинет партнёра", "Panel del comercio abierto"],
   schedule: ["График проверок", "Horario de vigilancia"],
   scheduleInfo: ["Восемь проверок по времени Хабаровска.", "Ocho rondas previstas en horario de Jabárovsk."],
   notActive: ["Мониторинг не запущен", "Vigilancia sin activar"],
   manual: ["Ручной доступ", "Acceso manual"],
-  pending: ["Нужна настройка", "Pendiente de configurar"],
   lastCheck: ["Последняя проверка", "Última comprobación"],
   nextCheck: ["Следующая проверка", "Próximo control"],
   panel: ["Открыть для ответа", "Abrir para responder"],
   listing: ["Посмотреть отзывы", "Ver reseñas públicas"],
+  request: ["Открыть форму отзыва", "Abrir formulario de reseña"],
+  vendor: ["Открыть кабинет партнёра", "Abrir panel del comercio"],
   choose: ["Выберите кофейню в кабинете площадки.", "Seleccioná la cafetería en el panel de la plataforma."],
-  missing: ["Ссылка на кабинет кофейни ожидает подтверждения.", "Falta confirmar el enlace al panel de esta cafetería."],
   alerts: ["Уведомления", "Avisos"],
   alertEmpty: ["Новых уведомлений пока нет. Они появятся после подключения проверок.", "Todavía no hay avisos. Aparecerán cuando se conecte la vigilancia."],
   close: ["Закрыть", "Cerrar"],
@@ -63,7 +66,7 @@ let language = saved.language === "es" ? "es" : "ru";
 let monitor = null;
 let checking = false;
 let visits = Array.isArray(saved.visits)
-  ? saved.visits.filter(visit => platforms[visit.platform] && ["panel", "listing"].includes(visit.kind) && Number.isFinite(visit.at)).slice(0, 10)
+  ? saved.visits.filter(visit => platforms[visit.platform] && Object.prototype.hasOwnProperty.call(openedAction, visit.kind) && Number.isFinite(visit.at)).slice(0, 10)
   : [];
 const byId = id => document.getElementById(id);
 const t = key => copy[key][language === "ru" ? 0 : 1];
@@ -99,7 +102,7 @@ function renderVisits() {
   const list = byId("visits");
   renderChildren(list, visits.map(visit => {
     const item = node("li");
-    const action = visit.kind === "panel" ? "openedPanel" : "openedListing";
+    const action = openedAction[visit.kind];
     item.append(
       node("span", nameFor(platforms[visit.platform]) + " · " + t(action)),
       node("time", dateLabel(visit.at, { dateStyle: "short", timeStyle: "short" }), "muted"),
@@ -110,7 +113,7 @@ function renderVisits() {
 }
 
 function officialLink(platform, index, kind) {
-  const link = node("a", t(kind), "button" + (kind === "panel" ? " primary" : ""));
+  const link = node("a", t(kind), "button" + (kind === platform.main ? " primary" : ""));
   link.href = platform[kind];
   link.target = location.origin === "https://appassets.androidplatform.net" ? "_self" : "_blank";
   link.rel = "noopener noreferrer";
@@ -129,7 +132,7 @@ function renderPlatforms() {
     const card = node("article", "", "card");
     const heading = node("div", "", "section-head");
     const state = pilot && pilot.last ? pilot.last.state : null;
-    heading.append(node("h3", nameFor(platform)), node("span", t(state || (platform.panel ? "manual" : "pending")), "status"));
+    heading.append(node("h3", nameFor(platform)), node("span", t(state || "manual"), "status"));
     const checks = node("dl", "", "checks");
     for (const key of ["lastCheck", "nextCheck"]) {
       const field = node("div");
@@ -141,13 +144,8 @@ function renderPlatforms() {
       checks.append(field);
     }
     const actions = node("div", "", "card-actions");
-    if (platform.panel) {
-      actions.append(officialLink(platform, index, "panel"), officialLink(platform, index, "listing"));
-    } else {
-      const pending = node("button", t("panel"), "button");
-      pending.disabled = true;
-      actions.append(pending);
-    }
+    actions.append(officialLink(platform, index, platform.main));
+    if (platform.panel) actions.append(officialLink(platform, index, "panel"));
     if (pilot) {
       const check = node("button", t(checking ? "running" : "check"), "button");
       check.type = "button";
@@ -174,7 +172,7 @@ function renderPlatforms() {
       });
       actions.append(check);
     }
-    card.append(heading, checks, actions, node("p", t(platform.panel ? "choose" : "missing"), "muted"));
+    card.append(heading, checks, actions, node("p", t("choose"), "muted"));
     return card;
   }));
 }
