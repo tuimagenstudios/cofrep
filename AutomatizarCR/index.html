@@ -2,163 +2,88 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="description" content="Яндекс Карты, 2ГИС и Google Maps — все ответы на отзывы Coffee Republic в одном месте.">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Coffee Republic">
-  <meta property="og:title" content="Отзывы гостей · Coffee Republic">
-  <meta property="og:description" content="Яндекс Карты, 2ГИС и Google Maps — все ответы на отзывы в одном месте.">
-  <meta property="og:url" content="https://cofrep.com/AutomatizarCR/">
-  <meta property="og:image" content="https://cofrep.com/AutomatizarCR/og-image.jpg?v=1">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Coffee Republic · Отзывы гостей">
-  <meta property="og:locale" content="ru_RU">
-  <meta name="twitter:card" content="summary_large_image">
-  <title data-i18n="app.title">Отзывы · Coffee Republic</title>
+  <meta name="theme-color" content="#191310">
+  <title>Coffee Republic</title>
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <meta name="theme-color" content="#191310">
-  <!-- Dirección del servidor de reseñas (vacía = modo local). -->
-  <meta name="cr-api" content="https://kqhbfyhixrnfvsvgekme.supabase.co/functions/v1/reviews">
   <link rel="stylesheet" href="style.css">
-  <script src="language.js" defer></script>
-  <script src="remote.js" defer></script>
-  <script src="app.js" defer></script>
-  <script src="install.js" defer></script>
+  <script src="panel.js" defer></script>
+  <script src="pwa.js" defer></script>
 </head>
 <body>
-  <aside class="sidebar">
-    <img src="logo.svg" alt="Coffee Republic" width="158" height="58">
-    <div class="rail-title" data-i18n="app.area">Управление репутацией</div>
-    <nav aria-label="Разделы" data-i18n-label="nav.label">
-      <a href="#reviews" aria-current="location"><span aria-hidden="true">▤</span><span data-i18n="nav.reviews">Отзывы</span></a>
-      <a href="#metrics"><span aria-hidden="true">↗</span><span data-i18n="nav.summary">Сводка</span></a>
-      <a href="#templates"><span aria-hidden="true">≡</span><span data-i18n="templates.title">Шаблоны</span></a>
-      <a href="#channels"><span aria-hidden="true">◎</span><span data-i18n="nav.channels">Каналы</span></a>
-      <a href="#team" id="navTeam" hidden><span aria-hidden="true">☺</span><span data-i18n="nav.team">Команда</span></a>
+  <header class="masthead">
+    <a class="brand" href="#sources"><img src="logo.svg" width="160" height="55" alt="Coffee Republic"></a>
+    <nav aria-label="Навигация" data-label="navigation">
+      <a href="#sources" data-copy="sources"></a>
+      <a href="#activity" data-copy="activity"></a>
+      <a href="#schedule" data-copy="schedule"></a>
     </nav>
-    <p class="rail-foot">Coffee Republic<br><small data-i18n="app.team">Панель команды</small></p>
-  </aside>
+    <div class="top-actions">
+      <button id="language" type="button">Español</button>
+      <button id="bell" type="button" aria-controls="alerts" data-label="alerts">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg><span id="alert-count">0</span>
+      </button>
+    </div>
+  </header>
   <main>
-    <header class="top">
-      <div><p class="eyebrow" data-i18n="app.eyebrow">ПАНЕЛЬ РЕПУТАЦИИ</p><h1 data-i18n="reviews.title">Отзывы гостей</h1></div>
-      <div class="top-actions">
-        <button id="language" type="button" lang="es">Español</button>
-        <button id="installOpen" type="button" data-i18n="install.open">Установка</button>
-        <button id="logout" type="button" data-i18n="login.logout" hidden>Выйти</button>
-        <button id="sound" type="button" aria-pressed="false" aria-describedby="soundHint" hidden data-i18n="sound.enable">♧ Включить звук</button>
-      </div>
-    </header>
-    <aside id="appUpdate" class="notice" hidden>
-      <strong role="status" data-i18n="update.available">Доступна новая версия</strong>
-      <button id="applyAppUpdate" type="button" class="primary" data-i18n="update.apply">Обновить</button>
+    <aside id="app-update" class="app-update" aria-live="polite" hidden>
+      <span data-copy="updateAvailable"></span>
+      <button id="app-reload" class="button primary" type="button" data-copy="update"></button>
     </aside>
-    <section class="notice" aria-label="Статус подключения" data-i18n-label="connection.status">
-      <div><strong id="modeTitle" data-i18n="mode.disconnected">Режим без подключения</strong><br><span id="modeInfo" data-i18n="mode.connectHint">Подключите площадку, чтобы получать настоящие отзывы.</span><p id="soundHint" class="sound-hint" hidden></p></div>
-      <div class="actions">
-        <a id="modeLink" class="mode-link" href="?demo=1" data-i18n="mode.openDemo">Открыть деморежим</a>
-        <button id="sample" type="button" hidden data-i18n="reviews.addSample">Добавить тестовый отзыв</button>
+    <section class="intro">
+      <div>
+        <p class="kicker" data-copy="area"></p>
+        <h1 data-copy="title"></h1>
+        <p class="address" data-copy="address"></p>
+      </div>
+      <div class="local-time">
+        <p data-copy="localTime"></p>
+        <time id="clock"></time>
+        <span data-copy="zone"></span>
       </div>
     </section>
-    <section id="metrics" class="metrics" aria-label="Сводка отзывов" data-i18n-label="metrics.title">
-      <article><span data-i18n="metrics.average">Средняя оценка</span><strong id="average">—</strong></article>
-      <article><span data-i18n="reviews.unanswered">Без ответа</span><strong id="unanswered">—</strong></article>
-      <article><span data-i18n="reviews.new">Новые</span><strong id="unread">—</strong></article>
-      <article><span data-i18n="reviews.drafts">Черновики</span><strong id="draftCount">—</strong></article>
-    </section>
-    <section id="reviews" class="workspace" aria-label="Входящие отзывы" data-i18n-label="inbox.label">
-      <div class="inbox">
-        <div class="inbox-head"><h2 data-i18n="inbox.title">Входящие</h2>
-          <label class="sr" for="search" data-i18n="inbox.searchLabel">Поиск отзывов</label>
-          <input id="search" type="search" placeholder="Поиск по отзывам" data-i18n-placeholder="inbox.searchPlaceholder">
-          <div class="filters">
-            <label class="sr" for="statusFilter" data-i18n="filters.status">Статус</label>
-            <select id="statusFilter"><option value="" data-i18n="filters.allStatuses">Все статусы</option><option value="new" data-i18n="reviews.new">Новые</option><option value="pending" data-i18n="reviews.unanswered">Без ответа</option><option value="draft" data-i18n="reviews.drafts">Черновики</option><option value="saved" data-i18n="filters.localReplies">Локальные ответы</option></select>
-            <label class="sr" for="sourceFilter" data-i18n="filters.channel">Площадка</label>
-            <select id="sourceFilter"><option value="" data-i18n="filters.allChannels">Все площадки</option><option value="Яндекс Карты" data-i18n="channels.yandex">Яндекс Карты</option><option value="2ГИС" data-i18n="channels.2gis">2ГИС</option><option value="Google Maps">Google Maps</option><option value="Яндекс Еда" data-i18n="channels.yandexEda">Яндекс Еда</option></select>
-          </div>
+    <section id="sources" aria-labelledby="sources-title">
+      <div class="section-head">
+        <h2 id="sources-title" data-copy="sources"></h2>
+        <div class="section-actions">
+          <span id="monitor-state" class="monitor-state" data-copy="notActive"></span>
+          <button id="install-open" class="button" type="button" data-copy="install" hidden></button>
         </div>
-        <ul id="reviewList" class="review-list"></ul>
       </div>
-      <article id="detail" class="detail" aria-label="Ответ на отзыв" data-i18n-label="reply.panel"></article>
+      <div id="source-cards" class="cards"></div>
     </section>
-    <section id="templates" class="channels" aria-labelledby="templatesTitle">
-      <h2 id="templatesTitle" data-i18n="templates.title">Шаблоны</h2>
-      <form id="templateForm" class="template-form">
-        <label for="templateChoice" data-i18n="templates.choose">Выбрать шаблон</label>
-        <select id="templateChoice"></select>
-        <label for="templateName" data-i18n="templates.name">Название шаблона</label>
-        <input id="templateName" required maxlength="80">
-        <label for="templateText" data-i18n="templates.text">Текст шаблона</label>
-        <textarea id="templateText" required maxlength="2000" rows="3"></textarea>
-        <div class="actions">
-          <button type="submit" data-i18n="templates.save">Сохранить шаблон</button>
-          <button id="templateRemove" type="button" data-i18n="templates.remove" disabled>Удалить шаблон</button>
-          <button id="templateRestore" type="button" data-i18n="templates.restore">Восстановить шаблоны</button>
-        </div>
-      </form>
-    </section>
-    <section id="team" class="channels" aria-labelledby="teamTitle" hidden>
-      <h2 id="teamTitle" data-i18n="team.title">Команда</h2>
-      <p class="muted" data-i18n="team.help">Добавьте человека по рабочему адресу электронной почты. Он войдёт, получив код на этот адрес.</p>
-      <form id="teamForm" class="template-form">
-        <label for="teamName" data-i18n="team.name">Имя</label>
-        <input id="teamName" required maxlength="80">
-        <label for="teamEmail" data-i18n="team.email">Электронная почта</label>
-        <input id="teamEmail" type="email" required maxlength="254" autocapitalize="none">
-        <label for="teamRole" data-i18n="team.role">Роль</label>
-        <select id="teamRole">
-          <option value="owner" data-i18n="team.roleOwner">Полный доступ</option>
-          <option value="manager" data-i18n="team.roleManager">Отвечает и публикует</option>
-          <option value="staff" data-i18n="team.roleStaff">Только просмотр</option>
-        </select>
-        <button type="submit" class="primary" data-i18n="team.add">Добавить</button>
-      </form>
-      <ul id="teamList" class="channels-list"></ul>
-    </section>
-    <section id="channels" class="channels" aria-labelledby="channelsTitle">
-      <h2 id="channelsTitle" data-i18n="channels.title">Площадки</h2>
-      <ul id="channelList"><li>Яндекс Карты <span data-i18n="channels.disconnected">Не подключено</span></li><li>2ГИС <span data-i18n="channels.disconnected">Не подключено</span></li><li>Google Maps <span data-i18n="channels.disconnected">Не подключено</span></li></ul>
-    </section>
-    <div id="toast" class="toast" role="status" hidden></div>
-    <dialog id="loginDialog" aria-labelledby="loginTitle">
-      <h2 id="loginTitle" data-i18n="login.title">Вход · Coffee Republic</h2>
-      <form id="emailForm" class="template-form">
-        <label for="loginEmail" data-i18n="login.email">Электронная почта</label>
-        <input id="loginEmail" type="email" autocomplete="email" required maxlength="254" autocapitalize="none">
-        <p class="muted" data-i18n="login.emailHelp">Мы отправим код на этот адрес.</p>
-        <p id="loginError" class="urgent-text" role="alert"></p>
-        <button type="submit" class="primary" data-i18n="login.sendCode">Получить код</button>
-      </form>
-      <form id="codeForm" class="template-form" hidden>
-        <p id="codeSent" class="muted"></p>
-        <label for="loginCode" data-i18n="login.code">Код из письма</label>
-        <input id="loginCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" required>
-        <p id="codeError" class="urgent-text" role="alert"></p>
-        <div class="actions">
-          <button type="submit" class="primary" data-i18n="login.enter">Войти</button>
-          <button type="button" id="codeBack" data-i18n="login.back">Назад</button>
-        </div>
-      </form>
-    </dialog>
-    <dialog id="installDialog" aria-labelledby="installTitle">
-      <div class="detail-top">
-        <h2 id="installTitle" data-i18n="install.title">Установить Coffee Republic</h2>
-        <form method="dialog"><button type="submit" aria-label="Закрыть инструкции" data-i18n-label="install.close">×</button></form>
-      </div>
-      <label for="installDevice" data-i18n="install.device">Устройство</label>
-      <select id="installDevice">
-        <option value="desktop">Windows</option><option value="mac">Mac</option>
-        <option value="android">Android</option><option value="ios">iPhone / iPad</option>
-      </select>
-      <p id="installSteps"></p>
-      <p id="installStatus" class="muted" role="status"></p>
-      <button id="installNow" type="button" class="primary" data-i18n="install.now" hidden>Установить приложение</button>
-    </dialog>
+    <div class="lower">
+      <section id="activity" class="panel" aria-labelledby="activity-title">
+        <h2 id="activity-title" data-copy="activity"></h2>
+        <p class="muted" data-copy="activityInfo"></p>
+        <ul id="visits"></ul>
+      </section>
+      <section id="schedule" class="panel" aria-labelledby="schedule-title">
+        <h2 id="schedule-title" data-copy="schedule"></h2>
+        <p class="muted" data-copy="scheduleInfo"></p>
+        <ol id="rounds" class="rounds"></ol>
+      </section>
+    </div>
   </main>
+  <dialog id="alerts" aria-labelledby="alerts-title">
+    <div class="section-head">
+      <h2 id="alerts-title" data-copy="alerts"></h2>
+      <form method="dialog"><button type="submit" data-copy="close"></button></form>
+    </div>
+    <p id="alert-empty" class="muted" data-copy="alertEmpty"></p>
+    <ul id="alert-list" class="alert-list"></ul>
+  </dialog>
+  <dialog id="install-guide" aria-labelledby="install-title">
+    <div class="section-head">
+      <h2 id="install-title" data-copy="install"></h2>
+      <form method="dialog"><button type="submit" data-copy="close"></button></form>
+    </div>
+    <p data-copy="installIos"></p>
+    <p data-copy="installMac"></p>
+    <p data-copy="installChromium"></p>
+  </dialog>
 </body>
 </html>

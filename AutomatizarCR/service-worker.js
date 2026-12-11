@@ -8,12 +8,14 @@ const legacyCache = scope.pathname + ":coffee-republic-coffee-republic-shell-v1"
 const revisionKey = "__cr_release";
 const revisionPattern = /^[a-f0-9]{64}$/;
 const shell = [
-  "./index.html", "./style.css", "./language.js", "./remote.js", "./app.js", "./install.js",
+  "./index.html", "./style.css", "./panel.js", "./pwa.js",
   "./manifest.json", "./logo.svg", "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/maskable-512.png", "./icons/apple-touch-icon.png",
 ].map(file => new URL(file, scope).href);
 const entry = new URL(shell[0]);
 const assets = new Set(shell.slice(1));
+const previousAssets = new Set(["language.js", "remote.js", "app.js", "install.js"]
+  .map(file => new URL(file, scope).href));
 let refreshInProgress;
 
 async function digest(bytes) {
@@ -133,5 +135,7 @@ self.addEventListener("fetch", event => {
   const candidate = url.searchParams.get(revisionKey);
   const pinned = revisionPattern.test(candidate ?? "") ? candidate : null;
   if (pinned) url.searchParams.delete(revisionKey);
-  if (assets.has(url.href)) event.respondWith(serveAsset(event.request, url, pinned));
+  if (assets.has(url.href) || (pinned && previousAssets.has(url.href))) {
+    event.respondWith(serveAsset(event.request, url, pinned));
+  }
 });
