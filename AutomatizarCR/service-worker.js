@@ -119,6 +119,42 @@ self.addEventListener("message", event => {
   })());
 });
 
+const publicReviewSources = new Map([
+  ["yandex-maps", ["Яндекс Карты", "Yandex Maps", "https://yandex.ru/maps/org/kofe_repablik/1353015756/reviews/?ll=135.070022%2C48.478852&z=13"]],
+]);
+
+self.addEventListener("push", event => {
+  let alert;
+  try { alert = event.data?.json(); } catch { return; }
+  if (!/^[a-f0-9-]{36,64}$/.test(alert?.id ?? "")) return;
+  const spanish = alert.lang === "es";
+  const icon = new URL("./icons/icon-192.png", scope).href;
+  if (alert.kind === "check") {
+    const title = spanish ? "Avisos de Coffee Republic" : "Уведомления Coffee Republic";
+    event.waitUntil(self.registration.showNotification(title, { icon, tag: "coffee-check-" + alert.id, data: { kind: "check" } }));
+    return;
+  }
+  const source = publicReviewSources.get(alert?.platform);
+  if (!source || !["test", "review"].includes(alert.kind)) return;
+  const title = alert.kind === "test" ? (spanish ? "Aviso de prueba" : "Проверочное уведомление")
+    : (spanish ? "Nueva reseña" : "Новый отзыв");
+  event.waitUntil(self.registration.showNotification(title + " · " + source[spanish ? 1 : 0], {
+    icon,
+    tag: "coffee-review-" + alert.id,
+    data: { platform: alert.platform },
+  }));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  if (event.notification.data?.kind === "check") {
+    event.waitUntil(self.clients.openWindow(new URL("?avisos=1", scope).href));
+    return;
+  }
+  const source = publicReviewSources.get(event.notification.data?.platform);
+  if (source) event.waitUntil(self.clients.openWindow(source[2]));
+});
+
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);

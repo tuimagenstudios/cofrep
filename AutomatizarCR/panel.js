@@ -37,6 +37,17 @@ const copy = {
   vendor: ["Открыть кабинет партнёра", "Abrir panel del comercio"],
   choose: ["Выберите кофейню в кабинете площадки.", "Seleccioná la cafetería en el panel de la plataforma."],
   alerts: ["Уведомления", "Avisos"],
+  newReview: ["Новый отзыв", "Nueva reseña"],
+  pushEnable: ["Включить уведомления", "Activar notificaciones"],
+  pushDisable: ["Отключить уведомления", "Desactivar notificaciones"],
+  pushTest: ["Проверить уведомления", "Probar notificación"],
+  pushReady: ["Уведомления включены на этом устройстве.", "Las notificaciones están activadas en este dispositivo."],
+  pushWorking: ["Подключение к службе уведомлений…", "Conectando con el servicio de notificaciones…"],
+  pushFailed: ["Не удалось настроить уведомления. Проверьте интернет и разрешение в браузере.", "No se pudo completar la operación. Revisá la conexión y el permiso en el navegador."],
+  pushQueued: ["Проверочное уведомление поставлено в очередь.", "El aviso de prueba quedó en cola."],
+  pushSent: ["Уведомление отправлено на это устройство.", "El aviso se envió a este dispositivo."],
+  pushRate: ["Подождите минуту и попробуйте снова.", "Esperá un minuto antes de volver a comprobar el aviso."],
+  pushRenew: ["Нажмите «Включить уведомления», чтобы повторно подключить это устройство.", "Tocá Activar notificaciones para volver a conectar este dispositivo."],
   alertEmpty: ["Новых уведомлений пока нет. Они появятся после подключения проверок.", "Todavía no hay avisos. Aparecerán cuando se conecte la vigilancia."],
   close: ["Закрыть", "Cerrar"],
   install: ["Установить", "Instalar"],
@@ -184,11 +195,8 @@ function renderAlerts() {
   byId("alert-empty").hidden = alerts.length > 0;
   renderChildren(byId("alert-list"), alerts.map(alert => {
     const item = node("li");
-    const title = node("strong", "Yandex Maps · " + alert.rating + "/5");
-    const detail = node("p", alert.text, "muted");
-    const detected = node("time", dateLabel(new Date(alert.detected), { dateStyle: "short", timeStyle: "short" }), "muted");
-    detected.dateTime = alert.detected;
-    item.append(title, detected, detail, officialLink(platforms[2], 2, "panel"));
+    const title = node("strong", t("newReview") + " · " + nameFor(platforms[2]));
+    item.append(title, officialLink(platforms[2], 2, "listing"));
     if (!alert.read) {
       const mark = node("button", t("read"));
       mark.type = "button";
@@ -236,6 +244,7 @@ byId("language").addEventListener("click", () => {
   render();
 });
 byId("bell").addEventListener("click", () => byId("alerts").showModal());
+if (new URLSearchParams(location.search).get("avisos") === "1") byId("alerts").showModal();
 renderChildren(byId("rounds"), rounds.map(hour => node("li", hour)));
 render();
 setInterval(renderClock, 15000);

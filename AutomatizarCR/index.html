@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#191310">
+  <meta name="coffee-push-api" content="https://kqhbfyhixrnfvsvgekme.supabase.co/functions/v1/review-push/">
   <title>Coffee Republic</title>
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.json">
@@ -75,6 +76,13 @@
     </div>
     <p id="alert-empty" class="muted" data-copy="alertEmpty"></p>
     <ul id="alert-list" class="alert-list"></ul>
+    <div id="push-controls" hidden>
+      <div class="section-actions">
+        <button id="push-toggle" type="button" data-copy="pushEnable"></button>
+        <button id="push-test" type="button" data-copy="pushTest" disabled></button>
+      </div>
+      <p id="push-status" role="status" class="muted"></p>
+    </div>
   </dialog>
   <dialog id="install-guide" aria-labelledby="install-title">
     <div class="section-head">

@@ -78,6 +78,8 @@ dialog::backdrop { background: #110b08c9; }
 .alert-list li { border-top: 1px solid var(--line); padding: 12px 0; }
 .alert-list time { display: block; font-size: .85rem; margin-bottom: 4px; }
 .alert-list .button { margin: 8px 8px 0 0; }
+#push-controls { margin-top: 16px; }
+#push-status { margin-top: 8px; }
 @media (max-width: 630px) {
   .masthead { padding: 8px 12px; gap: 8px; }
   .brand img { width: 112px; }
