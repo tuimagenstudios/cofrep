@@ -7,8 +7,12 @@ const krispyApi = location.origin === "https://cofrep.com"
   ? document.querySelector('meta[name="coffee-push-api"]')?.content
   : null;
 let krispyLinked = false;
+let krispyOwnerLinked = null;
 let krispyMarks = [];
 let krispySubmit;
+let krispyAlerts = [];
+let krispyUnread = 0;
+let krispyInboxUpdate = Promise.resolve();
 
 async function krispyRequest(action, data) {
   const response = await fetch(krispyApi + "krispy-" + action, {
@@ -38,6 +42,20 @@ async function krispyDevice() {
   return subscription ? { endpoint: subscription.endpoint, token } : null;
 }
 
+function updateKrispyInbox(id) {
+  const request = krispyInboxUpdate.catch(() => {}).then(async () => {
+    const device = await krispyDevice();
+    const state = device
+      ? await krispyRequest(id ? "read" : "inbox", id ? { ...device, id } : device)
+      : { alerts: [], unread: 0 };
+    krispyAlerts = state.alerts;
+    krispyUnread = state.unread;
+    renderAlerts();
+  });
+  krispyInboxUpdate = request;
+  return request;
+}
+
 async function refreshKrispy() {
   if (!krispyApi) return;
   const token = localStorage.getItem(krispyBrowserKey);
@@ -55,6 +73,7 @@ async function refreshKrispy() {
   krispyLinked = false;
   const device = await krispyDevice();
   const state = device ? await krispyRequest("owner", device) : null;
+  krispyOwnerLinked = state?.linked === true;
   setKrispyMarks(state?.marks ?? []);
   return state;
 }
@@ -189,6 +208,8 @@ if (krispyApi) {
           krispyText("krispy-status", "krispyCodeReady");
         } else {
           await krispyRequest("revoke", device);
+          krispyOwnerLinked = false;
+          renderPlatforms();
           byId("krispy-revoke").hidden = true;
           byId("krispy-code-output").hidden = true;
           byId("krispy-code-output").value = "";
@@ -201,7 +222,18 @@ if (krispyApi) {
       }
     });
     const refresh = () => { if (!document.hidden) void refreshKrispy().catch(() => {}); };
+    const refreshInbox = () => { if (!document.hidden) void updateKrispyInbox().catch(() => {}); };
     document.addEventListener("visibilitychange", refresh);
+    document.addEventListener("visibilitychange", refreshInbox);
+    byId("bell").addEventListener("click", refreshInbox);
+    navigator.serviceWorker?.addEventListener("message", event => {
+      if (event.source === navigator.serviceWorker.controller && event.data?.type === "COFFEE_REVIEW_RECEIVED") {
+        window.setTimeout(refreshInbox, 1000);
+      }
+    });
+    window.addEventListener("online", refreshInbox);
+    window.setInterval(refreshInbox, 30000);
     refresh();
+    refreshInbox();
   });
 }

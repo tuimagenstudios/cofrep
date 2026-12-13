@@ -144,6 +144,11 @@ self.addEventListener("push", event => {
     icon,
     tag: "coffee-review-" + alert.id,
     data: { platform: alert.platform },
+  }).then(async () => {
+    if (alert.kind !== "review") return;
+    for (const client of await self.clients.matchAll({ type: "window" })) {
+      client.postMessage({ type: "COFFEE_REVIEW_RECEIVED" });
+    }
   }));
 });
 

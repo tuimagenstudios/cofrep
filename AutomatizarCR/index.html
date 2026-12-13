@@ -51,18 +51,19 @@
       <div class="section-head">
         <h2 id="sources-title" data-copy="sources"></h2>
         <div class="section-actions">
-          <span id="monitor-state" class="monitor-state" data-copy="notActive"></span>
+          <span id="monitor-state" class="monitor-state" hidden></span>
           <button id="install-open" class="button" type="button" data-copy="install" hidden></button>
         </div>
       </div>
       <div id="source-cards" class="cards"></div>
     </section>
     <div class="lower">
-      <section id="activity" class="panel" aria-labelledby="activity-title">
-        <h2 id="activity-title" data-copy="activity"></h2>
+      <details id="activity" class="panel" aria-labelledby="activity-title">
+        <summary><h2 id="activity-title" data-copy="activity"></h2></summary>
         <p class="muted" data-copy="activityInfo"></p>
         <ul id="visits"></ul>
-      </section>
+        <button id="clear-visits" class="button" type="button" data-copy="clearVisits" disabled></button>
+      </details>
       <section id="schedule" class="panel" aria-labelledby="schedule-title">
         <h2 id="schedule-title" data-copy="schedule"></h2>
         <p class="muted" data-copy="scheduleInfo"></p>

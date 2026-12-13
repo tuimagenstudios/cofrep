@@ -23,6 +23,7 @@ const copy = {
   activity: ["Открытые площадки", "Actividad manual"],
   activityInfo: ["История открытий в этом браузере.", "Historial de aperturas en este navegador."],
   noVisits: ["Пока ничего не открывали.", "Todavía no abriste ninguna plataforma."],
+  clearVisits: ["Очистить историю", "Borrar historial"],
   openedPanel: ["Открыт кабинет", "Panel abierto"],
   openedListing: ["Открыта карточка", "Ficha abierta"],
   openedRequest: ["Открыта форма отзыва", "Formulario de reseña abierto"],
@@ -79,6 +80,8 @@ const copy = {
   krispyRevoke: ["Отключить Krispy", "Desvincular Krispy"],
   krispyOwnerHelp: ["Этот телефон будет получать уведомления Krispy.", "Este teléfono recibirá los avisos de Krispy."],
   krispyLinked: ["Браузер Krispy подключён.", "El navegador de Krispy está vinculado."],
+  krispyLinkedStatus: ["Krispy подключён", "Krispy vinculado"],
+  krispyUnlinkedStatus: ["Krispy не подключён здесь", "Krispy sin vincular aquí"],
   krispyPhoneLinked: ["Этот телефон подключён к Krispy.", "Este teléfono está vinculado a Krispy."],
   krispyAddPhone: ["Добавить телефон", "Añadir teléfono"],
   krispyAddPhoneHelp: ["Введите одноразовый код с нового телефона.", "Ingresá el código del teléfono que querés añadir."],
@@ -137,6 +140,7 @@ function renderClock() {
 
 function renderVisits() {
   const list = byId("visits");
+  byId("clear-visits").disabled = visits.length === 0;
   renderChildren(list, visits.map(visit => {
     const item = node("li");
     const action = openedAction[visit.kind];
@@ -163,8 +167,20 @@ function officialLink(platform, index, kind) {
   return link;
 }
 
+function renderMonitorState() {
+  const badge = byId("monitor-state");
+  if (!krispyApi) {
+    badge.hidden = false;
+    badge.textContent = t(monitor ? "pilot" : "notActive");
+    return;
+  }
+  const linked = krispyLinked || krispyOwnerLinked === true;
+  badge.hidden = !linked && krispyOwnerLinked === null;
+  badge.textContent = badge.hidden ? "" : t(linked ? "krispyLinkedStatus" : "krispyUnlinkedStatus");
+}
+
 function renderPlatforms() {
-  byId("monitor-state").textContent = t(monitor ? "pilot" : "notActive");
+  renderMonitorState();
   renderChildren(byId("source-cards"), platformOrder.map(index => {
     const platform = platforms[index];
     const pilot = index === 2 ? monitor : null;
@@ -218,23 +234,39 @@ function renderPlatforms() {
 }
 
 function renderAlerts() {
-  const alerts = monitor ? monitor.alerts : [];
-  byId("alert-count").textContent = String(monitor ? monitor.unread : 0);
-  byId("alert-empty").textContent = t(monitor ? "noAlerts" : "alertEmpty");
+  const alerts = monitor ? monitor.alerts : krispyAlerts;
+  const unread = monitor ? monitor.unread : krispyUnread;
+  byId("alert-count").textContent = String(unread);
+  byId("bell").setAttribute("aria-label", t("alerts") + " · " + unread);
+  byId("alert-empty").textContent = t(monitor || krispyOwnerLinked ? "noAlerts" : "alertEmpty");
   byId("alert-empty").hidden = alerts.length > 0;
   renderChildren(byId("alert-list"), alerts.map(alert => {
+    const index = monitor ? 2 : krispySources.indexOf(alert.platform);
+    const platform = platforms[index];
     const item = node("li");
-    const title = node("strong", t("newReview") + " · " + nameFor(platforms[2]));
-    item.append(title, officialLink(platforms[2], 2, "listing"));
+    item.append(node("strong", t("newReview") + " · " + nameFor(platform)));
+    if (alert.sentAt) {
+      const time = node("time", dateLabel(new Date(alert.sentAt), { dateStyle: "short", timeStyle: "short" }), "muted");
+      time.dateTime = alert.sentAt;
+      item.append(time);
+    }
+    if (platform.listing) item.append(officialLink(platform, index, "listing"));
     if (!alert.read) {
       const mark = node("button", t("read"));
       mark.type = "button";
       mark.addEventListener("click", async () => {
+        mark.disabled = true;
         try {
-          const response = await fetch("./api/alerts/" + encodeURIComponent(alert.id) + "/read", { method: "POST" });
-          if (!response.ok) throw new Error();
-          await updateMonitor();
-        } catch { window.alert(t("error")); }
+          if (monitor) {
+            const response = await fetch("./api/alerts/" + encodeURIComponent(alert.id) + "/read", { method: "POST" });
+            if (!response.ok) throw new Error();
+            await updateMonitor();
+          } else await updateKrispyInbox(alert.id);
+        } catch {
+          window.alert(t("error"));
+        } finally {
+          mark.disabled = false;
+        }
       });
       item.append(mark);
     }
@@ -273,6 +305,17 @@ byId("language").addEventListener("click", () => {
   render();
 });
 byId("bell").addEventListener("click", () => byId("alerts").showModal());
+byId("clear-visits").addEventListener("click", () => {
+  visits = [];
+  saveState();
+  renderVisits();
+});
+const activity = byId("activity");
+activity.open = location.hash === "#activity";
+for (const link of document.querySelectorAll(".masthead a[href^='#']")) {
+  link.addEventListener("click", () => { activity.open = link.hash === "#activity"; });
+}
+window.addEventListener("hashchange", () => { activity.open = location.hash === "#activity"; });
 if (new URLSearchParams(location.search).get("avisos") === "1") byId("alerts").showModal();
 renderChildren(byId("rounds"), rounds.map(hour => node("li", hour)));
 render();
