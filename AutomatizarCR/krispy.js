@@ -73,6 +73,7 @@ function showKrispyDialog(title, message) {
   byId("krispy-code-output").hidden = true;
   byId("krispy-code-output").value = "";
   byId("krispy-input").value = "";
+  byId("krispy-recipients").hidden = true;
   krispySubmit = null;
   byId("krispy-dialog").showModal();
 }
@@ -91,19 +92,16 @@ async function openKrispySettings() {
   showKrispyDialog("krispySetup", "pushWorking");
   const state = await refreshKrispy();
   if (!byId("krispy-dialog").open) return;
-  if (krispyLinked) {
-    krispyText("krispy-status", "krispyLinked");
-    return;
-  }
-  if (state) {
-    krispyText("krispy-status", state.linked ? "krispyLinked" : "krispyOwnerHelp");
+  if (!krispyLinked && state) {
+    krispyText("krispy-status", state.linked ? "krispyPhoneLinked" : "krispyOwnerHelp");
     byId("krispy-revoke").hidden = !state.linked;
     byId("krispy-owner").hidden = false;
     return;
   }
-  krispyText("krispy-status", "krispyPairHelp");
-  showKrispyForm("krispyCode", "krispyPair", "[a-fA-F0-9]{24}", async code => {
-    const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), byte =>
+  krispyText("krispy-status", krispyLinked ? "krispyAddPhoneHelp" : "krispyPairHelp");
+  if (krispyLinked) showKrispyRecipients(state?.recipients);
+  showKrispyForm("krispyCode", krispyLinked ? "krispyAddPhone" : "krispyPair", "[a-fA-F0-9]{24}", async code => {
+    const token = localStorage.getItem(krispyBrowserKey) ?? Array.from(crypto.getRandomValues(new Uint8Array(32)), byte =>
       byte.toString(16).padStart(2, "0")).join("");
     const result = await krispyRequest("pair", { token, code: code.toLowerCase() });
     localStorage.setItem(krispyBrowserKey, token);
@@ -111,7 +109,14 @@ async function openKrispySettings() {
     setKrispyMarks(result.marks);
     byId("krispy-form").hidden = true;
     krispyText("krispy-status", "krispyLinked");
+    showKrispyRecipients(result.recipients);
   });
+}
+
+function showKrispyRecipients(count) {
+  const element = byId("krispy-recipients");
+  element.hidden = !Number.isInteger(count);
+  if (!element.hidden) element.textContent = t("krispyRecipients") + " · " + count;
 }
 
 function decorateKrispyCard(card, actions, index) {
