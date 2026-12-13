@@ -3,7 +3,7 @@
 const platforms = [
   { names: ["2ГИС", "2GIS"], main: "listing", panel: "https://account.2gis.com/", listing: "https://2gis.ru/khabarovsk/firm/70000001017399078/tab/reviews" },
   { names: ["Google Maps", "Google Maps"], main: "request", panel: "https://business.google.com/", request: "https://g.page/r/CW-TV6neVXOqEAE/review" },
-  { names: ["Яндекс Карты", "Yandex Maps"], main: "listing", panel: "https://business.yandex.ru/sprav/", listing: "https://yandex.ru/maps/org/kofe_repablik/1353015756/reviews/?ll=135.070022%2C48.478852&z=13" },
+  { names: ["Яндекс Карты", "Yandex Maps"], main: "listing", panel: "https://yandex.ru/sprav/1353015756/p/edit/main?ncrnd=66936", listing: "https://yandex.ru/maps/org/kofe_repablik/1353015756/reviews/?ll=135.070022%2C48.478852&z=13" },
   { names: ["Яндекс Еда", "Yandex Eda"], main: "vendor", vendor: "https://vendor.yandex.ru/active" },
 ];
 // Keep platform indices stable for the saved activity and Yandex monitoring.
