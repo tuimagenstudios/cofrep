@@ -6,6 +6,8 @@ const platforms = [
   { names: ["Яндекс Карты", "Yandex Maps"], main: "listing", panel: "https://business.yandex.ru/sprav/", listing: "https://yandex.ru/maps/org/kofe_repablik/1353015756/reviews/?ll=135.070022%2C48.478852&z=13" },
   { names: ["Яндекс Еда", "Yandex Eda"], main: "vendor", vendor: "https://vendor.yandex.ru/active" },
 ];
+// Keep platform indices stable for the saved activity and Yandex monitoring.
+const platformOrder = [0, 2, 3, 1];
 const openedAction = { panel: "openedPanel", listing: "openedListing", request: "openedRequest", vendor: "openedVendor" };
 const rounds = ["07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00"];
 const timeZone = "Asia/Vladivostok";
@@ -138,7 +140,8 @@ function officialLink(platform, index, kind) {
 
 function renderPlatforms() {
   byId("monitor-state").textContent = t(monitor ? "pilot" : "notActive");
-  renderChildren(byId("source-cards"), platforms.map((platform, index) => {
+  renderChildren(byId("source-cards"), platformOrder.map(index => {
+    const platform = platforms[index];
     const pilot = index === 2 ? monitor : null;
     const card = node("article", "", "card");
     const heading = node("div", "", "section-head");
