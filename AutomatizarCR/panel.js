@@ -126,7 +126,8 @@ function renderVisits() {
 }
 
 function officialLink(platform, index, kind) {
-  const link = node("a", t(kind), "button" + (kind === platform.main ? " primary" : ""));
+  const primary = platform.panel ? "panel" : platform.main;
+  const link = node("a", t(kind), "button" + (kind === primary ? " primary" : ""));
   link.href = platform[kind];
   link.target = location.origin === "https://appassets.androidplatform.net" ? "_self" : "_blank";
   link.rel = "noopener noreferrer";
@@ -158,8 +159,8 @@ function renderPlatforms() {
       checks.append(field);
     }
     const actions = node("div", "", "card-actions");
-    actions.append(officialLink(platform, index, platform.main));
     if (platform.panel) actions.append(officialLink(platform, index, "panel"));
+    actions.append(officialLink(platform, index, platform.main));
     if (pilot) {
       const check = node("button", t(checking ? "running" : "check"), "button");
       check.type = "button";
