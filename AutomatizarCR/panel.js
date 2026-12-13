@@ -68,6 +68,26 @@ const copy = {
   noAlerts: ["Сохранённых уведомлений нет.", "No hay avisos registrados."],
   read: ["Отметить прочитанным", "Marcar como leído"],
   switchLanguage: ["Cambiar a español", "Переключить на русский"],
+  krispySetup: ["Подключение Krispy", "Vincular Krispy"],
+  krispyRing: ["Позвонить · Krispy", "Tocar timbre · Krispy"],
+  krispyPublicOnly: ["Нет открытой страницы отзывов", "Sin ficha pública de reseñas"],
+  krispyCreateCode: ["Создать одноразовый код", "Generar código de un solo uso"],
+  krispyCode: ["Одноразовый код", "Código de un solo uso"],
+  krispyCodeReady: ["Введите код в браузере Krispy в течение 10 минут.", "Ingresá este código en el navegador de Krispy dentro de 10 minutos."],
+  krispyPair: ["Подключить", "Vincular"],
+  krispyPairHelp: ["Введите код с телефона, который будет получать уведомления.", "Ingresá el código del celular que recibirá los avisos."],
+  krispyRevoke: ["Отключить Krispy", "Desvincular Krispy"],
+  krispyOwnerHelp: ["Этот телефон будет получать уведомления Krispy.", "Este teléfono recibirá los avisos de Krispy."],
+  krispyLinked: ["Браузер Krispy подключён.", "El navegador de Krispy está vinculado."],
+  krispyReviewId: ["Идентификатор нового отзыва", "Identificador de la reseña nueva"],
+  krispyReviewHelp: ["Введите неизменяемый идентификатор нового публичного отзыва.", "Ingresá el identificador estable de la reseña pública nueva."],
+  krispySend: ["Отправить уведомление", "Enviar aviso"],
+  krispySent: ["Уведомление принято службой доставки.", "El servicio de notificaciones aceptó el aviso."],
+  krispyDuplicate: ["Уведомление об этом отзыве уже отправлено.", "Ya se envió un aviso por esta reseña."],
+  krispyMarked: ["Krispy отметил", "Krispy marcó"],
+  krispyPending: ["Отмечено · ожидает отправки", "Marcado · envío pendiente"],
+  krispyBadCode: ["Код недействителен или просрочен.", "El código no es válido o venció."],
+  krispyFailed: ["Не удалось выполнить действие. Повторите попытку.", "No se pudo completar la acción. Volvé a intentarlo."],
 };
 
 function readState() {
@@ -188,6 +208,7 @@ function renderPlatforms() {
       actions.append(check);
     }
     card.append(heading, checks, actions, node("p", t("choose"), "muted"));
+    decorateKrispyCard(card, actions, index);
     return card;
   }));
 }

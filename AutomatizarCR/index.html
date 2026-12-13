@@ -11,6 +11,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
+  <script src="krispy.js" defer></script>
   <script src="panel.js" defer></script>
   <script src="pwa.js" defer></script>
 </head>
@@ -83,6 +84,24 @@
       </div>
       <p id="push-status" role="status" class="muted"></p>
     </div>
+    <button id="krispy-open" class="button" type="button" data-copy="krispySetup" hidden></button>
+  </dialog>
+  <dialog id="krispy-dialog" aria-labelledby="krispy-title">
+    <div class="section-head">
+      <h2 id="krispy-title"></h2>
+      <form method="dialog"><button type="submit" data-copy="close"></button></form>
+    </div>
+    <p id="krispy-status" class="muted" role="status"></p>
+    <form id="krispy-form" hidden>
+      <label id="krispy-label" for="krispy-input"></label>
+      <input id="krispy-input" required autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button id="krispy-submit" class="button primary" type="submit"></button>
+    </form>
+    <div id="krispy-owner" class="section-actions" hidden>
+      <button id="krispy-code" class="button" type="button" data-copy="krispyCreateCode"></button>
+      <button id="krispy-revoke" class="button" type="button" data-copy="krispyRevoke" hidden></button>
+    </div>
+    <input id="krispy-code-output" readonly data-label="krispyCode" hidden>
   </dialog>
   <dialog id="install-guide" aria-labelledby="install-title">
     <div class="section-head">

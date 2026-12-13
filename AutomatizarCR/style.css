@@ -74,6 +74,13 @@ h1 { margin: 6px 0 9px; font-size: clamp(2rem,4.6vw,3.8rem); line-height: 1.06; 
 #visits li { border-top: 1px solid var(--line); padding: 8px 0; display: flex; justify-content: space-between; gap: 10px; }
 dialog { color: var(--ink); width: min(460px,calc(100% - 28px)); }
 dialog::backdrop { background: #110b08c9; }
+#krispy-form input, #krispy-code-output {
+  display: block; width: 100%; margin: 8px 0; padding: 10px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px;
+  font: inherit;
+}
+#krispy-code-output[hidden], #krispy-owner[hidden], #krispy-open[hidden] { display: none; }
+#krispy-open { margin-top: 12px; }
 .alert-list { list-style: none; margin: 0; padding: 0; }
 .alert-list li { border-top: 1px solid var(--line); padding: 12px 0; }
 .alert-list time { display: block; font-size: .85rem; margin-bottom: 4px; }

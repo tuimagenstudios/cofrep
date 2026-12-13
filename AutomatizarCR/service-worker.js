@@ -8,7 +8,7 @@ const legacyCache = scope.pathname + ":coffee-republic-coffee-republic-shell-v1"
 const revisionKey = "__cr_release";
 const revisionPattern = /^[a-f0-9]{64}$/;
 const shell = [
-  "./index.html", "./style.css", "./panel.js", "./pwa.js",
+  "./index.html", "./style.css", "./panel.js", "./pwa.js", "./krispy.js",
   "./manifest.json", "./logo.svg", "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/maskable-512.png", "./icons/apple-touch-icon.png",
 ].map(file => new URL(file, scope).href);
@@ -121,6 +121,8 @@ self.addEventListener("message", event => {
 
 const publicReviewSources = new Map([
   ["yandex-maps", ["Яндекс Карты", "Yandex Maps", "https://yandex.ru/maps/org/kofe_repablik/1353015756/reviews/?ll=135.070022%2C48.478852&z=13"]],
+  ["2gis", ["2ГИС", "2GIS", "https://2gis.ru/khabarovsk/firm/70000001017399078/tab/reviews"]],
+  ["google-maps", ["Google Maps", "Google Maps", "https://www.google.com/maps/place/Coffee+Republic/@48.478781,135.0699839,17z/data=!4m2!3m1!1s0x5efaea21b3c38837:0xaa7355dea957936f"]],
 ]);
 
 self.addEventListener("push", event => {
