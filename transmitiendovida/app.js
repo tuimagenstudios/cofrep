@@ -134,7 +134,8 @@
 
   /* ---------- Avisos: visitas y reuniones especiales ----------
      Se cargan en la planilla, pestaña «Avisos»:
-     Etiqueta · Título · Bajada · Fechas · Hasta (dd/mm/aaaa) · Hora · Lugar · Imagen (link) · Mostrar
+     Etiqueta · Título · Bajada · Fechas · Hasta (dd/mm/aaaa) · Hora · Lugar · Imagen (link) · Mostrar · Desde (dd/mm/aaaa, opcional)
+     Si «Desde» tiene fecha, el aviso aparece recién ese día.
      Al día siguiente de «Hasta» el aviso desaparece solo. Si no hay ninguno vigente, la sección no se muestra. */
   function imgDrive(u) {
     u = String(u || '').trim(); var m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
@@ -142,8 +143,8 @@
   }
   function pintarAvisos(filas) {
     var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-    var av = filas.map(function (r) { return { et: (r[0] || '').trim(), tit: (r[1] || '').trim(), baj: (r[2] || '').trim(), fechas: (r[3] || '').trim(), hasta: fecha(r[4]), hora: (r[5] || '').trim(), lugar: (r[6] || '').trim(), img: imgDrive(r[7]), ver: (r[8] || 'SI').trim().toUpperCase() }; })
-      .filter(function (a) { return a.tit && a.ver != 'NO' && (!a.hasta || a.hasta >= hoy); }); /* en el orden de la planilla */
+    var av = filas.map(function (r) { return { et: (r[0] || '').trim(), tit: (r[1] || '').trim(), baj: (r[2] || '').trim(), fechas: (r[3] || '').trim(), hasta: fecha(r[4]), hora: (r[5] || '').trim(), lugar: (r[6] || '').trim(), img: imgDrive(r[7]), ver: (r[8] || 'SI').trim().toUpperCase(), desde: fecha(r[9]) }; })
+      .filter(function (a) { return a.tit && a.ver != 'NO' && (!a.hasta || a.hasta >= hoy) && (!a.desde || a.desde <= hoy); }); /* en el orden de la planilla */
     var sec = $('avisos');
     if (!av.length) { sec.hidden = true; return; }
     sec.hidden = false;
