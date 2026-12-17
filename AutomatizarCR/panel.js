@@ -12,6 +12,8 @@ const openedAction = { panel: "openedPanel", listing: "openedListing", request: 
 const rounds = ["07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00"];
 const timeZone = "Asia/Vladivostok";
 const storageKey = "coffee-republic-v2-panel";
+const mobileDevice = navigator.userAgentData?.mobile === true || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const googleMobileListing = "https://www.google.com/maps/search/?api=1&query=Coffee+Republic%2C+Muravyova-Amurskogo+50%2C+Khabarovsk";
 const copy = {
   navigation: ["Навигация", "Navegación"],
   area: ["УПРАВЛЕНИЕ РЕПУТАЦИЕЙ", "GESTIÓN DE REPUTACIÓN"],
@@ -36,6 +38,8 @@ const copy = {
   nextCheck: ["Следующая проверка", "Próximo control"],
   panel: ["Открыть для ответа", "Abrir para responder"],
   listing: ["Посмотреть отзывы", "Ver reseñas públicas"],
+  openMaps: ["Открыть Google Maps", "Abrir Google Maps"],
+  mapsReviews: ["В Google Maps откройте «Отзывы», затем выберите сортировку «Сначала новые».", "En Google Maps tocá «Reseñas» y después ordená por «Más recientes»."],
   request: ["Открыть форму отзыва", "Abrir formulario de reseña"],
   vendor: ["Открыть кабинет партнёра", "Abrir panel del comercio"],
   choose: ["Выберите кофейню в кабинете площадки.", "Seleccioná la cafetería en el panel de la plataforma."],
@@ -155,9 +159,10 @@ function renderVisits() {
 
 function officialLink(platform, index, kind) {
   const primary = platform.panel ? "panel" : platform.main;
-  const link = node("a", t(kind), "button" + (kind === primary ? " primary" : ""));
-  link.href = platform[kind];
-  link.target = location.origin === "https://appassets.androidplatform.net" ? "_self" : "_blank";
+  const mobileMaps = mobileDevice && index === 1 && kind === "listing";
+  const link = node("a", t(mobileMaps ? "openMaps" : kind), "button" + (kind === primary ? " primary" : ""));
+  link.href = mobileMaps ? googleMobileListing : platform[kind];
+  link.target = mobileMaps || location.origin === "https://appassets.androidplatform.net" ? "_self" : "_blank";
   link.rel = "noopener noreferrer";
   link.addEventListener("click", () => {
     visits = [{ platform: index, kind, at: Date.now() }, ...visits].slice(0, 10);
@@ -227,7 +232,7 @@ function renderPlatforms() {
       });
       actions.append(check);
     }
-    card.append(heading, checks, actions, node("p", t("choose"), "muted"));
+    card.append(heading, checks, actions, node("p", t(mobileDevice && index === 1 ? "mapsReviews" : "choose"), "muted"));
     decorateKrispyCard(card, actions, index);
     return card;
   }));
