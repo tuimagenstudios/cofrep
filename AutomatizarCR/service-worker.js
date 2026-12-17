@@ -138,6 +138,14 @@ self.addEventListener("push", event => {
   }
   const source = publicReviewSources.get(alert?.platform);
   if (!source || !["test", "review"].includes(alert.kind)) return;
+  if (alert.kind === "test" && alert.platform === "google-maps") {
+    event.waitUntil(self.registration.showNotification("Prueba · Google Maps", {
+      icon, tag: "coffee-test-google-maps", data: { kind: "check" },
+      body: spanish ? "No hay una reseña nueva. Es una prueba del timbre." :
+        "Нового отзыва нет. Это проверка уведомлений.",
+    }));
+    return;
+  }
   const title = alert.kind === "test" ? (spanish ? "Aviso de prueba" : "Проверочное уведомление")
     : (spanish ? "Nueva reseña" : "Новый отзыв");
   event.waitUntil(self.registration.showNotification(title + " · " + source[spanish ? 1 : 0], {

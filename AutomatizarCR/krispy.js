@@ -138,6 +138,45 @@ function showKrispyRecipients(count) {
   if (!element.hidden) element.textContent = t("krispyRecipients") + " · " + count;
 }
 
+// Keep the lock and result when a refresh or a language change rebuilds the card.
+let googleTestBusy = false;
+let googleTestResult = "";
+let googleTestCounts = "";
+function updateGoogleTest() {
+  const button = byId("google-test");
+  if (!button) return;
+  button.disabled = googleTestBusy;
+  const status = byId("google-test-result");
+  status.hidden = !googleTestResult;
+  status.textContent = googleTestResult ? t(googleTestResult) + googleTestCounts : "";
+}
+
+async function testGoogleBell() {
+  if (googleTestBusy) return;
+  googleTestBusy = true;
+  googleTestResult = "googleSending";
+  googleTestCounts = "";
+  updateGoogleTest();
+  try {
+    const token = localStorage.getItem(krispyBrowserKey);
+    if (!token) throw 401;
+    const { accepted, total } = await krispyRequest("google-test", { token });
+    if (!Number.isInteger(total) || total < 1 || !Number.isInteger(accepted) || accepted < 0 || accepted > total) {
+      throw new Error("Invalid test response");
+    }
+    googleTestResult = accepted === total ? "googleAccepted" : accepted ? "googlePartial" : "googleFailed";
+    googleTestCounts = " (" + accepted + "/" + total + ")";
+  } catch (error) {
+    googleTestResult = error === 429 ? "googleWait" : typeof error === "number" ? "googleFailed" : "googleUnknown";
+  } finally {
+    updateGoogleTest();
+    setTimeout(() => {
+      googleTestBusy = false;
+      updateGoogleTest();
+    }, 60000);
+  }
+}
+
 function decorateKrispyCard(card, actions, index) {
   const platform = krispySources[index];
   const mark = krispyMarks.find(item => item.platform === platform);
@@ -169,6 +208,18 @@ function decorateKrispyCard(card, actions, index) {
     });
   });
   actions.append(bell);
+  if (platform === "google-maps") {
+    const test = node("button", t("googleTest"), "button");
+    test.id = "google-test";
+    test.type = "button";
+    test.addEventListener("click", testGoogleBell);
+    actions.append(test);
+    const status = node("p", "", "muted");
+    status.id = "google-test-result";
+    status.setAttribute("role", "status");
+    card.append(status);
+    queueMicrotask(updateGoogleTest);
+  }
 }
 
 if (krispyApi) {
