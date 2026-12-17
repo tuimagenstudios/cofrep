@@ -155,7 +155,7 @@ const RU = {
 'No se pudo enviar. Revisá la conexión y probá de nuevo: tus respuestas siguen guardadas.':'Не удалось отправить. Проверьте интернет и попробуйте ещё раз — ваши ответы сохранены.',
 'Cargando…':'Загрузка…','Todavía no hay visitas.':'Пока нет визитов.',
 'Para ver el panel, entrá primero en la app de equipo como Dirección, en este mismo teléfono.':'Чтобы открыть панель, сначала войдите в приложение команды как руководство на этом телефоне.',
-'Abrir la app de equipo':'Открыть приложение команды','Solo Dirección puede ver las visitas.':'Визиты может смотреть только руководство.',
+'Abrir la app de equipo':'Открыть приложение команды','App de equipo':'Приложение команды','Formulario':'Анкета','Solo Dirección puede ver las visitas.':'Визиты может смотреть только руководство.',
 'No se pudo cargar. Probá de nuevo.':'Не удалось загрузить. Попробуйте ещё раз.','¿Borrar esta visita?':'Удалить этот визит?',
 'Puntaje general promedio':'Средняя общая оценка','Por área':'По зонам','Lo que más se repite para mejorar':'Что чаще всего нужно улучшить',
 'Nada repetido todavía 🎉':'Пока ничего не повторяется 🎉','Visitas una por una':'Визиты по одному','Salir':'Выйти','Borrar':'Удалить',
@@ -483,8 +483,8 @@ SECCIONES.forEach(S=>S.qs.forEach(q=>q.g&&q.g.forEach(([,ops,t])=>ops.forEach(o=
 ['Fría','Quemada','Recalentada / seca','Tibia','Más de 30 min','20–30 min','Más de 5 min / la tuve que llamar','Quemaba','Tibia / fría','No'].forEach(o=>malos.add(o));
 
 const cabecera=()=>`<h2><span class="em">📊</span>${T('Panel de la dueña')}</h2>`;
-const botonSalir=()=>`<div style="display:flex;gap:10px;margin-top:8px"><button class="btn s" id="bSalir">${T('Salir')}</button></div>`;
-const activarSalir=()=>{document.getElementById('bSalir').onclick=()=>{st.paso=-1;save();render();};};
+const botonSalir=()=>`<div style="display:flex;gap:10px;margin-top:8px"><a class="btn p" style="text-align:center;text-decoration:none" href="/Coffeerepublic/">← ${T('App de equipo')}</a><button class="btn s" id="bSalir">${T('Formulario')}</button></div>`;
+const activarSalir=()=>{document.getElementById('bSalir').onclick=()=>{st.paso=-1;save();history.replaceState(null,'',location.pathname);render();};};
 function avisoPanel(html){ app.innerHTML=cabecera()+`<div class="card">${html}</div>`+botonSalir()+pie(); activarSalir(); }
 
 async function panel(){
@@ -492,7 +492,7 @@ async function panel(){
   if(!sb){ avisoPanel(`<p class="mut">${T('No se pudo cargar. Probá de nuevo.')}</p>`); return; }
   const {data:{session}}=await sb.auth.getSession();
   if(!session){
-    avisoPanel(`<p class="q">${T('Para ver el panel, entrá primero en la app de equipo como Dirección, en este mismo teléfono.')}</p><a class="btn p" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="/Coffeerepublic/">${T('Abrir la app de equipo')}</a>`);
+    avisoPanel(`<p class="q">${T('Para ver el panel, entrá primero en la app de equipo como Dirección, en este mismo teléfono.')}</p>`);
     return;
   }
   const {data,error}=await sb.rpc('incognito_panel');
@@ -534,6 +534,9 @@ async function panel(){
   });
 }
 
+// Desde la app de equipo se entra con #panel: abre directo el panel de la dueña.
+const desdeApp = location.hash==='#panel';
+if(desdeApp){ st.paso=99; }
 render();
 </script>
 </body>
