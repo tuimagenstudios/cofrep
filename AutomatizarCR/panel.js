@@ -8,14 +8,15 @@ const platforms = [
 ];
 // Keep platform indices stable for the saved activity and Yandex monitoring.
 const platformOrder = [0, 2, 3, 1];
-const openedAction = { panel: "openedPanel", listing: "openedListing", request: "openedRequest", vendor: "openedVendor", search: "openedListing" };
+const openedAction = { panel: "openedPanel", listing: "openedListing", request: "openedRequest", vendor: "openedVendor", search: "oldSearch", webReviews: "webReviews" };
 const rounds = ["07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00"];
 const timeZone = "Asia/Vladivostok";
 const storageKey = "coffee-republic-v2-panel";
 const mobileDevice = navigator.userAgentData?.mobile === true || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const androidDevice = /Android/i.test(navigator.userAgent);
 const googleMobileListing = "https://maps.app.goo.gl/fw6tLog59gCjSqj17";
-const googleSearchListing = "https://www.google.com/search?q=Coffee+Republic%2C+Muravyova-Amurskogo+50%2C+Khabarovsk";
+// Direct destination of the shared link, without tracking parameters or a redirect through Chrome.
+const googleAndroidPlace = "https://www.google.com/maps/place/Coffee+Republic,+Ulitsa+Murav'yeva-Amurskogo,+50,+Khabarovsk,+Khabarovsk+Krai,+Rusia,+680000/data=!4m2!3m1!1s0x5efaea21b3c38837:0xaa7355dea957936f!18m1!1e1";
 const copy = {
   navigation: ["Навигация", "Navegación"],
   area: ["УПРАВЛЕНИЕ РЕПУТАЦИЕЙ", "GESTIÓN DE REPUTACIÓN"],
@@ -24,14 +25,14 @@ const copy = {
   localTime: ["Местное время", "Hora del local"],
   zone: ["Хабаровск · UTC+10", "Jabárovsk · UTC+10"],
   sources: ["Площадки", "Plataformas"],
-  activity: ["Открытые площадки", "Actividad manual"],
-  activityInfo: ["История открытий в этом браузере.", "Historial de aperturas en este navegador."],
-  noVisits: ["Пока ничего не открывали.", "Todavía no abriste ninguna plataforma."],
+  activity: ["История нажатий", "Actividad manual"],
+  activityInfo: ["Здесь отмечены нажатия на ссылки. Открытие страницы не проверяется.", "Se registran los enlaces que tocaste. La app no puede confirmar si se abrieron."],
+  noVisits: ["Вы ещё не нажимали на ссылки.", "Todavía no tocaste ningún enlace."],
   clearVisits: ["Очистить историю", "Borrar historial"],
-  openedPanel: ["Открыт кабинет", "Panel abierto"],
-  openedListing: ["Открыта карточка", "Ficha abierta"],
-  openedRequest: ["Открыта форма отзыва", "Formulario de reseña abierto"],
-  openedVendor: ["Открыт кабинет партнёра", "Panel del comercio abierto"],
+  openedPanel: ["Кабинет", "Panel de respuestas"],
+  openedListing: ["Карточка", "Ficha pública"],
+  openedRequest: ["Форма отзыва", "Formulario de reseña"],
+  openedVendor: ["Кабинет партнёра", "Panel del comercio"],
   schedule: ["График проверок", "Horario de vigilancia"],
   scheduleInfo: ["Восемь проверок по времени Хабаровска.", "Ocho rondas previstas en horario de Jabárovsk."],
   notActive: ["Мониторинг не запущен", "Vigilancia sin activar"],
@@ -41,9 +42,10 @@ const copy = {
   panel: ["Открыть для ответа", "Abrir para responder"],
   listing: ["Посмотреть отзывы", "Ver reseñas públicas"],
   openMaps: ["Открыть в Google Maps", "Abrir en Google Maps"],
-  search: ["Найти в Google", "Buscar ficha en Google"],
-  openChrome: ["Найти в Chrome", "Buscar ficha en Chrome"],
-  mapsReviews: ["В карточке кофейни нажмите «Отзывы». Если карта не открылась, попробуйте поиск.", "En la ficha de la cafetería tocá «Reseñas». Si el mapa no abre, probá la búsqueda."],
+  oldSearch: ["Поиск в Google", "Búsqueda en Google"],
+  webReviews: ["Отзывы в браузере", "Ver reseñas en el navegador"],
+  openChrome: ["Отзывы в Chrome", "Ver reseñas en Chrome"],
+  mapsReviews: ["В Google Maps нажмите «Отзывы». Если карта закроется, откройте отзывы в браузере.", "En Google Maps tocá «Reseñas». Si el mapa se cierra, abrí las reseñas en el navegador."],
   request: ["Открыть форму отзыва", "Abrir formulario de reseña"],
   vendor: ["Открыть кабинет партнёра", "Abrir panel del comercio"],
   choose: ["Выберите кофейню в кабинете площадки.", "Seleccioná la cafetería en el panel de la plataforma."],
@@ -169,16 +171,17 @@ function androidAppLink(url, packageName, fallback) {
 function officialLink(platform, index, kind) {
   const primary = platform.panel ? "panel" : platform.main;
   const mobileMaps = mobileDevice && index === 1 && kind === "listing";
-  const mobileSearch = mobileDevice && index === 1 && kind === "search";
-  const androidApp = androidDevice && location.origin !== "https://appassets.androidplatform.net";
-  const label = mobileMaps ? "openMaps" : mobileSearch && androidApp ? "openChrome" : kind;
+  const webReviews = index === 1 && kind === "webReviews";
+  const bundledPanel = location.origin === "https://appassets.androidplatform.net";
+  const useIntent = androidDevice && !bundledPanel && (mobileMaps || webReviews);
+  const label = mobileMaps ? "openMaps" : webReviews && useIntent ? "openChrome" : kind;
   const link = node("a", t(label), "button" + (kind === primary ? " primary" : ""));
-  let destination = mobileMaps ? googleMobileListing : mobileSearch ? googleSearchListing : platform[kind];
-  if (androidApp && mobileSearch) {
-    destination = androidAppLink(destination, "com.android.chrome", googleSearchListing);
-  }
-  link.href = destination;
-  link.target = (mobileSearch && androidApp) || location.origin === "https://appassets.androidplatform.net" ? "_self" : "_blank";
+  const destination = mobileMaps ? googleMobileListing : webReviews ? platform.listing : platform[kind];
+  link.href = useIntent
+    ? androidAppLink(mobileMaps ? googleAndroidPlace : destination,
+        mobileMaps ? "com.google.android.apps.maps" : "com.android.chrome", destination)
+    : destination;
+  link.target = useIntent || bundledPanel ? "_self" : "_blank";
   link.rel = "noopener noreferrer";
   link.addEventListener("click", () => {
     visits = [{ platform: index, kind, at: Date.now() }, ...visits].slice(0, 10);
@@ -222,7 +225,7 @@ function renderPlatforms() {
     const actions = node("div", "", "card-actions");
     if (platform.panel) actions.append(officialLink(platform, index, "panel"));
     actions.append(officialLink(platform, index, platform.main));
-    if (mobileDevice && index === 1) actions.append(officialLink(platform, index, "search"));
+    if (mobileDevice && index === 1) actions.append(officialLink(platform, index, "webReviews"));
     if (pilot) {
       const check = node("button", t(checking ? "running" : "check"), "button");
       check.type = "button";
@@ -273,6 +276,7 @@ function renderAlerts() {
       item.append(time);
     }
     if (platform.listing) item.append(officialLink(platform, index, "listing"));
+    if (mobileDevice && index === 1) item.append(officialLink(platform, index, "webReviews"));
     if (!alert.read) {
       const mark = node("button", t("read"));
       mark.type = "button";
