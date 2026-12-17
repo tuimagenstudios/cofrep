@@ -149,7 +149,10 @@ const RU = {
 '¡Misión cumplida!':'Миссия выполнена!',
 'Gracias de corazón, {name}. Con tu visita vamos a hacer que la cafetería sea un lugar todavía más cómodo para todos.':'Спасибо от всего сердца, {name}! Благодаря вашему визиту кофейня станет ещё уютнее для всех.',
 'Recordá':'Помните','No le cuentes al equipo que fuiste incógnito: así la próxima visita también vale.':'Не рассказывайте команде о тайном визите — тогда и следующий будет честным.',
-'Volver al inicio':'На главную',
+'Volver al inicio':'На главную','Visita':'Визит','Nueva visita':'Новый визит',
+'¿Volviste otro día y notaste algo más? Mandá una visita nueva: queda con su propia fecha.':'Пришли в другой день и заметили что-то ещё? Отправьте новый визит — он сохранится со своей датой.',
+'¡Bienvenido de nuevo, Agente №{n}! Esta es una visita nueva.':'С возвращением, Агент №{n}! Это новый визит.',
+'Clientes incógnito':'Тайные гости','Visitas':'Визитов','Última':'Последний','Sin número':'Без номера',
 'SECRETO':'СЕКРЕТНО','REVISADO':'ПРОВЕРЕНО','Agente':'Агент','Credencial de cliente incógnito':'Удостоверение тайного гостя','MISIÓN OK':'ВЫПОЛНЕНО',
 'visitas incógnito':'тайных визитов','Enviando…':'Отправляем…',
 'No se pudo enviar. Revisá la conexión y probá de nuevo: tus respuestas siguen guardadas.':'Не удалось отправить. Проверьте интернет и попробуйте ещё раз — ваши ответы сохранены.',
@@ -359,6 +362,7 @@ function render(subir=true){
 function intro(){
   bNext.textContent=T('Empezar');
   app.innerHTML=`<div class="hero"><div style="flex:1"><p class="kicker">${T('Visita secreta')}</p><h1>INCOGNITO</h1><p class="sub">${T('Gracias por ser nuestro cliente secreto 🤫')}</p></div><div class="vasoh"><img src="vaso.webp" alt=""><span class="secreto">${T('SECRETO')}</span></div></div>
+  ${agente().numero?`<div class="demo">🕵️ ${T('¡Bienvenido de nuevo, Agente №{n}! Esta es una visita nueva.').replace('{n}',String(agente().numero).padStart(2,'0'))}</div>`:''}
   <div class="card" id="c_nombre"><div class="q">${T('Tu nombre')}<small>${T('Para saber quién nos ayudó. El equipo nunca lo ve.')}</small></div>
    <input type="text" id="nombre" autocomplete="name" placeholder="${T('Nombre y apellido')}" value="${esc(st.nombre)}"></div>
   <div class="card"><p class="q">${T('¿Cómo funciona?')}</p><ul class="tips">
@@ -445,32 +449,41 @@ bBack.onclick=()=>{st.paso=Math.max(-1,st.paso-1);save();render();};
 
 async function enviar(){
   ocupado=true; const txt=bNext.textContent; bNext.textContent=T('Enviando…'); bNext.disabled=true;
-  let num=null;
+  let res=null; const nombre=st.nombre.trim(); const token=agente().token||nuevoToken();
   try{
     if(!sb) throw new Error('sin conexión');
-    const {data,error}=await sb.rpc('incognito_enviar',{nombre:st.nombre.trim(),idioma:lang,respuestas:st.r});
-    if(error) throw error; num=data;
+    const {data,error}=await sb.rpc('incognito_enviar',{p_token:token,p_nombre:nombre,p_idioma:lang,p_respuestas:st.r});
+    if(error) throw error; res=data;
   }catch(e){
     console.error(e); ocupado=false; bNext.disabled=false; bNext.textContent=txt;
     alert(T('No se pudo enviar. Revisá la conexión y probá de nuevo: tus respuestas siguen guardadas.')); return;
   }
   sellar();
-  ultimo={nombre:st.nombre.trim(),num:String(num).padStart(2,'0'),fecha:new Date().toLocaleDateString(lang==='ru'?'ru-RU':'es-AR')};
-  st={paso:SECCIONES.length,nombre:'',r:{}};save();
+  localStorage.setItem(LSA,JSON.stringify({token,nombre,numero:res.agente}));
+  ultimo={nombre,num:String(res.agente).padStart(2,'0'),visita:res.visita,fecha:new Date().toLocaleDateString(lang==='ru'?'ru-RU':'es-AR')};
+  st={paso:SECCIONES.length,nombre,r:{}};save();
   setTimeout(()=>{ocupado=false;bNext.disabled=false;render();},450);
 }
-let ultimo={nombre:'',num:'01',fecha:''};
+let ultimo={nombre:'',num:'01',visita:1,fecha:''};
+/* El agente queda guardado en el teléfono: mismo número en cada visita. */
+const LSA='incognito_agente';
+const agente=()=>{try{return JSON.parse(localStorage.getItem(LSA))||{};}catch(e){return {};}};
+function nuevoToken(){ if(crypto.randomUUID) return crypto.randomUUID();
+  const b=crypto.getRandomValues(new Uint8Array(16)); b[6]=b[6]&15|64; b[8]=b[8]&63|128;
+  const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join(''); return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`; }
+if(!st.nombre && agente().nombre){ st.nombre=agente().nombre; }
 
 function gracias(){
   app.innerHTML=`<div style="text-align:center"><div class="vaporw"><div class="vapor"><i></i><i></i><i></i></div><img src="vaso.webp" alt=""></div>
   <h1 style="letter-spacing:.04em;margin-top:12px">${T('¡Misión cumplida!')}</h1>
   <p class="sub">${T('Gracias de corazón, {name}. Con tu visita vamos a hacer que la cafetería sea un lugar todavía más cómodo para todos.').replace('{name}',esc(ultimo.nombre.split(' ')[0]))}</p></div>
   <div class="card agente"><div class="top2"><span>${T('Credencial de cliente incógnito')}</span><img src="logo-oro.svg" alt="" style="height:22px"></div>
-   <div class="num">${T('Agente')} №${ultimo.num}</div><div class="nom">${esc(ultimo.nombre)}</div><p class="mut">${esc(ultimo.fecha)}</p>
+   <div class="num">${T('Agente')} №${ultimo.num}</div><div class="nom">${esc(ultimo.nombre)}</div><p class="mut">${T('Visita')} №${ultimo.visita} · ${esc(ultimo.fecha)}</p>
    <span class="sello2">${T('MISIÓN OK')}</span></div>
   <div class="card"><p class="q">${T('Recordá')}</p><p class="mut">${T('No le cuentes al equipo que fuiste incógnito: así la próxima visita también vale.')}</p></div>
-  <button class="btn p" style="width:100%;margin-top:12px" id="bInicio">${T('Volver al inicio')}</button>${pie()}`;
-  document.getElementById('bInicio').onclick=()=>{st={paso:-1,nombre:'',r:{}};save();render();};
+  <button class="btn p" style="width:100%;margin-top:12px" id="bInicio">${T('Nueva visita')}</button>
+  <p class="mut" style="text-align:center;margin-top:8px">${T('¿Volviste otro día y notaste algo más? Mandá una visita nueva: queda con su propia fecha.')}</p>${pie()}`;
+  document.getElementById('bInicio').onclick=()=>{st={paso:-1,nombre:agente().nombre||'',r:{}};save();render();};
 }
 
 /* ====== PANEL DE LA DUEÑA (solo Dirección, con la sesión de la app de equipo) ====== */
@@ -497,7 +510,7 @@ async function panel(){
   }
   const {data,error}=await sb.rpc('incognito_panel');
   if(error){ console.error(error); avisoPanel(`<p class="mut">${T(error.code==='42501'?'Solo Dirección puede ver las visitas.':'No se pudo cargar. Probá de nuevo.')}</p>`); return; }
-  const reps=(data||[]).map(x=>({id:x.id,nombre:x.nombre,enviado:x.creado,r:x.respuestas||{}}));
+  const reps=(data||[]).map(x=>({id:x.id,nombre:x.nombre,agente:x.agente,enviado:x.creado,r:x.respuestas||{}}));
   if(!reps.length){ avisoPanel(`<p class="mut">${T('Todavía no hay visitas.')}</p>`); return; }
 
   const prom=id=>{const v=reps.map(x=>(x.r[id]||{}).r).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;};
@@ -509,20 +522,30 @@ async function panel(){
   <div class="card"><div class="big">${fmt(prom('final'))}<span style="font-size:20px;color:var(--mut)"> / 5</span></div><p class="mut" style="text-align:center">${T('Puntaje general promedio')}</p></div>
   <div class="card"><p class="q">${T('Por área')}</p>${AREAS.map(([id,n])=>{const p=prom(id);return `<div class="score"><span>${T(n)}</span><span class="pill ${tono(p)}">${fmt(p)} ★</span></div>`;}).join('')}</div>
   <div class="card"><p class="q">🔧 ${T('Lo que más se repite para mejorar')}</p>${top.length?top.map(([t,n])=>`<div class="flag">• ${esc(t)} <span class="mut">(${n})</span></div>`).join(''):`<p class="mut">${T('Nada repetido todavía 🎉')}</p>`}</div>
-  <div class="card"><p class="q">📝 ${T('Visitas una por una')}</p>`;
-  reps.forEach(x=>{
-    const v=x.r.visita||{}, f=x.r.final||{};
-    h+=`<details class="rep" style="border-top:1px solid var(--line);padding:10px 0"><summary><span><b>${esc(x.nombre||'—')}</b><br><span class="mut">${esc(v.fecha||String(x.enviado).slice(0,10))} · ${esc(T(v.hora||''))}</span></span><span class="pill ${tono(f.r)}">${esc(f.r||'—')} ★</span></summary><div style="padding-top:8px">`;
-    SECCIONES.slice(1).forEach(S=>{
-      const o=x.r[S.id]; if(!o||!Object.keys(o).length) return;
-      h+=`<p style="margin-top:10px;font-weight:700">${S.em} ${T(S.t)} ${o.r?`<span class="pill ${tono(o.r)}">${esc(o.r)} ★</span>`:''}</p>`;
-      S.qs.forEach(q=>{const a=o[q.k]; if(a==null||a===''||q.k==='r'||(Array.isArray(a)&&!a.length)) return;
-        if(q.type==='photo'){ if(/^data:image\/(jpeg|png|webp);base64,/.test(a)) h+=`<img src="${a}" style="max-width:160px;border-radius:10px;margin:6px 0">`; return; }
-        if(q.type==='stars'){h+=`<p class="mut">${T(q.t)}: ${esc(a)} ★</p>`;return;}
-        (Array.isArray(a)?a:[a]).forEach(t=>{const libre=q.type==='text'||q.type==='text1';const cls=malos.has(t)?'flag':buenos.has(t)?'good':'mut';h+=`<p class="${cls}">${libre?`<span class="mut">${T(q.t)}:</span> `:''}${malos.has(t)?'✗ ':buenos.has(t)?'✓ ':''}${esc(libre?t:T(t))}</p>`;});
+  <div class="card"><p class="q">🕵️ ${T('Clientes incógnito')}</p>`;
+  // Agrupar por agente (cada cliente con todas sus visitas); los grupos, por la visita más reciente.
+  const grupos=[]; const idx={};
+  reps.forEach(x=>{const k=x.agente!=null?'a'+x.agente:'v'+x.id; if(!(k in idx)){idx[k]=grupos.length;grupos.push({agente:x.agente,nombre:x.nombre,visitas:[]});} grupos[idx[k]].visitas.push(x);});
+  grupos.forEach(g=>{
+    const n=g.visitas.length, ult=g.visitas[0];
+    const pf=g.visitas.map(x=>(x.r.final||{}).r).filter(Boolean); const pm=pf.length?pf.reduce((a,b)=>a+b,0)/pf.length:null;
+    const num=g.agente!=null?`${T('Agente')} №${String(g.agente).padStart(2,'0')}`:T('Sin número');
+    h+=`<details class="rep" style="border-top:1px solid var(--line);padding:12px 0"><summary><span><b>${esc(g.nombre||'—')}</b> <span class="mut">· ${num}</span><br><span class="mut">${T('Visitas')}: ${n} · ${T('Última')}: ${esc(((ult.r.visita||{}).fecha)||String(ult.enviado).slice(0,10))}</span></span><span class="pill ${tono(pm)}">${fmt(pm)} ★</span></summary><div style="padding:6px 0 0 10px;border-left:2px solid var(--line);margin-top:8px">`;
+    g.visitas.forEach((x,i)=>{
+      const v=x.r.visita||{}, f=x.r.final||{};
+      h+=`<details class="rep" style="padding:8px 0"><summary><span>${T('Visita')} №${n-i}<br><span class="mut">${esc(v.fecha||String(x.enviado).slice(0,10))} · ${esc(T(v.hora||''))}</span></span><span class="pill ${tono(f.r)}">${esc(f.r||'—')} ★</span></summary><div style="padding-top:6px">`;
+      SECCIONES.slice(1).forEach(S=>{
+        const o=x.r[S.id]; if(!o||!Object.keys(o).length) return;
+        h+=`<p style="margin-top:10px;font-weight:700">${S.em} ${T(S.t)} ${o.r?`<span class="pill ${tono(o.r)}">${esc(o.r)} ★</span>`:''}</p>`;
+        S.qs.forEach(q=>{const a=o[q.k]; if(a==null||a===''||q.k==='r'||(Array.isArray(a)&&!a.length)) return;
+          if(q.type==='photo'){ if(/^data:image\/(jpeg|png|webp);base64,/.test(a)) h+=`<img src="${a}" style="max-width:160px;border-radius:10px;margin:6px 0">`; return; }
+          if(q.type==='stars'){h+=`<p class="mut">${T(q.t)}: ${esc(a)} ★</p>`;return;}
+          (Array.isArray(a)?a:[a]).forEach(t=>{const libre=q.type==='text'||q.type==='text1';const cls=malos.has(t)?'flag':buenos.has(t)?'good':'mut';h+=`<p class="${cls}">${libre?`<span class="mut">${T(q.t)}:</span> `:''}${malos.has(t)?'✗ ':buenos.has(t)?'✓ ':''}${esc(libre?t:T(t))}</p>`;});
+        });
       });
+      h+=`<button class="btn s" style="margin-top:12px;padding:9px;font-size:14px" data-borrar="${x.id}">🗑 ${T('Borrar')}</button></div></details>`;
     });
-    h+=`<button class="btn s" style="margin-top:12px;padding:9px;font-size:14px" data-borrar="${x.id}">🗑 ${T('Borrar')}</button></div></details>`;
+    h+=`</div></details>`;
   });
   h+=`</div>`+botonSalir()+pie();
   app.innerHTML=h; activarSalir();
