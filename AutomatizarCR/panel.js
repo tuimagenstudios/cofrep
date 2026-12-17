@@ -13,9 +13,6 @@ const rounds = ["07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "
 const timeZone = "Asia/Vladivostok";
 const storageKey = "coffee-republic-v2-panel";
 const mobileDevice = navigator.userAgentData?.mobile === true || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-const googleMobileListing = "https://maps.app.goo.gl/fw6tLog59gCjSqj17";
-const googleAndroidPlace = "https://www.google.com/maps/place/Coffee+Republic,+Ulitsa+Murav'yeva-Amurskogo,+50,+Khabarovsk,+Khabarovsk+Krai,+Rusia,+680000/data=!4m2!3m1!1s0x5efaea21b3c38837:0xaa7355dea957936f!18m1!1e1";
-const googleWebSearch = "https://www.google.com/search?q=Coffee+Republic+Muravyova-Amurskogo+50+Khabarovsk+reviews";
 const copy = {
   navigation: ["Навигация", "Navegación"],
   area: ["УПРАВЛЕНИЕ РЕПУТАЦИЕЙ", "GESTIÓN DE REPUTACIÓN"],
@@ -40,22 +37,8 @@ const copy = {
   nextCheck: ["Следующая проверка", "Próximo control"],
   panel: ["Открыть для ответа", "Abrir para responder"],
   listing: ["Посмотреть отзывы", "Ver reseñas públicas"],
-  openMaps: ["Открыть в Google Maps", "Abrir en Google Maps"],
-  businessPanel: ["Ответить в профиле компании", "Responder en el panel de empresa"],
   oldSearch: ["Поиск в Google", "Búsqueda en Google"],
   webReviews: ["Отзывы в браузере", "Ver reseñas en el navegador"],
-  findOnGoogle: ["Найти кафе в Google", "Buscar Coffee Republic en Google"],
-  moreGoogle: ["Другие способы открытия", "Más opciones para abrir las reseñas"],
-  nativeGoogle: ["Открыть в приложении Google Maps", "Usar la app Google Maps"],
-  nativeChrome: ["Открыть в Chrome", "Usar Chrome"],
-  mapsAttempt: ["Открываем Google Maps…", "Abriendo Google Maps…"],
-  reviewsAttempt: ["Открываем отзывы…", "Abriendo las reseñas…"],
-  externalHelp: ["Если карта закрылась, найдите кафе в Google.", "Si se cerró el mapa, probá la búsqueda de Google."],
-  shareReviews: ["Поделиться ссылкой", "Compartir enlace"],
-  copyReviews: ["Скопировать ссылку на отзывы", "Copiar enlace de reseñas"],
-  reviewsCopied: ["Ссылка скопирована. Вставьте её в Chrome.", "Enlace copiado. Pegalo en Chrome."],
-  copyManually: ["Скопируйте ссылку и вставьте её в Chrome.", "Copiá el enlace y pegalo en Chrome."],
-  mapsReviews: ["В Google Maps откройте «Отзывы» и выберите «Сначала новые».", "En Maps tocá «Opiniones» o «Reseñas» y elegí «Recientes»."],
   request: ["Открыть форму отзыва", "Abrir formulario de reseña"],
   vendor: ["Открыть кабинет партнёра", "Abrir panel del comercio"],
   choose: ["Выберите кофейню в кабинете площадки.", "Seleccioná la cafetería en el panel de la plataforma."],
@@ -186,29 +169,13 @@ function renderVisits() {
 }
 
 function officialLink(platform, index, kind) {
-  const googlePhone = mobileDevice && index === 1;
-  const primary = googlePhone ? "listing" : platform.panel ? "panel" : platform.main;
-  const mobileMaps = mobileDevice && index === 1 && kind === "listing";
-  const webReviews = index === 1 && kind === "webReviews";
-  const bundledPanel = location.origin === "https://appassets.androidplatform.net";
-  const label = mobileMaps ? "openMaps" : googlePhone && kind === "panel" ? "businessPanel" : kind;
-  const link = node("a", t(label), "button" + (kind === primary ? " primary" : ""));
-  // Use ordinary HTTPS anchors, including when opened from a messaging app.
-  link.href = mobileMaps ? googleMobileListing : webReviews ? platform.listing : platform[kind];
-  link.target = bundledPanel ? "_self" : "_blank";
+  const webReviews = kind === "webReviews";
+  const primary = webReviews || kind === (platform.panel ? "panel" : platform.main);
+  const link = node("a", t(kind), "button" + (primary ? " primary" : ""));
+  link.href = webReviews ? platform.listing : platform[kind];
+  link.target = location.origin === "https://appassets.androidplatform.net" ? "_self" : "_blank";
   link.rel = "noopener noreferrer";
   link.addEventListener("click", () => {
-    if (mobileMaps || webReviews) {
-      const feedback = link.parentElement.querySelector("[data-google-feedback]");
-      if (feedback) {
-        feedback.hidden = false;
-        const opening = t(mobileMaps ? "mapsAttempt" : "reviewsAttempt");
-        feedback.textContent = opening;
-        setTimeout(() => {
-          if (feedback.textContent === opening) feedback.textContent = t("externalHelp");
-        }, 1400);
-      }
-    }
     visits = [{ platform: index, kind, at: Date.now() }, ...visits].slice(0, 10);
     saveState();
     renderVisits();
@@ -216,64 +183,13 @@ function officialLink(platform, index, kind) {
   return link;
 }
 
-function appendReviewOptions(container, platform, index) {
-  if (!mobileDevice || index !== 1) return;
-  container.append(officialLink(platform, index, "webReviews"));
-  if (location.origin === "https://appassets.androidplatform.net") return;
-  // Keep a same-tab search available outside both Maps URL patterns.
-  const search = node("a", t("findOnGoogle"), "button");
-  search.href = googleWebSearch;
-  search.target = "_self";
-  search.rel = "noreferrer";
-  container.append(search);
-  const copyLink = node("button", t("copyReviews"), "button");
-  copyLink.type = "button";
-  const message = node("p", "", "muted");
-  message.dataset.googleFeedback = "";
-  message.setAttribute("role", "status");
-  message.hidden = true;
-  copyLink.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(platform.listing);
-      message.textContent = t("reviewsCopied");
-      message.hidden = false;
-    } catch {
-      message.hidden = true;
-      window.prompt(t("copyManually"), platform.listing);
-    }
-  });
-  const options = node("details", "", "google-options");
-  options.append(node("summary", t("moreGoogle")));
-  if (/Android/i.test(navigator.userAgent)) {
-    // Keep explicit app launches as a second choice for Google custom tabs.
-    for (const [label, target, packageName, backup] of [
-      ["nativeGoogle", googleAndroidPlace, "com.google.android.apps.maps", googleMobileListing],
-      ["nativeChrome", platform.listing, "com.android.chrome", platform.listing],
-    ]) {
-      const link = node("a", t(label), "button");
-      link.href = "intent://" + target.slice("https://".length) + "#Intent;scheme=https;package=" +
-        packageName + ";S.browser_fallback_url=" + encodeURIComponent(backup) + ";end";
-      link.rel = "noopener noreferrer";
-      options.append(link);
-    }
+function appendReviewOptions(container, platform, index, includePanel = false) {
+  if (mobileDevice && index === 1) {
+    container.append(officialLink(platform, index, "webReviews"));
+    return;
   }
-  options.append(copyLink);
-  if (navigator.share) {
-    const share = node("button", t("shareReviews"), "button");
-    share.type = "button";
-    share.addEventListener("click", async () => {
-      try {
-        await navigator.share({ url: platform.listing });
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          message.textContent = t("externalHelp");
-          message.hidden = false;
-        }
-      }
-    });
-    options.append(share);
-  }
-  container.append(options, message);
+  if (includePanel && platform.panel) container.append(officialLink(platform, index, "panel"));
+  if (includePanel || platform.listing) container.append(officialLink(platform, index, includePanel ? platform.main : "listing"));
 }
 
 function renderMonitorState() {
@@ -308,9 +224,7 @@ function renderPlatforms() {
       checks.append(field);
     }
     const actions = node("div", "", "card-actions");
-    if (platform.panel) actions.append(officialLink(platform, index, "panel"));
-    actions.append(officialLink(platform, index, platform.main));
-    appendReviewOptions(actions, platform, index);
+    appendReviewOptions(actions, platform, index, true);
     if (pilot) {
       const check = node("button", t(checking ? "running" : "check"), "button");
       check.type = "button";
@@ -337,7 +251,8 @@ function renderPlatforms() {
       });
       actions.append(check);
     }
-    card.append(heading, checks, actions, node("p", t(mobileDevice && index === 1 ? "mapsReviews" : "choose"), "muted"));
+    card.append(heading, checks, actions);
+    if (!mobileDevice || index !== 1) card.append(node("p", t("choose"), "muted"));
     decorateKrispyCard(card, actions, index);
     return card;
   }));
@@ -360,7 +275,6 @@ function renderAlerts() {
       time.dateTime = alert.sentAt;
       item.append(time);
     }
-    if (platform.listing) item.append(officialLink(platform, index, "listing"));
     appendReviewOptions(item, platform, index);
     if (!alert.read) {
       const mark = node("button", t("read"));
