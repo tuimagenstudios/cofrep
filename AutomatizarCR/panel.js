@@ -14,6 +14,8 @@ const timeZone = "Asia/Vladivostok";
 const storageKey = "coffee-republic-v2-panel";
 const mobileDevice = navigator.userAgentData?.mobile === true || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const androidDevice = /Android/i.test(navigator.userAgent);
+const installedAndroid = androidDevice && location.origin !== "https://appassets.androidplatform.net" &&
+  window.matchMedia("(display-mode: standalone)").matches;
 const googleMobileListing = "https://maps.app.goo.gl/fw6tLog59gCjSqj17";
 // Direct destination of the shared link, without tracking parameters or a redirect through Chrome.
 const googleAndroidPlace = "https://www.google.com/maps/place/Coffee+Republic,+Ulitsa+Murav'yeva-Amurskogo,+50,+Khabarovsk,+Khabarovsk+Krai,+Rusia,+680000/data=!4m2!3m1!1s0x5efaea21b3c38837:0xaa7355dea957936f!18m1!1e1";
@@ -45,6 +47,9 @@ const copy = {
   oldSearch: ["Поиск в Google", "Búsqueda en Google"],
   webReviews: ["Отзывы в браузере", "Ver reseñas en el navegador"],
   openChrome: ["Отзывы в Chrome", "Ver reseñas en Chrome"],
+  copyReviews: ["Скопировать ссылку на отзывы", "Copiar enlace de reseñas"],
+  reviewsCopied: ["Ссылка скопирована. Вставьте её в Chrome.", "Enlace copiado. Pegalo en Chrome."],
+  copyManually: ["Скопируйте ссылку и вставьте её в Chrome.", "Copiá el enlace y pegalo en Chrome."],
   mapsReviews: ["В Google Maps нажмите «Отзывы». Если карта закроется, откройте отзывы в браузере.", "En Google Maps tocá «Reseñas». Si el mapa se cierra, abrí las reseñas en el navegador."],
   request: ["Открыть форму отзыва", "Abrir formulario de reseña"],
   vendor: ["Открыть кабинет партнёра", "Abrir panel del comercio"],
@@ -173,15 +178,17 @@ function officialLink(platform, index, kind) {
   const mobileMaps = mobileDevice && index === 1 && kind === "listing";
   const webReviews = index === 1 && kind === "webReviews";
   const bundledPanel = location.origin === "https://appassets.androidplatform.net";
-  const useIntent = androidDevice && !bundledPanel && (mobileMaps || webReviews);
+  // Installed Android windows can return immediately from intent: links.
+  const useIntent = androidDevice && !bundledPanel && !installedAndroid && (mobileMaps || webReviews);
   const label = mobileMaps ? "openMaps" : webReviews && useIntent ? "openChrome" : kind;
   const link = node("a", t(label), "button" + (kind === primary ? " primary" : ""));
-  const destination = mobileMaps ? googleMobileListing : webReviews ? platform.listing : platform[kind];
+  const destination = mobileMaps ? (installedAndroid ? googleAndroidPlace : googleMobileListing)
+    : webReviews ? platform.listing : platform[kind];
   link.href = useIntent
     ? androidAppLink(mobileMaps ? googleAndroidPlace : destination,
         mobileMaps ? "com.google.android.apps.maps" : "com.android.chrome", destination)
     : destination;
-  link.target = useIntent || bundledPanel ? "_self" : "_blank";
+  link.target = useIntent || bundledPanel || (installedAndroid && mobileMaps) ? "_self" : "_blank";
   link.rel = "noopener noreferrer";
   link.addEventListener("click", () => {
     visits = [{ platform: index, kind, at: Date.now() }, ...visits].slice(0, 10);
@@ -189,6 +196,28 @@ function officialLink(platform, index, kind) {
     renderVisits();
   });
   return link;
+}
+
+function appendReviewOptions(container, platform, index) {
+  if (!mobileDevice || index !== 1) return;
+  container.append(officialLink(platform, index, "webReviews"));
+  if (!installedAndroid) return;
+  const copyLink = node("button", t("copyReviews"), "button");
+  copyLink.type = "button";
+  const message = node("span", "", "muted");
+  message.setAttribute("role", "status");
+  message.hidden = true;
+  copyLink.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(platform.listing);
+      message.textContent = t("reviewsCopied");
+      message.hidden = false;
+    } catch {
+      message.hidden = true;
+      window.prompt(t("copyManually"), platform.listing);
+    }
+  });
+  container.append(copyLink, message);
 }
 
 function renderMonitorState() {
@@ -225,7 +254,7 @@ function renderPlatforms() {
     const actions = node("div", "", "card-actions");
     if (platform.panel) actions.append(officialLink(platform, index, "panel"));
     actions.append(officialLink(platform, index, platform.main));
-    if (mobileDevice && index === 1) actions.append(officialLink(platform, index, "webReviews"));
+    appendReviewOptions(actions, platform, index);
     if (pilot) {
       const check = node("button", t(checking ? "running" : "check"), "button");
       check.type = "button";
@@ -276,7 +305,7 @@ function renderAlerts() {
       item.append(time);
     }
     if (platform.listing) item.append(officialLink(platform, index, "listing"));
-    if (mobileDevice && index === 1) item.append(officialLink(platform, index, "webReviews"));
+    appendReviewOptions(item, platform, index);
     if (!alert.read) {
       const mark = node("button", t("read"));
       mark.type = "button";
