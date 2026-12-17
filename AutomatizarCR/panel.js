@@ -168,6 +168,25 @@ function renderVisits() {
   if (!visits.length) list.append(node("li", t("noVisits"), "muted"));
 }
 
+// Avisos sin leer de este teléfono para una plataforma (bandeja de Krispy o piloto local).
+function unreadFor(index) {
+  const alerts = monitor ? monitor.alerts : krispyAlerts;
+  return alerts.filter(alert => !alert.read && (monitor ? index === 2 : krispySources.indexOf(alert.platform) === index));
+}
+
+// Al abrir la plataforma desde su tarjeta, sus avisos quedan leídos y la marca se apaga.
+async function markPlatformRead(index) {
+  const pending = unreadFor(index);
+  if (!pending.length) return;
+  try {
+    for (const alert of pending) {
+      if (monitor) await fetch("./api/alerts/" + encodeURIComponent(alert.id) + "/read", { method: "POST" });
+      else await updateKrispyInbox(alert.id);
+    }
+    if (monitor) await updateMonitor();
+  } catch { /* La marca vuelve a calcularse en la próxima actualización de la bandeja. */ }
+}
+
 function officialLink(platform, index, kind) {
   const webReviews = kind === "webReviews";
   // Mismo texto y estilo en todas: «Ver reseñas» es siempre el botón secundario si hay «Responder».
@@ -180,6 +199,7 @@ function officialLink(platform, index, kind) {
     visits = [{ platform: index, kind, at: Date.now() }, ...visits].slice(0, 10);
     saveState();
     renderVisits();
+    void markPlatformRead(index);
   });
   return link;
 }
@@ -217,6 +237,11 @@ function renderPlatforms() {
     const badge = node("span", t(state || "manual"), "status");
     badge.hidden = true; // Vista simple.
     heading.append(node("h3", nameFor(platform)), badge);
+    const fresh = unreadFor(index).length;
+    if (fresh) {
+      card.classList.add("has-new");
+      heading.append(node("span", t("newReview") + (fresh > 1 ? " · " + fresh : ""), "new-badge"));
+    }
     const checks = node("dl", "", "checks");
     checks.hidden = true; // Vista simple: sin «última comprobación / próximo control».
     for (const key of ["lastCheck", "nextCheck"]) {
@@ -264,6 +289,7 @@ function renderPlatforms() {
 }
 
 function renderAlerts() {
+  renderPlatforms(); // Las tarjetas muestran la marca de reseña nueva.
   const alerts = monitor ? monitor.alerts : krispyAlerts;
   const unread = monitor ? monitor.unread : krispyUnread;
   byId("alert-count").textContent = String(unread);

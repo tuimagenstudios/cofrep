@@ -35,6 +35,8 @@ main { max-width: 1168px; margin: auto; padding: 30px 24px 48px; }
 .app-update { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding: 10px 14px; border: 1px solid var(--gold); border-radius: 12px; background: var(--raised); }
 .app-update[hidden], #install-open[hidden] { display: none; }
 [hidden] { display: none !important; }
+.card.has-new { border-color: #e0453a; box-shadow: 0 0 0 1px #e0453a inset; }
+.new-badge { padding: 4px 10px; border-radius: 15px; background: #e0453a; color: #fff; font-size: .81rem; font-weight: 700; white-space: nowrap; }
 #install-guide p { color: var(--muted); line-height: 1.5; }
 #install-guide p + p { margin-top: 10px; }
 .intro {
