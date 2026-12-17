@@ -170,8 +170,9 @@ function renderVisits() {
 
 function officialLink(platform, index, kind) {
   const webReviews = kind === "webReviews";
-  const primary = webReviews || kind === (platform.panel ? "panel" : platform.main);
-  const link = node("a", t(kind), "button" + (primary ? " primary" : ""));
+  // Mismo texto y estilo en todas: «Ver reseñas» es siempre el botón secundario si hay «Responder».
+  const primary = kind === (platform.panel ? "panel" : platform.main) || (webReviews && !platform.panel);
+  const link = node("a", t(webReviews ? "listing" : kind), "button" + (primary ? " primary" : ""));
   link.href = webReviews ? platform.listing : platform[kind];
   link.target = location.origin === "https://appassets.androidplatform.net" ? "_self" : "_blank";
   link.rel = "noopener noreferrer";
