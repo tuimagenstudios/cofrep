@@ -2,7 +2,7 @@
 
 const platforms = [
   { names: ["2ГИС", "2GIS"], main: "listing", panel: "https://account.2gis.com/", listing: "https://2gis.ru/khabarovsk/firm/70000001017399078/tab/reviews" },
-  { names: ["Google Maps", "Google Maps"], main: "request", panel: "https://business.google.com/", request: "https://g.page/r/CW-TV6neVXOqEAE/review" },
+  { names: ["Google Maps", "Google Maps"], main: "listing", panel: "https://business.google.com/", listing: "https://www.google.com/maps/place/Coffee+Republic/@48.478781,135.067409,17z/data=!4m8!3m7!1s0x5efaea21b3c38837:0xaa7355dea957936f!8m2!3d48.478781!4d135.0699839!9m1!1b1!16s%2Fg%2F11b75hskpx?entry=ttu&g_ep=EgoyMDI2MTIxNC4wIKXMDSoASAFQAw%3D%3D" },
   { names: ["Яндекс Карты", "Yandex Maps"], main: "listing", panel: "https://yandex.ru/sprav/1353015756/p/edit/main?ncrnd=66936", listing: "https://yandex.ru/maps/org/kofe_repablik/1353015756/reviews/?ll=135.070022%2C48.478852&z=13" },
   { names: ["Яндекс Еда", "Yandex Eda"], main: "vendor", vendor: "https://vendor.yandex.ru/active" },
 ];
