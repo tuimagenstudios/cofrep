@@ -40,10 +40,10 @@ const copy = {
   nextCheck: ["Следующая проверка", "Próximo control"],
   panel: ["Открыть для ответа", "Abrir para responder"],
   listing: ["Посмотреть отзывы", "Ver reseñas públicas"],
-  openMaps: ["Открыть Google Maps", "Abrir Google Maps"],
+  openMaps: ["Открыть в Google Maps", "Abrir en Google Maps"],
   search: ["Найти в Google", "Buscar ficha en Google"],
   openChrome: ["Найти в Chrome", "Buscar ficha en Chrome"],
-  mapsReviews: ["Откройте «Отзывы» в карточке кофейни. Если Google Maps не открывается, используйте кнопку поиска ниже.", "En la ficha de la cafetería tocá «Reseñas». Si Google Maps no abre, usá el botón de búsqueda."],
+  mapsReviews: ["В карточке кофейни нажмите «Отзывы». Если карта не открылась, попробуйте поиск.", "En la ficha de la cafetería tocá «Reseñas». Si el mapa no abre, probá la búsqueda."],
   request: ["Открыть форму отзыва", "Abrir formulario de reseña"],
   vendor: ["Открыть кабинет партнёра", "Abrir panel del comercio"],
   choose: ["Выберите кофейню в кабинете площадки.", "Seleccioná la cafetería en el panel de la plataforma."],
@@ -178,7 +178,7 @@ function officialLink(platform, index, kind) {
     destination = androidAppLink(destination, "com.android.chrome", googleSearchListing);
   }
   link.href = destination;
-  link.target = mobileMaps || (mobileSearch && androidApp) || location.origin === "https://appassets.androidplatform.net" ? "_self" : "_blank";
+  link.target = (mobileSearch && androidApp) || location.origin === "https://appassets.androidplatform.net" ? "_self" : "_blank";
   link.rel = "noopener noreferrer";
   link.addEventListener("click", () => {
     visits = [{ platform: index, kind, at: Date.now() }, ...visits].slice(0, 10);
