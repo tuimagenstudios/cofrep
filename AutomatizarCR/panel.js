@@ -14,7 +14,7 @@ const timeZone = "Asia/Vladivostok";
 const storageKey = "coffee-republic-v2-panel";
 const mobileDevice = navigator.userAgentData?.mobile === true || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const androidDevice = /Android/i.test(navigator.userAgent);
-const googleMobileListing = "https://www.google.com/maps/search/?api=1&query=Coffee+Republic%2C+Muravyova-Amurskogo+50%2C+Khabarovsk";
+const googleMobileListing = "https://maps.app.goo.gl/fw6tLog59gCjSqj17";
 const googleSearchListing = "https://www.google.com/search?q=Coffee+Republic%2C+Muravyova-Amurskogo+50%2C+Khabarovsk";
 const copy = {
   navigation: ["Навигация", "Navegación"],
@@ -174,8 +174,8 @@ function officialLink(platform, index, kind) {
   const label = mobileMaps ? "openMaps" : mobileSearch && androidApp ? "openChrome" : kind;
   const link = node("a", t(label), "button" + (kind === primary ? " primary" : ""));
   let destination = mobileMaps ? googleMobileListing : mobileSearch ? googleSearchListing : platform[kind];
-  if (androidApp && (mobileMaps || mobileSearch)) {
-    destination = androidAppLink(destination, mobileMaps ? "com.google.android.apps.maps" : "com.android.chrome", googleSearchListing);
+  if (androidApp && mobileSearch) {
+    destination = androidAppLink(destination, "com.android.chrome", googleSearchListing);
   }
   link.href = destination;
   link.target = mobileMaps || (mobileSearch && androidApp) || location.origin === "https://appassets.androidplatform.net" ? "_self" : "_blank";
