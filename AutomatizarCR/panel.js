@@ -1,9 +1,9 @@
 "use strict";
 
 const platforms = [
-  { names: ["2ГИС", "2GIS"], main: "listing", panel: "https://account.2gis.com/", listing: "https://2gis.ru/khabarovsk/firm/70000001017399078/tab/reviews" },
+  { names: ["2ГИС", "2GIS"], main: "listing", panel: "https://account.2gis.com/orgs/70000001017399077/reviews", listing: "https://2gis.ru/khabarovsk/firm/70000001017399078/tab/reviews" },
   { names: ["Google Maps", "Google Maps"], main: "listing", panel: "https://business.google.com/", listing: "https://www.google.com/maps/place/Coffee+Republic/@48.478781,135.067409,17z/data=!4m8!3m7!1s0x5efaea21b3c38837:0xaa7355dea957936f!8m2!3d48.478781!4d135.0699839!9m1!1b1!16s%2Fg%2F11b75hskpx?entry=ttu&g_ep=EgoyMDI2MTIxNC4wIKXMDSoASAFQAw%3D%3D" },
-  { names: ["Яндекс Карты", "Yandex Maps"], main: "listing", panel: "https://yandex.ru/sprav/1353015756/p/edit/main?ncrnd=66936", listing: "https://yandex.ru/maps/org/kofe_repablik/1353015756/reviews/?ll=135.070022%2C48.478852&z=13" },
+  { names: ["Яндекс Карты", "Yandex Maps"], main: "listing", panel: "https://yandex.ru/sprav/1353015756/p/edit/reviews/", listing: "https://yandex.ru/maps/org/kofe_repablik/1353015756/reviews/?ll=135.070022%2C48.478852&z=13" },
   { names: ["Яндекс Еда", "Yandex Eda"], main: "vendor", vendor: "https://vendor.yandex.ru/active" },
 ];
 // Keep platform indices stable for the saved activity and Yandex monitoring.
@@ -185,6 +185,7 @@ function officialLink(platform, index, kind) {
 
 function appendReviewOptions(container, platform, index, includePanel = false) {
   if (mobileDevice && index === 1) {
+    if (includePanel) container.append(officialLink(platform, index, "panel"));
     container.append(officialLink(platform, index, "webReviews"));
     return;
   }
@@ -195,13 +196,13 @@ function appendReviewOptions(container, platform, index, includePanel = false) {
 function renderMonitorState() {
   const badge = byId("monitor-state");
   if (!krispyApi) {
-    badge.hidden = false;
+    badge.hidden = true; // Vista simple.
     badge.textContent = t(monitor ? "pilot" : "notActive");
     return;
   }
   const linked = krispyLinked || krispyOwnerLinked === true;
-  badge.hidden = !linked && krispyOwnerLinked === null;
-  badge.textContent = badge.hidden ? "" : t(linked ? "krispyLinkedStatus" : "krispyUnlinkedStatus");
+  badge.textContent = !linked && krispyOwnerLinked === null ? "" : t(linked ? "krispyLinkedStatus" : "krispyUnlinkedStatus");
+  badge.hidden = true; // Vista simple: Krispy activo pero sin cartel.
 }
 
 function renderPlatforms() {
@@ -212,8 +213,11 @@ function renderPlatforms() {
     const card = node("article", "", "card");
     const heading = node("div", "", "section-head");
     const state = pilot && pilot.last ? pilot.last.state : null;
-    heading.append(node("h3", nameFor(platform)), node("span", t(state || "manual"), "status"));
+    const badge = node("span", t(state || "manual"), "status");
+    badge.hidden = true; // Vista simple.
+    heading.append(node("h3", nameFor(platform)), badge);
     const checks = node("dl", "", "checks");
+    checks.hidden = true; // Vista simple: sin «última comprobación / próximo control».
     for (const key of ["lastCheck", "nextCheck"]) {
       const field = node("div");
       const date = pilot && (key === "lastCheck" ? pilot.lastSuccessful : pilot.next);
@@ -252,7 +256,7 @@ function renderPlatforms() {
       actions.append(check);
     }
     card.append(heading, checks, actions);
-    if (!mobileDevice || index !== 1) card.append(node("p", t("choose"), "muted"));
+    // Vista simple: sin el texto de ayuda debajo de los botones.
     decorateKrispyCard(card, actions, index);
     return card;
   }));

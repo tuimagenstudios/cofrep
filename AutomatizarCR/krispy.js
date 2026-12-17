@@ -192,7 +192,7 @@ async function testGoogleBell() {
 function decorateKrispyCard(card, actions, index) {
   const platform = krispySources[index];
   const mark = krispyMarks.find(item => item.platform === platform);
-  if (mark) {
+  if (mark && krispyLinked) { // Vista simple: el aviso de Krispy solo se ve en el navegador de Krispy.
     const date = dateLabel(new Date(mark.marked_at), { dateStyle: "short", timeStyle: "short" });
     const status = mark.sent_at ? "krispyMarked" : "krispyPending";
     card.append(node("p", t(status) + " · " + date, "status"));

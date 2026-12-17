@@ -34,6 +34,7 @@ h2 { font-size: 1.3rem; }
 main { max-width: 1168px; margin: auto; padding: 30px 24px 48px; }
 .app-update { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding: 10px 14px; border: 1px solid var(--gold); border-radius: 12px; background: var(--raised); }
 .app-update[hidden], #install-open[hidden] { display: none; }
+[hidden] { display: none !important; }
 #install-guide p { color: var(--muted); line-height: 1.5; }
 #install-guide p + p { margin-top: 10px; }
 .intro {
