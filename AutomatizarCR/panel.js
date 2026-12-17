@@ -13,12 +13,9 @@ const rounds = ["07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "
 const timeZone = "Asia/Vladivostok";
 const storageKey = "coffee-republic-v2-panel";
 const mobileDevice = navigator.userAgentData?.mobile === true || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-const androidDevice = /Android/i.test(navigator.userAgent);
-const installedAndroid = androidDevice && location.origin !== "https://appassets.androidplatform.net" &&
-  window.matchMedia("(display-mode: standalone)").matches;
 const googleMobileListing = "https://maps.app.goo.gl/fw6tLog59gCjSqj17";
-// Direct destination of the shared link, without tracking parameters or a redirect through Chrome.
 const googleAndroidPlace = "https://www.google.com/maps/place/Coffee+Republic,+Ulitsa+Murav'yeva-Amurskogo,+50,+Khabarovsk,+Khabarovsk+Krai,+Rusia,+680000/data=!4m2!3m1!1s0x5efaea21b3c38837:0xaa7355dea957936f!18m1!1e1";
+const googleWebSearch = "https://www.google.com/search?q=Coffee+Republic+Muravyova-Amurskogo+50+Khabarovsk+reviews";
 const copy = {
   navigation: ["Навигация", "Navegación"],
   area: ["УПРАВЛЕНИЕ РЕПУТАЦИЕЙ", "GESTIÓN DE REPUTACIÓN"],
@@ -44,19 +41,31 @@ const copy = {
   panel: ["Открыть для ответа", "Abrir para responder"],
   listing: ["Посмотреть отзывы", "Ver reseñas públicas"],
   openMaps: ["Открыть в Google Maps", "Abrir en Google Maps"],
+  businessPanel: ["Ответить в профиле компании", "Responder en el panel de empresa"],
   oldSearch: ["Поиск в Google", "Búsqueda en Google"],
   webReviews: ["Отзывы в браузере", "Ver reseñas en el navegador"],
-  openChrome: ["Отзывы в Chrome", "Ver reseñas en Chrome"],
+  findOnGoogle: ["Найти кафе в Google", "Buscar Coffee Republic en Google"],
+  moreGoogle: ["Другие способы открытия", "Más opciones para abrir las reseñas"],
+  nativeGoogle: ["Открыть в приложении Google Maps", "Usar la app Google Maps"],
+  nativeChrome: ["Открыть в Chrome", "Usar Chrome"],
+  mapsAttempt: ["Открываем Google Maps…", "Abriendo Google Maps…"],
+  reviewsAttempt: ["Открываем отзывы…", "Abriendo las reseñas…"],
+  externalHelp: ["Если карта закрылась, найдите кафе в Google.", "Si se cerró el mapa, probá la búsqueda de Google."],
+  shareReviews: ["Поделиться ссылкой", "Compartir enlace"],
   copyReviews: ["Скопировать ссылку на отзывы", "Copiar enlace de reseñas"],
   reviewsCopied: ["Ссылка скопирована. Вставьте её в Chrome.", "Enlace copiado. Pegalo en Chrome."],
   copyManually: ["Скопируйте ссылку и вставьте её в Chrome.", "Copiá el enlace y pegalo en Chrome."],
-  mapsReviews: ["В Google Maps нажмите «Отзывы». Если карта закроется, откройте отзывы в браузере.", "En Google Maps tocá «Reseñas». Si el mapa se cierra, abrí las reseñas en el navegador."],
+  mapsReviews: ["В Google Maps откройте «Отзывы» и выберите «Сначала новые».", "En Maps tocá «Opiniones» o «Reseñas» y elegí «Recientes»."],
   request: ["Открыть форму отзыва", "Abrir formulario de reseña"],
   vendor: ["Открыть кабинет партнёра", "Abrir panel del comercio"],
   choose: ["Выберите кофейню в кабинете площадки.", "Seleccioná la cafetería en el panel de la plataforma."],
   alerts: ["Уведомления", "Avisos"],
   newReview: ["Новый отзыв", "Nueva reseña"],
   pushEnable: ["Включить уведомления", "Activar notificaciones"],
+  pushRetry: ["Проверить снова", "Volver a comprobar"],
+  pushBlocked: ["Уведомления заблокированы. Разрешите их для cofrep.com в настройках Chrome.", "Las notificaciones están bloqueadas. Permitilas para cofrep.com en la configuración de Chrome."],
+  pushOffline: ["Нет связи со службой уведомлений.", "No se pudo conectar con el servicio de avisos."],
+  pushInactive: ["На этом устройстве уведомления не включены.", "Las notificaciones no están activas en este dispositivo."],
   pushDisable: ["Отключить уведомления", "Desactivar notificaciones"],
   pushTest: ["Проверить уведомления", "Probar notificación"],
   pushReady: ["Уведомления включены на этом устройстве.", "Las notificaciones están activadas en este dispositivo."],
@@ -104,6 +113,7 @@ const copy = {
   krispyLinked: ["Браузер Krispy подключён.", "El navegador de Krispy está vinculado."],
   krispyLinkedStatus: ["Krispy подключён", "Krispy vinculado"],
   krispyUnlinkedStatus: ["Krispy не подключён здесь", "Krispy sin vincular aquí"],
+  linkUnknown: ["Связь с Krispy не подтверждена.", "No se pudo confirmar el vínculo con Krispy."],
   krispyPhoneLinked: ["Этот телефон подключён к Krispy.", "Este teléfono está vinculado a Krispy."],
   krispyAddPhone: ["Добавить телефон", "Añadir teléfono"],
   krispyAddPhoneHelp: ["Введите одноразовый код с нового телефона.", "Ingresá el código del teléfono que querés añadir."],
@@ -175,29 +185,30 @@ function renderVisits() {
   if (!visits.length) list.append(node("li", t("noVisits"), "muted"));
 }
 
-function androidAppLink(url, packageName, fallback) {
-  return "intent://" + url.slice("https://".length) + "#Intent;scheme=https;package=" + packageName +
-    ";S.browser_fallback_url=" + encodeURIComponent(fallback) + ";end";
-}
-
 function officialLink(platform, index, kind) {
-  const primary = platform.panel ? "panel" : platform.main;
+  const googlePhone = mobileDevice && index === 1;
+  const primary = googlePhone ? "listing" : platform.panel ? "panel" : platform.main;
   const mobileMaps = mobileDevice && index === 1 && kind === "listing";
   const webReviews = index === 1 && kind === "webReviews";
   const bundledPanel = location.origin === "https://appassets.androidplatform.net";
-  // Installed Android windows can return immediately from intent: links.
-  const useIntent = androidDevice && !bundledPanel && !installedAndroid && (mobileMaps || webReviews);
-  const label = mobileMaps ? "openMaps" : webReviews && useIntent ? "openChrome" : kind;
+  const label = mobileMaps ? "openMaps" : googlePhone && kind === "panel" ? "businessPanel" : kind;
   const link = node("a", t(label), "button" + (kind === primary ? " primary" : ""));
-  const destination = mobileMaps ? (installedAndroid ? googleAndroidPlace : googleMobileListing)
-    : webReviews ? platform.listing : platform[kind];
-  link.href = useIntent
-    ? androidAppLink(mobileMaps ? googleAndroidPlace : destination,
-        mobileMaps ? "com.google.android.apps.maps" : "com.android.chrome", destination)
-    : destination;
-  link.target = useIntent || bundledPanel || (installedAndroid && mobileMaps) ? "_self" : "_blank";
+  // Use ordinary HTTPS anchors, including when opened from a messaging app.
+  link.href = mobileMaps ? googleMobileListing : webReviews ? platform.listing : platform[kind];
+  link.target = bundledPanel ? "_self" : "_blank";
   link.rel = "noopener noreferrer";
   link.addEventListener("click", () => {
+    if (mobileMaps || webReviews) {
+      const feedback = link.parentElement.querySelector("[data-google-feedback]");
+      if (feedback) {
+        feedback.hidden = false;
+        const opening = t(mobileMaps ? "mapsAttempt" : "reviewsAttempt");
+        feedback.textContent = opening;
+        setTimeout(() => {
+          if (feedback.textContent === opening) feedback.textContent = t("externalHelp");
+        }, 1400);
+      }
+    }
     visits = [{ platform: index, kind, at: Date.now() }, ...visits].slice(0, 10);
     saveState();
     renderVisits();
@@ -208,10 +219,17 @@ function officialLink(platform, index, kind) {
 function appendReviewOptions(container, platform, index) {
   if (!mobileDevice || index !== 1) return;
   container.append(officialLink(platform, index, "webReviews"));
-  if (!installedAndroid) return;
+  if (location.origin === "https://appassets.androidplatform.net") return;
+  // Keep a same-tab search available outside both Maps URL patterns.
+  const search = node("a", t("findOnGoogle"), "button");
+  search.href = googleWebSearch;
+  search.target = "_self";
+  search.rel = "noreferrer";
+  container.append(search);
   const copyLink = node("button", t("copyReviews"), "button");
   copyLink.type = "button";
-  const message = node("span", "", "muted");
+  const message = node("p", "", "muted");
+  message.dataset.googleFeedback = "";
   message.setAttribute("role", "status");
   message.hidden = true;
   copyLink.addEventListener("click", async () => {
@@ -224,7 +242,38 @@ function appendReviewOptions(container, platform, index) {
       window.prompt(t("copyManually"), platform.listing);
     }
   });
-  container.append(copyLink, message);
+  const options = node("details", "", "google-options");
+  options.append(node("summary", t("moreGoogle")));
+  if (/Android/i.test(navigator.userAgent)) {
+    // Keep explicit app launches as a second choice for Google custom tabs.
+    for (const [label, target, packageName, backup] of [
+      ["nativeGoogle", googleAndroidPlace, "com.google.android.apps.maps", googleMobileListing],
+      ["nativeChrome", platform.listing, "com.android.chrome", platform.listing],
+    ]) {
+      const link = node("a", t(label), "button");
+      link.href = "intent://" + target.slice("https://".length) + "#Intent;scheme=https;package=" +
+        packageName + ";S.browser_fallback_url=" + encodeURIComponent(backup) + ";end";
+      link.rel = "noopener noreferrer";
+      options.append(link);
+    }
+  }
+  options.append(copyLink);
+  if (navigator.share) {
+    const share = node("button", t("shareReviews"), "button");
+    share.type = "button";
+    share.addEventListener("click", async () => {
+      try {
+        await navigator.share({ url: platform.listing });
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          message.textContent = t("externalHelp");
+          message.hidden = false;
+        }
+      }
+    });
+    options.append(share);
+  }
+  container.append(options, message);
 }
 
 function renderMonitorState() {

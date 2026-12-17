@@ -65,6 +65,11 @@ h1 { margin: 6px 0 9px; font-size: clamp(2rem,4.6vw,3.8rem); line-height: 1.06; 
 }
 .button.primary { background: var(--gold); border-color: var(--gold); color: #281a10; font-weight: 650; }
 .button:hover, .top-actions button:hover { border-color: var(--gold); }
+.button:active { background: var(--gold); color: var(--base); }
+[data-google-feedback] { flex-basis: 100%; color: var(--gold); }
+.google-options { flex-basis: 100%; }
+.google-options summary { cursor: pointer; padding: 12px 0; color: var(--gold); }
+.google-options .button { margin: 0 6px 6px 0; background: var(--raised); }
 .button:disabled { background: var(--raised); border-color: var(--line); color: var(--muted); cursor: default; }
 .lower { margin-top: 21px; align-items: start; }
 .panel h2 { margin-bottom: 5px; }

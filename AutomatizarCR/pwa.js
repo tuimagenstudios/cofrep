@@ -57,15 +57,25 @@ if (window.isSecureContext && "serviceWorker" in navigator &&
   window.setInterval(checkRelease, 5 * 60 * 1000);
   document.getElementById("app-reload").addEventListener("click", () => location.reload());
 
+  const localPush = location.hostname === "127.0.0.1";
+  const endpoint = document.querySelector('meta[name="coffee-push-api"]');
+  const supportsPush = (localPush || location.origin === "https://cofrep.com") && endpoint && "PushManager" in window;
   workers.register("./service-worker.js", { updateViaCache: "none" }).then(result => {
     registration = result;
     checkRelease();
-    const localPush = location.hostname === "127.0.0.1";
-    const endpoint = document.querySelector('meta[name="coffee-push-api"]');
-    if ((localPush || location.origin === "https://cofrep.com") && endpoint && "PushManager" in window) {
-      void startPushControls(workers.ready, localPush ? "./api/push/" : endpoint.content, !localPush).catch(() => {});
-    }
-  }).catch(error => console.error("Offline app registration failed:", error));
+    if (supportsPush) return startPushControls(workers.ready, localPush ? "./api/push/" : endpoint.content, !localPush);
+  }).catch(error => {
+    console.error("Offline app registration failed:", error);
+    if (!supportsPush) return;
+    document.getElementById("push-controls").hidden = false;
+    const status = document.getElementById("push-status");
+    status.dataset.copy = "pushFailed";
+    status.textContent = t("pushFailed");
+    const reload = document.getElementById("push-toggle");
+    reload.dataset.copy = "pushRetry";
+    reload.textContent = t("pushRetry");
+    reload.onclick = () => location.reload();
+  });
 }
 
 async function startPushControls(ready, api, remote) {
@@ -73,7 +83,7 @@ async function startPushControls(ready, api, remote) {
   const test = document.getElementById("push-test");
   const status = document.getElementById("push-status");
   const tokenKey = "coffee-republic-review-push-device";
-  let token = remote ? localStorage.getItem(tokenKey) : null;
+  let token = null;
   let enabled = false;
 
   function setText(element, key) {
@@ -86,25 +96,17 @@ async function startPushControls(ready, api, remote) {
     test.disabled = !enabled;
   }
 
-  let publicKey;
-  try {
-    const config = await fetch(api + "config", { cache: "no-store" });
-    if (!config.ok) throw new Error("Push configuration unavailable");
-    ({ publicKey } = await config.json());
-  } catch {
-    if (remote) {
-      document.getElementById("push-controls").hidden = false;
-      toggle.disabled = true;
-      setText(status, "pushFailed");
-    }
-    return;
-  }
-  const { pushManager } = await ready;
-  let subscription = await pushManager.getSubscription();
+  let publicKey, pushManager, subscription;
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.id = "push-retry";
+  setText(retry, "pushRetry");
+  test.after(retry);
 
   async function sendToMonitor(path, data) {
     const response = await fetch(api + path, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...data, token }),
+      signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) throw response.status;
   }
@@ -113,14 +115,55 @@ async function startPushControls(ready, api, remote) {
     return sendToMonitor("subscribe", { subscription, lang: document.documentElement.lang });
   }
 
-  if ((!remote || token) && subscription && Notification.permission === "granted") {
-    await saveSubscription().then(() => { enabled = true; }).catch(() => {});
+  async function checkSubscription() {
+    if (retry.disabled) return;
+    retry.disabled = toggle.disabled = test.disabled = true;
+    enabled = false;
+    setText(status, "pushWorking");
+    try {
+      if (Notification.permission === "denied") {
+        setText(status, "pushBlocked");
+        return;
+      }
+      const config = await fetch(api + "config", { cache: "no-store", signal: AbortSignal.timeout(12000) });
+      if (!config.ok) throw new Error("Push configuration unavailable");
+      ({ publicKey } = await config.json());
+      let timeout;
+      try {
+        subscription = await Promise.race([
+          ready.then(registration => {
+            pushManager = registration.pushManager;
+            return pushManager.getSubscription();
+          }),
+          new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error("Push not ready")), 12000); }),
+        ]);
+      } finally { clearTimeout(timeout); }
+      if (remote) token = localStorage.getItem(tokenKey);
+      if ((!remote || token) && subscription && Notification.permission === "granted") {
+        await saveSubscription();
+        enabled = true;
+      }
+      showState();
+      toggle.disabled = false;
+      setText(status, enabled ? "pushReady" : "pushInactive");
+      if (remote && enabled) void refreshKrispy().catch(() => krispyText("phone-link-state", "linkUnknown"));
+    } catch (error) {
+      // A temporary failure must not discard an existing subscription or device link.
+      if (error === 409 || error === 410) {
+        showState();
+        toggle.disabled = false;
+        setText(status, "pushRenew");
+      } else setText(status, error === 429 ? "pushRate" : "pushOffline");
+    } finally {
+      retry.disabled = false;
+    }
   }
-  showState();
-  if (enabled) setText(status, "pushReady");
+  retry.addEventListener("click", checkSubscription);
   document.getElementById("push-controls").hidden = false;
+  await checkSubscription();
 
   async function withFeedback(action) {
+    retry.disabled = true;
     toggle.disabled = true;
     test.disabled = true;
     setText(status, "pushWorking");
@@ -132,7 +175,7 @@ async function startPushControls(ready, api, remote) {
         setText(status, "pushRenew");
       } else setText(status, error === 429 ? "pushRate" : "pushFailed");
     }
-    finally { toggle.disabled = false; showState(); }
+    finally { retry.disabled = toggle.disabled = false; showState(); }
   }
 
   toggle.addEventListener("click", () => withFeedback(async () => {

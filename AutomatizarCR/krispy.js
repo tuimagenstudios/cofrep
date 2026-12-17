@@ -31,6 +31,15 @@ async function krispyRequest(action, data) {
 function setKrispyMarks(marks) {
   krispyMarks = marks;
   renderPlatforms();
+  renderPhoneLinkState();
+}
+
+function renderPhoneLinkState() {
+  const status = byId("phone-link-state");
+  if (!status || !krispyApi) return;
+  const key = krispyLinked ? "krispyLinked" : krispyOwnerLinked === true ? "krispyPhoneLinked"
+    : krispyOwnerLinked === false ? "krispyUnlinkedStatus" : "linkUnknown";
+  krispyText("phone-link-state", key);
 }
 
 async function krispyDevice() {
@@ -66,7 +75,10 @@ async function refreshKrispy() {
       setKrispyMarks(state.marks);
       return state;
     } catch (error) {
-      if (error !== 401) return;
+      if (error !== 401) {
+        krispyText("phone-link-state", "linkUnknown");
+        return;
+      }
       localStorage.removeItem(krispyBrowserKey);
     }
   }
@@ -272,7 +284,13 @@ if (krispyApi) {
         button.disabled = false;
       }
     });
-    const refresh = () => { if (!document.hidden) void refreshKrispy().catch(() => {}); };
+    const state = node("p", t("linkUnknown"), "muted");
+    state.id = "phone-link-state";
+    state.setAttribute("role", "status");
+    byId("krispy-open").before(state);
+    const refresh = () => {
+      if (!document.hidden) void refreshKrispy().catch(() => krispyText("phone-link-state", "linkUnknown"));
+    };
     const refreshInbox = () => { if (!document.hidden) void updateKrispyInbox().catch(() => {}); };
     document.addEventListener("visibilitychange", refresh);
     document.addEventListener("visibilitychange", refreshInbox);
