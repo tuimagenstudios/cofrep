@@ -232,6 +232,7 @@ function renderPlatforms() {
     const platform = platforms[index];
     const pilot = index === 2 ? monitor : null;
     const card = node("article", "", "card");
+    card.id = "card-" + (krispySources[index] || "yandex-eda");
     const heading = node("div", "", "section-head");
     const state = pilot && pilot.last ? pilot.last.state : null;
     const badge = node("span", t(state || "manual"), "status");
@@ -373,6 +374,28 @@ for (const link of document.querySelectorAll(".masthead a[href^='#']")) {
 }
 window.addEventListener("hashchange", () => { activity.open = location.hash === "#activity"; });
 if (new URLSearchParams(location.search).get("avisos") === "1") byId("alerts").showModal();
+
+// Al tocar un aviso de reseña, la app se abre (o vuelve al frente) en la tarjeta de esa plataforma.
+function focusPlatform(platform) {
+  if (!krispySources.includes(platform)) return;
+  window.setTimeout(() => {
+    const card = byId("card-" + platform);
+    if (!card) return;
+    card.scrollIntoView({ block: "center" });
+    card.classList.add("flash");
+    window.setTimeout(() => card.classList.remove("flash"), 2500);
+  }, 300);
+}
+const openedFrom = new URLSearchParams(location.search).get("nueva");
+if (openedFrom) {
+  history.replaceState(null, "", location.pathname);
+  focusPlatform(openedFrom);
+}
+navigator.serviceWorker?.addEventListener("message", event => {
+  if (event.data?.type !== "COFFEE_OPEN_PLATFORM") return;
+  if (krispyApi) void updateKrispyInbox().catch(() => {});
+  focusPlatform(event.data.platform);
+});
 renderChildren(byId("rounds"), rounds.map(hour => node("li", hour)));
 render();
 setInterval(renderClock, 15000);

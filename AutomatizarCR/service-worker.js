@@ -166,8 +166,21 @@ self.addEventListener("notificationclick", event => {
     event.waitUntil(self.clients.openWindow(new URL("?avisos=1", scope).href));
     return;
   }
-  const source = publicReviewSources.get(event.notification.data?.platform);
-  if (source) event.waitUntil(self.clients.openWindow(source[2]));
+  // Aviso de reseña: abre la app en la tarjeta de esa plataforma (marcada en rojo). Si la app ya
+  // está abierta, la trae al frente. La plataforma sale de la lista propia, no del contenido del aviso.
+  const platform = event.notification.data?.platform;
+  if (!publicReviewSources.has(platform)) return;
+  const target = new URL("./?nueva=" + encodeURIComponent(platform), scope).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const open = windows.find(client => typeof client.url === "string" && client.url.startsWith(scope.href));
+    if (open?.focus) {
+      await open.focus();
+      open.postMessage({ type: "COFFEE_OPEN_PLATFORM", platform });
+      return;
+    }
+    await self.clients.openWindow(target);
+  })());
 });
 
 self.addEventListener("fetch", event => {
