@@ -1,4 +1,4 @@
-// Proyecto Supabase «coffee-republic» (mismo que la app de equipo e INCOGNITO).
+// Proyecto Supabase «coffee-republic» (mismo que la app de equipo).
 // La clave publicable está pensada para ir en el navegador; la seguridad la dan RLS y las funciones tg_*.
 export const SUPABASE_URL = 'https://kqhbfyhixrnfvsvgekme.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_L0FuNHn2SiCXNQ2OCENXEw_jFW-pZ4E';
