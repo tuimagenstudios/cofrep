@@ -20,6 +20,7 @@ button:disabled{cursor:not-allowed;opacity:.5}
 .guest{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(900px 400px at 20% -10%,#3a2919 0%,var(--roast) 60%)}
 .g-status{display:flex;justify-content:flex-end;padding:10px 18px 0;font-size:12px}
 .g-status .ok{color:var(--good)} .g-status .wait{color:var(--gold)}
+.g-demo{background:var(--gold);color:#1b120c;text-align:center;font-size:12.5px;font-weight:600;padding:7px 12px;position:sticky;top:0;z-index:5}
 .g-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 12px;border-bottom:1px solid var(--line)}
 .g-bar img{height:30px}
 .pill{font-size:12px;color:var(--milk);background:var(--latte);border-radius:999px;padding:5px 11px}
@@ -132,6 +133,7 @@ tr.link{cursor:pointer} tr.link:hover td{background:#98601b0a}
 .flag{display:inline-block;font-size:12px;padding:3px 8px;border-radius:8px;margin:2px 4px 2px 0;background:#c0583a14;color:var(--bad-ink)}
 .flag.info{background:#ddcdb766;color:var(--ink-soft)}
 .pbtn{border:1px solid var(--paper-line);background:#fffaf2;border-radius:10px;padding:9px 14px;font-size:13.5px;font-weight:600;color:var(--ink)}
+a.pbtn{text-decoration:none;display:inline-block}
 .pbtn.main{background:var(--bronze);border-color:var(--bronze);color:#fffaf2}
 .pbtn.danger{color:var(--bad-ink)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}

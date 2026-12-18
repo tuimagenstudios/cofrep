@@ -34,8 +34,16 @@ const ERR_RU = {
 };
 const errText = (e) => ERR_RU[e?.message] || 'Ошибка. Попробуйте ещё раз.';
 
-export async function startGuest(root, token) {
+// opts.client: otro backend con la misma forma que sb (rpc + storage); lo usa el modo demo.
+// opts.demo: muestra la franja «ДЕМО», no pide la ubicación real y empieza siempre de cero.
+export async function startGuest(root, token, opts = {}) {
+  const db = opts.client || sb;
+  const demo = !!opts.demo;
   const draftKey = `tg-draft:${token}`;
+  if (demo) {
+    for (const k of [draftKey, `tg-thumbs:${token}`, `tg-queue:${token}`]) localStorage.removeItem(k);
+    for (const p of await listPending(token).catch(() => [])) await removePending(p.id).catch(() => {});
+  }
   const scoped = { getItem: (k) => localStorage.getItem(`${k}:${token}`), setItem: (k, v) => localStorage.setItem(`${k}:${token}`, v) };
   let data = null;          // respuesta de tg_guest_get_visit
   let answers = new Map();  // item_no → {value, comment, minutes}
@@ -54,7 +62,7 @@ export async function startGuest(root, token) {
 
   // ---------- datos ----------
   async function load() {
-    const { data: d, error } = await sb.rpc('tg_guest_get_visit', { p_token: token });
+    const { data: d, error } = await db.rpc('tg_guest_get_visit', { p_token: token });
     if (error) {
       if (isNetworkError(error) && localStorage.getItem(draftKey)) { data = loadJson(draftKey, null).data; }
       else if (error.message === 'invalid_token') { return showNotFound(root); } // enlace falso o ajeno: la página «no existe»
@@ -81,10 +89,10 @@ export async function startGuest(root, token) {
 
   async function sendOp(op) {
     let r;
-    if (op.kind === 'answer') r = await sb.rpc('tg_guest_save_answer', { p_token: token, p_item_no: op.item_no, p_value: op.value, p_comment: op.comment || null, p_minutes: op.minutes ?? null });
-    else if (op.kind === 'step') r = await sb.rpc('tg_guest_mark_step', { p_token: token, p_step: op.step, p_at: op.at ?? null });
-    else if (op.kind === 'checkin') r = await sb.rpc('tg_guest_checkin', { p_token: token, p_lat: op.lat, p_lng: op.lng, p_accuracy: op.accuracy, p_at: op.at ?? null });
-    else if (op.kind === 'receipt') r = await sb.rpc('tg_guest_set_receipt', { p_token: token, p_amount: op.amount });
+    if (op.kind === 'answer') r = await db.rpc('tg_guest_save_answer', { p_token: token, p_item_no: op.item_no, p_value: op.value, p_comment: op.comment || null, p_minutes: op.minutes ?? null });
+    else if (op.kind === 'step') r = await db.rpc('tg_guest_mark_step', { p_token: token, p_step: op.step, p_at: op.at ?? null });
+    else if (op.kind === 'checkin') r = await db.rpc('tg_guest_checkin', { p_token: token, p_lat: op.lat, p_lng: op.lng, p_accuracy: op.accuracy, p_at: op.at ?? null });
+    else if (op.kind === 'receipt') r = await db.rpc('tg_guest_set_receipt', { p_token: token, p_amount: op.amount });
     if (r?.error) {
       if (isNetworkError(r.error)) throw r.error;
       flash(errText(r.error)); // error del servidor: no se reintenta
@@ -126,21 +134,21 @@ export async function startGuest(root, token) {
 
   async function releaseSlot(p) {
     if (!p.slot) return;
-    await sb.rpc('tg_guest_delete_photo', { p_token: token, p_photo_id: p.slot.photo_id }).catch(() => {});
+    await db.rpc('tg_guest_delete_photo', { p_token: token, p_photo_id: p.slot.photo_id }).catch(() => {});
   }
 
   async function uploadPending(p) {
     let slot = p.slot;
     if (!slot) {
-      const r = await sb.rpc('tg_guest_photo_slot', { p_token: token, p_item_no: p.item_no, p_sha256: p.sha256, p_exif_taken_at: p.exif_taken_at });
+      const r = await db.rpc('tg_guest_photo_slot', { p_token: token, p_item_no: p.item_no, p_sha256: p.sha256, p_exif_taken_at: p.exif_taken_at });
       if (r.error) throw r.error;
       slot = r.data;
       p.slot = slot;
       await putPending(p);
     }
-    const up = await sb.storage.from(PHOTO_BUCKET).upload(slot.path, p.blob, { contentType: 'image/jpeg', upsert: false });
+    const up = await db.storage.from(PHOTO_BUCKET).upload(slot.path, p.blob, { contentType: 'image/jpeg', upsert: false });
     if (up.error && !/exists|duplicate/i.test(up.error.message)) throw up.error;
-    const c = await sb.rpc('tg_guest_confirm_photo', { p_token: token, p_photo_id: slot.photo_id });
+    const c = await db.rpc('tg_guest_confirm_photo', { p_token: token, p_photo_id: slot.photo_id });
     if (c.error) throw c.error;
     if (!pending.some((x) => x.id === p.id)) { await releaseSlot(p); return; } // la quitaron mientras subía
     thumbs[slot.photo_id] = p.thumb;
@@ -175,6 +183,7 @@ export async function startGuest(root, token) {
       queue.enqueue({ kind: 'checkin', lat, lng, accuracy, at: data.visit.checkin_at });
       saveDraft(); render(); flush();
     };
+    if (demo) return done(0, 0, 0); // en la demo no se pide la ubicación real
     if (!navigator.geolocation) return done(null, null, null);
     navigator.geolocation.getCurrentPosition(
       (pos) => done(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy),
@@ -207,7 +216,7 @@ export async function startGuest(root, token) {
   async function removePhoto(id) {
     const pend = pending.find((p) => p.id === id);
     if (pend) { await dropPending(id); await releaseSlot(pend); return render(); }
-    const r = await sb.rpc('tg_guest_delete_photo', { p_token: token, p_photo_id: id });
+    const r = await db.rpc('tg_guest_delete_photo', { p_token: token, p_photo_id: id });
     if (r.error) return flash(isNetworkError(r.error) ? 'Нет сети — попробуйте позже.' : errText(r.error));
     data.photos = data.photos.filter((p) => p.id !== id);
     saveDraft(); render();
@@ -220,7 +229,7 @@ export async function startGuest(root, token) {
     // Primero se envía TODO lo pendiente (también lo editado durante un envío anterior).
     const empty = await drain(flush, () => queue.size() + pending.length);
     if (!empty) return fail('Нет сети. Ответы сохранены — попробуйте ещё раз.');
-    const r = await sb.rpc('tg_guest_submit', { p_token: token });
+    const r = await db.rpc('tg_guest_submit', { p_token: token });
     if (r.error) return fail(isNetworkError(r.error) ? 'Нет сети. Ответы сохранены — попробуйте ещё раз.' : errText(r.error));
     submitting = false;
     data.visit.status = 'review';
@@ -251,7 +260,8 @@ export async function startGuest(root, token) {
   };
 
   function shell(inner, foot, pill) {
-    return `<div class="g-status"><span id="g-sync"></span></div>
+    return `${demo ? '<div class="g-demo">ДЕМО · так анкету видит гость. Ничего не сохраняется.</div>' : ''}
+      <div class="g-status"><span id="g-sync"></span></div>
       <header class="g-bar"><img src="shared/logo-oro.svg" alt="Кофе Репаблик"><span class="pill">${esc(pill || 'RU')}</span></header>
       ${data.visit.status === 'returned' ? `<div class="g-returned"><b>${T.returned}</b><p>${esc(data.visit.review_comment || '')}</p></div>` : ''}
       <main class="g-body">${inner}</main>
@@ -359,7 +369,8 @@ export async function startGuest(root, token) {
 
   function viewThanks() {
     return shell(`
-      <div class="thanks"><div class="big-check">✓</div><h2>${T.thanks}</h2><p class="soft">${T.thanksP}</p></div>`, '', 'Готово');
+      <div class="thanks"><div class="big-check">✓</div><h2>${T.thanks}</h2><p class="soft">${T.thanksP}</p></div>`,
+      demo ? '<button class="btn btn-ghost" id="g-again">Пройти демо ещё раз</button>' : '', 'Готово');
   }
 
   function render() {
@@ -440,6 +451,7 @@ export async function startGuest(root, token) {
       if (screen === 'receipt') return go('summary');
     });
     $('g-submit')?.addEventListener('click', (e) => submit(e.currentTarget));
+    $('g-again')?.addEventListener('click', () => location.reload());
   }
 
   function firstUnanswered() {

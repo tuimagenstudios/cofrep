@@ -180,7 +180,10 @@ function renderVisits(openForm) {
   const body = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
       <div><h1>Визиты</h1><p class="p-sub">Создайте визит и отправьте гостю ссылку или QR-код.</p></div>
-      <button class="pbtn main" id="v-new">+ Новый визит</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="pbtn" href="#demo" target="_blank" rel="noopener" title="Демо-анкета: ничего не сохраняется">👁 Анкета глазами гостя</a>
+        <button class="pbtn main" id="v-new">+ Новый визит</button>
+      </div>
     </div>
     <section class="box" id="v-form-box" style="${openForm ? '' : 'display:none'}">${visitForm()}</section>
     <section class="box" id="v-share" style="display:none"></section>
