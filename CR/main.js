@@ -11,10 +11,10 @@ const root = document.getElementById('app');
 
 try {
   if (token) {
-    const { startGuest } = await import('./guest/guest.js?v=3');
+    const { startGuest } = await import('./guest/guest.js?v=5');
     await startGuest(root, token);
   } else if (wantsPanel) {
-    const { startPanel } = await import('./panel/panel.js?v=3');
+    const { startPanel } = await import('./panel/panel.js?v=5');
     await startPanel(root);
   } else if (wantsDemo) {
     await startDemo();
@@ -32,8 +32,8 @@ async function startDemo() {
   if (!session) return showNotFound(root);
   const { data: ok, error } = await sb.rpc('tg_can_view');
   if (error || ok !== true) return showNotFound(root);
-  const items = await sb.from('tg_checklist_items').select('item_no, block_no, block_title, text, kind').order('item_no');
+  const items = await sb.from('tg_checklist_items').select('item_no, text, kind, weight, alt_label, comment_rule, photo_rule').order('item_no');
   if (items.error) throw items.error;
-  const [{ startGuest }, { createDemoClient }] = await Promise.all([import('./guest/guest.js?v=3'), import('./guest/demo.js?v=3')]);
+  const [{ startGuest }, { createDemoClient }] = await Promise.all([import('./guest/guest.js?v=5'), import('./guest/demo.js?v=4')]);
   await startGuest(root, 'demo', { client: createDemoClient(items.data), demo: true });
 }

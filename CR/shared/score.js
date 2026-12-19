@@ -1,30 +1,46 @@
-// Nota de la visita: ДА ÷ (ДА + НЕТ) × 100, «Не было» (na) no cuenta.
-// Debe coincidir con visit_score() en SQL, que es la nota oficial.
+// Nota de la visita según el Excel «Чек-лист тайного гостя · ТЗ для коддинга»:
+// cada pregunta tiene un peso («сила пункта»); solo los «Да» suman su peso.
+// Nota = Σ peso de los «Да» ÷ Σ de todos los pesos × 100. «Нет» y la tercera opción valen 0.
+// Debe coincidir con tg_visit_score() en SQL, que es la nota oficial.
 
-export function computeScore(answers) {
-  let yes = 0, no = 0, na = 0;
+const round1 = (n) => Math.round(n * 10) / 10;
+
+export function computeScore(answers, items) {
+  const weight = new Map(items.map((i) => [i.item_no, Number(i.weight) || 0]));
+  const total = items.reduce((s, i) => s + (Number(i.weight) || 0), 0);
+  let yes = 0, no = 0, na = 0, got = 0;
   for (const a of answers) {
-    if (a.value === 'yes') yes++;
+    if (a.value === 'yes') { yes++; got += weight.get(a.item_no) || 0; }
     else if (a.value === 'no') no++;
     else if (a.value === 'na') na++;
   }
-  const pct = yes + no === 0 ? null : Math.round((yes * 1000) / (yes + no)) / 10;
-  return { pct, yes, no, na };
-}
-
-export function blockScores(answers, items) {
-  const blockOf = new Map(items.map((i) => [i.item_no, i.block_no]));
-  const blocks = new Map();
-  for (const i of items) if (!blocks.has(i.block_no)) blocks.set(i.block_no, { block_no: i.block_no, yes: 0, total: 0 });
-  for (const a of answers) {
-    const b = blocks.get(blockOf.get(a.item_no));
-    if (!b || a.value === 'na') continue;
-    b.total++;
-    if (a.value === 'yes') b.yes++;
-  }
-  return [...blocks.values()].sort((x, y) => x.block_no - y.block_no);
+  return { pct: total ? round1((got * 100) / total) : 0, yes, no, na };
 }
 
 export function suggestMinutesAnswer(minutes, threshold) {
   return minutes <= threshold ? 'yes' : 'no';
+}
+
+// Comentario obligatorio: solo cuando la regla de la pregunta es «obligatorio con Нет».
+export const commentRequired = (item, value) => item.comment_rule === 'on_no' && value === 'no';
+// Foto obligatoria: igual, solo con «Нет». «optional» se ofrece pero no se exige; «none» ni se muestra.
+export const photoRequired = (item, value) => item.photo_rule === 'on_no' && value === 'no';
+// Las preguntas de minutos (03 y 13) piden el número de minutos cuando se responde Да o Нет.
+export const minutesRequired = (item, value) => item.kind === 'minutes' && (value === 'yes' || value === 'no');
+
+// Qué falta para poder enviar, por pregunta. photoCount(item_no) = fotos ya tomadas de esa pregunta.
+export function missingItems(items, answers, photoCount) {
+  const out = [];
+  for (const it of items) {
+    const a = answers.get(it.item_no);
+    const need = [];
+    if (!a?.value) need.push('answer');
+    else {
+      if (commentRequired(it, a.value) && !(a.comment || '').trim()) need.push('comment');
+      if (minutesRequired(it, a.value) && (a.minutes == null || a.minutes === '')) need.push('minutes');
+      if (photoRequired(it, a.value) && !photoCount(it.item_no)) need.push('photo');
+    }
+    if (need.length) out.push({ item_no: it.item_no, need });
+  }
+  return out;
 }

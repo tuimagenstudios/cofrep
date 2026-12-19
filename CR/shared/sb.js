@@ -15,4 +15,4 @@ const fmt = new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit',
 const fmtDay = new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
 export const fmtTime = (iso) => (iso ? fmt.format(new Date(iso)) : '—');
 export const fmtDate = (iso) => (iso ? fmtDay.format(new Date(iso)) : '—');
-export const fmtMoney = (n) => (n == null || n === '' ? '—' : `${Number(n).toLocaleString('ru-RU')} ₸`);
+export const fmtMoney = (n) => (n == null || n === '' ? '—' : `${Number(n).toLocaleString('ru-RU')} ₽`);
