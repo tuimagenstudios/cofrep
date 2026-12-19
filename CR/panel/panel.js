@@ -8,20 +8,38 @@ import { showNotFound } from '../shared/notfound.js';
 const STATUS = { created: 'создан', in_progress: 'в процессе', review: 'на проверке', returned: 'на доработке', accepted: 'принят', rejected: 'отклонён' };
 const ANS = { yes: 'Да', no: 'Нет' };
 const ansLabel = (item, a) => (a ? (a.value === 'na' ? item.alt_label || 'другое' : ANS[a.value]) : '—');
-// Seis etapas de la visita (igual que en el formulario del cliente): ordenan las tarjetas de preguntas.
+// Seis etapas de la visita (igual que en el formulario del cliente). Se muestran plegadas:
+// al tocar una etapa se ven sus preguntas, y al tocar una pregunta se abre su detalle.
+const LINE = {
+  cup: 'M3 8h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z M17 9h2a3 3 0 0 1 0 6h-2M7 3v2m6-2v2',
+  book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  food: 'M2 18h20M4 17a8 8 0 0 1 16 0M12 9V5m-2 0h4M5 21h14',
+  star: 'M12 2Q12 12 2 12Q12 12 12 22Q12 12 22 12Q12 12 12 2M4 2v4M2 4h4',
+  heart: 'M12 21L3 12C-2 4 7 0 12 7c5-7 14-3 9 5Z',
+  pay: 'M3 5h18v14H3zM3 10h18M6 15h4',
+};
+const line = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${LINE[k]}"/></svg>`;
 const STAGES = [
-  ['Встреча', 1, 3], ['Меню', 4, 7], ['Заказ', 8, 13], ['Чистота и уют', 14, 20], ['Сервис и блюда', 21, 26], ['Завершение', 27, 31],
+  ['Встреча', 1, 3, 'cup'], ['Меню', 4, 7, 'book'], ['Заказ', 8, 13, 'food'],
+  ['Чистота и уют', 14, 20, 'star'], ['Сервис и блюда', 21, 26, 'heart'], ['Завершение', 27, 31, 'pay'],
 ];
 const qText = (i) => esc(i.text).replace('___', 'N');
-// Pinta las preguntas en tarjetas, agrupadas por etapa. card(i) devuelve el HTML de una tarjeta.
-function stageCards(items, card) {
-  return STAGES.map(([title, from, to]) => {
+// opts.stageRight(items) → texto a la derecha de la etapa; opts.right(i) → a la derecha de la pregunta;
+// opts.body(i) → detalle al abrir la pregunta; opts.open → todo abierto (reporte para imprimir).
+function stageCards(items, opts) {
+  const open = opts.open ? ' open' : '';
+  return `<div class="stages">${STAGES.map(([title, from, to, icon]) => {
     const its = items.filter((i) => i.item_no >= from && i.item_no <= to);
     if (!its.length) return '';
-    return `<section class="stage-box"><h3 class="stage-h">${title}<span>вопросы ${from}–${to}</span></h3><div class="qgrid">${its.map(card).join('')}</div></section>`;
-  }).join('');
+    return `<details class="stg"${open}><summary>${line(icon)}<span class="stg-t">${title}</span><em>${opts.stageRight(its)}</em><i class="chev"></i></summary>
+      <div class="stg-body">${its.map((i) => `<details class="qd"${open}><summary><span class="qn">${i.item_no}</span><span class="qs">${qText(i)}</span>${opts.right(i)}</summary><div class="qd-body">${opts.body(i)}</div></details>`).join('')}</div>
+    </details>`;
+  }).join('')}</div>`;
 }
-const qTop = (i, right = '') => `<div class="qtop"><span class="qn">${i.item_no}</span><span class="qw">вес ${i.weight}</span>${right}</div>`;
+const stagePct = (its) => {
+  const yes = its.reduce((s, i) => s + i.yes, 0), all = its.reduce((s, i) => s + i.yes + i.no + i.na, 0);
+  return all ? Math.round((yes * 1000) / all) / 10 : null;
+};
 const RULE = { comment: { optional: 'комментарий по желанию', on_no: 'комментарий обязателен при «Нет»' }, photo: { none: 'без фото', optional: 'фото по желанию', on_no: 'фото обязательно при «Нет»' } };
 const NAV = [['', 'Мнение гостя'], ['visits', 'Визиты'], ['locations', 'Точки'], ['guests', 'Гости'], ['checklist', 'Чек-лист']];
 const TEAM_APP = '/Coffeerepublic/';
@@ -172,13 +190,14 @@ function renderOverview() {
         </section>
       </div>
     </div>
-    <h2 class="sec-h">Все 31 вопрос <span>% ответов «Да»</span></h2>
-    ${stageCards(a.perItem, (i) => `<article class="qcard">
-      ${qTop(i, `<b class="qp ${barCls(i.pct)}">${pctTxt(i.pct)}</b>`)}
-      <p class="qt">${qText(i)}</p>
-      <div class="bar"><i class="${barCls(i.pct)}" style="width:${i.pct ?? 0}%"></i></div>
-      <div class="chips"><span class="chip yes">Да ${i.yes}</span><span class="chip no">Нет ${i.no}</span>${i.alt_label ? `<span class="chip na">${esc(i.alt_label)} ${i.na}</span>` : ''}</div>
-    </article>`)}`;
+    <h2 class="sec-h">Все 31 вопрос <span>% ответов «Да» · нажмите на этап</span></h2>
+    ${stageCards(a.perItem, {
+      stageRight: (its) => { const p = stagePct(its); return `<b class="qp ${barCls(p)}">${pctTxt(p)}</b>`; },
+      right: (i) => `<b class="qp sm ${barCls(i.pct)}">${pctTxt(i.pct)}</b>`,
+      body: (i) => `<div class="bar"><i class="${barCls(i.pct)}" style="width:${i.pct ?? 0}%"></i></div>
+        <div class="chips"><span class="qw">вес ${i.weight}</span><span class="chip yes">Да ${i.yes}</span><span class="chip no">Нет ${i.no}</span>${i.alt_label ? `<span class="chip na">${esc(i.alt_label)} ${i.na}</span>` : ''}</div>
+        ${i.comments.slice(0, 3).map((c) => `<p class="qc">«${esc(c)}»</p>`).join('')}`,
+    })}`;
   root.innerHTML = frame('', body);
   document.getElementById('f-loc').addEventListener('change', (e) => { filters.location = e.target.value; renderOverview(); });
   document.getElementById('f-per').addEventListener('change', (e) => { filters.period = e.target.value; renderOverview(); });
@@ -333,15 +352,15 @@ async function renderReview(id) {
       <select id="r-reimb">${[['none', 'не нужно'], ['to_pay', 'к оплате'], ['paid', 'оплачено']].map(([k, t]) => `<option value="${k}" ${v.reimbursement === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
       <div class="actions"><a class="pbtn" href="#panel/visit/${id}/report">Отчёт (PDF)</a>${['created', 'in_progress', 'returned'].includes(v.status) ? '<button class="pbtn" id="r-share">Ссылка для гостя</button>' : ''}${queueNext ? `<a class="pbtn" href="#panel/visit/${queueNext.id}">Следующая анкета →</a>` : ''}</div>
       <div id="r-share-box"></div></section>
-    <h2 class="sec-h">Ответы</h2>
-    ${stageCards(db.items, (i) => {
-      const a = ansBy.get(i.item_no);
-      return `<article class="qcard">
-        ${qTop(i, `<b class="qa ${a?.value || ''}">${ansLabel(i, a)}</b>`)}
-        <p class="qt">${qText(i)}</p>
-        ${a?.minutes != null ? `<p class="qm">${a.minutes} мин</p>` : ''}${a?.comment ? `<p class="qc">«${esc(a.comment)}»</p>` : ''}
-        ${phBy(i.item_no).length ? `<div class="thumbs">${phBy(i.item_no).map((p) => `<a href="${urls.get(p.id)}" target="_blank" rel="noopener"><img src="${urls.get(p.id)}" alt=""></a>`).join('')}</div>` : ''}
-      </article>`;
+    <h2 class="sec-h">Ответы <span>нажмите на этап</span></h2>
+    ${stageCards(db.items, {
+      stageRight: (its) => `${its.filter((i) => ansBy.get(i.item_no)?.value === 'yes').length} / ${its.length} «Да»`,
+      right: (i) => { const a = ansBy.get(i.item_no); return `<b class="qa ${a?.value || ''}">${ansLabel(i, a)}</b>`; },
+      body: (i) => {
+        const a = ansBy.get(i.item_no);
+        return `<div class="chips"><span class="qw">вес ${i.weight}</span></div>${a?.minutes != null ? `<p class="qm">${a.minutes} мин</p>` : ''}${a?.comment ? `<p class="qc">«${esc(a.comment)}»</p>` : ''}
+          ${phBy(i.item_no).length ? `<div class="thumbs">${phBy(i.item_no).map((p) => `<a href="${urls.get(p.id)}" target="_blank" rel="noopener"><img src="${urls.get(p.id)}" alt=""></a>`).join('')}</div>` : ''}`;
+      },
     })}`;
   root.innerHTML = frame('visits', body);
   root.querySelectorAll('[data-dec]').forEach((b) => b.addEventListener('click', async () => {
@@ -375,9 +394,11 @@ async function renderReport(id) {
       <div class="stat hero"><small>Оценка</small><b>${ten(v.score_pct)}<span style="font-size:18px;opacity:.7"> / 10</span></b><em>${pctTxt(v.score_pct)}</em></div>
     </div>
     <div class="actions no-print"><button class="pbtn main" id="rep-print">Печать / PDF</button><a class="pbtn" href="#panel/visit/${id}">← Назад</a></div>
-    ${stageCards(db.items, (i) => {
-      const a = by.get(i.item_no);
-      return `<article class="qcard">${qTop(i, `<b class="qa ${a?.value || ''}">${ansLabel(i, a)}</b>`)}<p class="qt">${qText(i)}</p>${a?.minutes != null ? `<p class="qm">${a.minutes} мин</p>` : ''}${a?.comment ? `<p class="qc">«${esc(a.comment)}»</p>` : ''}</article>`;
+    ${stageCards(db.items, {
+      open: true,
+      stageRight: (its) => `${its.filter((i) => by.get(i.item_no)?.value === 'yes').length} / ${its.length} «Да»`,
+      right: (i) => { const a = by.get(i.item_no); return `<b class="qa ${a?.value || ''}">${ansLabel(i, a)}</b>`; },
+      body: (i) => { const a = by.get(i.item_no); return `${a?.minutes != null ? `<p class="qm">${a.minutes} мин</p>` : ''}${a?.comment ? `<p class="qc">«${esc(a.comment)}»</p>` : ''}`; },
     })}`);
   document.getElementById('rep-print').addEventListener('click', () => window.print());
 }
@@ -449,9 +470,12 @@ function renderGuests() {
 function renderChecklist() {
   const total = db.items.reduce((s, i) => s + (i.weight || 0), 0);
   root.innerHTML = frame('checklist', `<h1>Чек-лист</h1><p class="p-sub">31 вопрос — как в документе «Чек-лист тайного гостя». Оценка = сумма весов вопросов с ответом «Да» ÷ сумма всех весов (${total}). «Нет» и третий вариант ответа дают 0.</p>
-    ${stageCards(db.items, (i) => `<article class="qcard">${qTop(i)}<p class="qt">${qText(i)}</p>
-      <div class="chips"><span class="chip yes">Да</span><span class="chip no">Нет</span>${i.alt_label ? `<span class="chip na">${esc(i.alt_label)}</span>` : ''}</div>
-      <div class="chips"><span class="rule">💬 ${RULE.comment[i.comment_rule]}</span><span class="rule">📷 ${RULE.photo[i.photo_rule]}</span></div></article>`)}
+    ${stageCards(db.items, {
+      stageRight: (its) => `${its.length} вопр. · вес ${its.reduce((s, i) => s + i.weight, 0)}`,
+      right: (i) => `<span class="qw">вес ${i.weight}</span>`,
+      body: (i) => `<div class="chips"><span class="chip yes">Да</span><span class="chip no">Нет</span>${i.alt_label ? `<span class="chip na">${esc(i.alt_label)}</span>` : ''}</div>
+        <div class="chips"><span class="rule">💬 ${RULE.comment[i.comment_rule]}</span><span class="rule">📷 ${RULE.photo[i.photo_rule]}</span></div>`,
+    })}
     <section class="box no-print"><h3>Хранилище фото</h3><p class="c" id="c-usage">Считаем…</p>
       <div class="actions"><button class="pbtn" id="c-clean">Очистить фото отклонённых визитов (старше 90 дней)</button></div></section>`);
   sb.from('tg_photos').select('id', { count: 'exact', head: true }).then(({ count }) => {
