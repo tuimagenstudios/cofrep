@@ -333,12 +333,18 @@ async function purgeTrash(btn){
 async function deleteTask(id){if(!confirm(MW.delTaskSure))return;const r=await sb.rpc('coffee_delete_task',{task_id:id});if(r.error){feedback(t('error'));return;}await load(true);}
 async function deleteMessage(id){if(!confirm(MW.delMsgSure))return;const r=await sb.rpc('coffee_delete_message',{message_id:id});if(r.error){feedback(t('error'));return;}await load(true);}
 
-function homeView(){return heading(lead()?t('home'):data.me.display_name,t('connected'))+storageWarning()+onboardingSection()+newsStrip()+`<section class="company-banner"><div><p class="eyebrow">${esc(data.me.display_name)}</p><h2>${t(data.me.role)}</h2><p>${t('nothingPending')}</p></div><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"></section><div class="stats"><div class="stat"><strong>${data.materials.filter(m=>m.published&&!m.trashed).length}</strong><small>${t('materials')}</small></div><div class="stat"><strong>${data.tasks.filter(task=>!task.done).length}</strong><small>${t('tasks')}</small></div><div class="stat"><strong>${data.progress.filter(p=>p.user_id===data.me.user_id).length}</strong><small>${t('done')}</small></div></div>${grainsSection()}<div class="module-grid">${['courses','recipes','gallery','tasks','messages',...(lead()?['people','materials']:[])].map(k=>`<a class="module-link" href="#${k}"><span class="module-icon">${icon(k)}</span><h3>${t(k)}</h3></a>`).join('')}</div>${clienteLink()}`;}
+function homeView(){return heading(lead()?t('home'):data.me.display_name,t('connected'))+clienteJump()+storageWarning()+onboardingSection()+newsStrip()+`<section class="company-banner"><div><p class="eyebrow">${esc(data.me.display_name)}</p><h2>${t(data.me.role)}</h2><p>${t('nothingPending')}</p></div><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"></section><div class="stats"><div class="stat"><strong>${data.materials.filter(m=>m.published&&!m.trashed).length}</strong><small>${t('materials')}</small></div><div class="stat"><strong>${data.tasks.filter(task=>!task.done).length}</strong><small>${t('tasks')}</small></div><div class="stat"><strong>${data.progress.filter(p=>p.user_id===data.me.user_id).length}</strong><small>${t('done')}</small></div></div>${grainsSection()}<div class="module-grid">${['courses','recipes','gallery','tasks','messages',...(lead()?['people','materials']:[])].map(k=>`<a class="module-link" href="#${k}"><span class="module-icon">${icon(k)}</span><h3>${t(k)}</h3></a>`).join('')}</div>${clienteLink()}`;}
 // OPINIÓN DEL CLIENTE / МНЕНИЕ ГОСТЯ (cofrep.com/CR): solo Dirección ve el acceso al análisis de clientes misteriosos.
 function clienteLink(){
  if(!lead())return '';
  const w=lang==='es'?{e:'Cliente misterioso',h:'Opinión del cliente',p:'Nota sobre 10, % de cada una de las 31 preguntas y qué mejorar en cada cafetería.'}:{e:'Тайный гость',h:'Мнение гостя',p:'Оценка из 10, % по каждому из 31 вопроса и что улучшить на каждой точке.'};
- return `<a class="company-banner" href="/CR/#panel" style="display:flex;text-decoration:none;color:inherit;margin-top:16px"><div><p class="eyebrow">${w.e} 🕵️</p><h2>${w.h}</h2><p>${w.p}</p></div><img src="./assets/vaso.png" alt=""></a>`;
+ return `<a class="company-banner tg-card" id="tg-card" href="/CR/#panel" style="display:flex;text-decoration:none;color:inherit;margin-top:16px"><div><p class="eyebrow">${w.e} 🕵️</p><h2>${w.h}</h2><p>${w.p}</p></div><img src="./assets/vaso.png" alt=""></a>`;
+}
+// Botón arriba del inicio que baja directo a la tarjeta «Тайный гость» (solo Dirección).
+function clienteJump(){
+ if(!lead())return '';
+ const txt=lang==='es'?'Opinión del cliente':'Мнение гостя';
+ return `<button type="button" class="tg-jump" onclick="document.getElementById('tg-card')?.scrollIntoView({behavior:'smooth',block:'center'})"><span aria-hidden="true">🕵️</span>${txt}<span class="tg-jump-arrow" aria-hidden="true">↓</span></button>`;
 }
 /* ===== Cursos con lecciones, tests y tacita ===== */
 const CW={
