@@ -22,7 +22,8 @@ const T = {
   commentReq: 'Напишите комментарий: при ответе «Нет» он обязателен.',
   minutes: 'Сколько минут прошло?', minutesReq: 'Укажите, сколько минут прошло.',
   photo: 'Сделайте фото', photoMore: 'Добавить ещё фото', photoReqNo: 'обязательно при ответе «Нет»',
-  photoLimit: 'Не больше 3 фото на вопрос.',
+  photoLimit: 'Не больше 3 фото на вопрос.', notPhoto: 'Выберите фотографию (снимок с камеры или из галереи).',
+  badAmount: 'Укажите сумму по чеку числом, например 1850.', commentLong: 'Комментарий слишком длинный: не больше 1000 символов.',
   receipt: 'Чек', receiptPhoto: 'Фото чека', receiptHint: 'Сфотографируйте чек целиком, чтобы были видны дата и сумма.',
   receiptAmount: 'Сумма по чеку, ₽', receiptLimit: 'Чек до',
   submit: 'Отправить анкету', sending: 'Отправляем…',
@@ -35,7 +36,7 @@ const T = {
 };
 
 const ERR_RU = {
-  comment_required: T.commentReq, minutes_required: T.minutesReq, photo_limit: T.photoLimit,
+  comment_required: T.commentReq, minutes_required: T.minutesReq, photo_limit: T.photoLimit, comment_too_long: T.commentLong,
   visit_closed: T.closed, window_closed: T.late, incomplete: 'Анкета заполнена не полностью.',
 };
 const errText = (e) => ERR_RU[e?.message] || 'Ошибка. Попробуйте ещё раз.';
@@ -113,8 +114,16 @@ export async function startGuest(root, token, opts = {}) {
     if (data.state === 'closed') return msg(T.closed);
     if (data.state === 'late') return msg(T.late);
     answers = new Map((data.answers || []).map((a) => [a.item_no, { value: a.value, comment: a.comment || '', minutes: a.minutes }]));
+    const server = new Map(answers);
     const local = loadJson(draftKey, null);
     if (local?.answers) for (const [k, v] of local.answers) answers.set(Number(k), v); // el borrador local gana (puede tener cambios sin enviar)
+    // Lo que quedó en el teléfono distinto de lo guardado en el servidor se vuelve a enviar.
+    for (const [n, a] of answers) {
+      const s0 = server.get(n);
+      const same = s0 && s0.value === a.value && (s0.comment || '') === (a.comment || '') && (s0.minutes ?? null) === (a.minutes ?? null);
+      const it = data.items.find((i) => i.item_no === n);
+      if (!same && it && a.value && sendable(it, a)) queue.enqueue({ kind: 'answer', item_no: n, value: a.value, comment: a.comment, minutes: a.minutes });
+    }
     pending = await listPending(token).catch(() => []);
     if (data.visit.status === 'review') screen = 'thanks';
     else qi = firstUnanswered();
@@ -223,6 +232,7 @@ export async function startGuest(root, token, opts = {}) {
   }
 
   async function addPhoto(item_no, file) {
+    if (!file.type || !file.type.startsWith('image/')) return flash(T.notPhoto);
     const count = photosFor(item_no).length;
     if (count >= (item_no == null ? 1 : 3)) return flash(T.photoLimit);
     try {
@@ -363,7 +373,7 @@ export async function startGuest(root, token, opts = {}) {
       ${it.kind === 'minutes' ? `<label class="g-field minutes ${needMinutes && a.minutes == null ? 'need' : ''}"><span class="lbl">${T.minutes}${needMinutes ? ` <em class="req">${T.required}</em>` : ''}</span><input id="g-min" type="number" inputmode="numeric" min="0" max="240" placeholder="0" value="${a.minutes ?? ''}"></label>` : ''}
       <label class="g-field ${commentMissing ? 'need' : ''}">
         <span class="lbl">${T.comment} <em class="${needComment ? 'req' : ''}">${needComment ? T.required : T.optional}</em></span>
-        <textarea id="g-comment" rows="3" placeholder="${T.commentPh}">${esc(a.comment || '')}</textarea>
+        <textarea id="g-comment" rows="3" maxlength="1000" placeholder="${T.commentPh}">${esc(a.comment || '')}</textarea>
       </label>
       ${it.photo_rule !== 'none' ? photoCard(it.item_no, photoRequired(it, a.value), photoTag) : ''}`,
       `<div class="nav2"><button class="btn btn-ghost" id="g-prev" ${qi === 0 ? 'disabled' : ''}>${T.back}</button><button class="btn btn-main" id="g-next">${qi === total - 1 ? T.toReceipt : T.next}</button></div>`);
@@ -488,7 +498,8 @@ export async function startGuest(root, token, opts = {}) {
     root.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); removePhoto(b.dataset.del); }));
     $('g-amount')?.addEventListener('change', (e) => {
       const amount = e.target.value === '' ? null : Number(e.target.value);
-      if (amount == null || amount < 0) return;
+      if (amount == null) return;
+      if (!Number.isFinite(amount) || amount < 0 || amount > 1000000) { e.target.value = data.visit.receipt_amount ?? ''; return flash(T.badAmount); }
       data.visit.receipt_amount = amount;
       queue.enqueue({ kind: 'receipt', amount });
       saveDraft(); flush();

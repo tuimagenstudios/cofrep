@@ -57,8 +57,16 @@ export async function startPanel(el) {
   const { data: ok, error } = await sb.rpc('tg_can_view');
   if (error || ok !== true) return showNotFound(root);
   document.body.classList.add('panel-body');
-  await loadAll();
-  window.addEventListener('hashchange', route);
+  // Con acceso confirmado, un error de carga se explica en pantalla (antes caía al 404).
+  try {
+    await loadAll();
+  } catch (err) {
+    console.error(err);
+    root.innerHTML = frame('', `<section class="box"><h3>Не удалось загрузить данные</h3><p class="p-sub">Проверьте интернет и попробуйте ещё раз.</p><div class="actions"><button class="pbtn main" id="p-retry">Повторить</button></div></section>`);
+    document.getElementById('p-retry').addEventListener('click', () => location.reload());
+    return;
+  }
+  window.addEventListener('hashchange', () => { try { route(); } catch (err) { console.error(err); toast('Ошибка. Обновите страницу.'); } });
   route();
 }
 
@@ -141,8 +149,11 @@ function renderOverview() {
   const queue = db.visits.filter((v) => v.status === 'review');
   const noVisits = db.locations.filter((l) => l.active && !db.visits.some((v) => v.location_id === l.id && v.status === 'accepted'));
 
+  // El ranking respeta el período elegido (y muestra todos los locales activos).
+  const since = filters.period === 'all' ? 0 : Date.now() - Number(filters.period) * 86400000;
+  const inPeriod = new Set(db.visits.filter((v) => v.status === 'accepted' && Date.parse(v.submitted_at || v.created_at) >= since).map((v) => v.id));
   const ranking = db.locations.filter((l) => l.active).map((l) => {
-    const vs = db.visits.filter((v) => v.location_id === l.id && v.status === 'accepted')
+    const vs = db.visits.filter((v) => v.location_id === l.id && v.status === 'accepted' && inPeriod.has(v.id))
       .sort((x, y) => Date.parse(y.submitted_at) - Date.parse(x.submitted_at));
     const avg = vs.length ? vs.reduce((s, v) => s + Number(v.score_pct || 0), 0) / vs.length : null;
     return { l, avg, last: vs[0], prev: vs[1], n: vs.length };
@@ -234,7 +245,9 @@ function renderVisits(openForm) {
 function visitForm() {
   if (!db.locations.length) return '<p class="notice">Сначала добавьте хотя бы одну точку во вкладке «Точки».</p>';
   const now = new Date();
-  const d = (h) => { const x = new Date(now); x.setHours(h, 0, 0, 0); return x.toISOString().slice(0, 16); };
+  // Valor para <input type="datetime-local"> en la hora del dispositivo (antes salía en UTC).
+  const pad = (n) => String(n).padStart(2, '0');
+  const d = (h) => { const x = new Date(now); x.setHours(h, 0, 0, 0); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}T${pad(h)}:00`; };
   return `<h3>Новый визит</h3>
   <form class="form" id="v-form">
     <label>Точка<select name="location_id" required>${db.locations.filter((l) => l.active).map((l) => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select></label>
@@ -477,7 +490,7 @@ function renderChecklist() {
         <div class="chips"><span class="rule">💬 ${RULE.comment[i.comment_rule]}</span><span class="rule">📷 ${RULE.photo[i.photo_rule]}</span></div>`,
     })}
     <section class="box no-print"><h3>Хранилище фото</h3><p class="c" id="c-usage">Считаем…</p>
-      <div class="actions"><button class="pbtn" id="c-clean">Очистить фото отклонённых визитов (старше 90 дней)</button></div></section>`);
+      <div class="actions"><button class="pbtn" id="c-clean">Очистить лишние фото (отклонённые визиты старше 90 дней и незавершённые загрузки)</button></div></section>`);
   sb.from('tg_photos').select('id', { count: 'exact', head: true }).then(({ count }) => {
     const el = document.getElementById('c-usage');
     if (el) el.textContent = `Фото: ${count ?? 0} · примерно ${Math.round(((count ?? 0) * 0.3) * 10) / 10} МБ из 1024 МБ бесплатного плана.`;
@@ -486,7 +499,7 @@ function renderChecklist() {
     const { data, error } = await sb.rpc('tg_admin_cleanup_candidates');
     if (error) return toast('Ошибка');
     if (!data.length) return toast('Нечего очищать.');
-    if (!confirm(`Удалить ${data.length} фото отклонённых визитов? Это нельзя отменить.`)) return;
+    if (!confirm(`Удалить ${data.length} лишних фото? Это нельзя отменить.`)) return;
     const rm = await sb.storage.from(PHOTO_BUCKET).remove(data.map((p) => p.path));
     if (rm.error) return toast('Не удалось удалить файлы.');
     await sb.from('tg_photos').delete().in('id', data.map((p) => p.photo_id));

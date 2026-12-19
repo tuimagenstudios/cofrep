@@ -11,10 +11,10 @@ const root = document.getElementById('app');
 
 try {
   if (token) {
-    const { startGuest } = await import('./guest/guest.js?v=5');
+    const { startGuest } = await import('./guest/guest.js?v=8');
     await startGuest(root, token);
   } else if (wantsPanel) {
-    const { startPanel } = await import('./panel/panel.js?v=7');
+    const { startPanel } = await import('./panel/panel.js?v=8');
     await startPanel(root);
   } else if (wantsDemo) {
     await startDemo();
@@ -34,6 +34,6 @@ async function startDemo() {
   if (error || ok !== true) return showNotFound(root);
   const items = await sb.from('tg_checklist_items').select('item_no, text, kind, weight, alt_label, comment_rule, photo_rule').order('item_no');
   if (items.error) throw items.error;
-  const [{ startGuest }, { createDemoClient }] = await Promise.all([import('./guest/guest.js?v=5'), import('./guest/demo.js?v=4')]);
+  const [{ startGuest }, { createDemoClient }] = await Promise.all([import('./guest/guest.js?v=8'), import('./guest/demo.js?v=8')]);
   await startGuest(root, 'demo', { client: createDemoClient(items.data), demo: true });
 }

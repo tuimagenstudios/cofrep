@@ -36,6 +36,7 @@ export function createDemoClient(items) {
       const it = items.find((i) => i.item_no === p_item_no);
       if (!it) return fail('invalid_item');
       if (!['yes', 'no', 'na'].includes(p_value) || (p_value === 'na' && !it.alt_label)) return fail('invalid_value');
+      if ((p_comment || '').length > 1000) return fail('comment_too_long');
       if (commentRequired(it, p_value) && !(p_comment || '').trim()) return fail('comment_required');
       if (minutesRequired(it, p_value) && p_minutes == null) return fail('minutes_required');
       answers.set(p_item_no, { item_no: p_item_no, value: p_value, comment: p_comment, minutes: p_minutes });
