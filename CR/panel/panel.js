@@ -96,7 +96,7 @@ const guest = (id) => db.guests.find((g) => g.id === id);
 const guestName = (v) => (v.guest_name || '').trim() || guest(v.guest_id)?.alias || '';
 const pctTxt = (p) => (p == null ? '—' : `${String(p).replace('.', ',')}%`);
 // Оценка в панели — процент по весу вопросов (вместо «из 10»).
-const scoreBig = (p) => (p == null ? '—' : `${String(p).replace('.', ',')}<span style="font-size:.55em;opacity:.75">%</span>`);
+const scoreBig = (p) => `${p == null ? '—' : String(p).replace('.', ',')}<span style="font-size:.5em;opacity:.75;white-space:nowrap"> / 100 %</span>`;
 const barCls = (p) => (p == null ? '' : p < 60 ? 'low' : p < 85 ? 'mid' : '');
 const guestLink = (token) => `${location.origin}${location.pathname}?t=${encodeURIComponent(token)}`;
 const statusPill = (s) => `<span class="st ${s}">${STATUS[s] || s}</span>`;
