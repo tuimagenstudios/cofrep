@@ -16,3 +16,8 @@ const fmtDay = new Intl.DateTimeFormat('ru-RU', { day: '2-digit', month: '2-digi
 export const fmtTime = (iso) => (iso ? fmt.format(new Date(iso)) : '—');
 export const fmtDate = (iso) => (iso ? fmtDay.format(new Date(iso)) : '—');
 export const fmtMoney = (n) => (n == null || n === '' ? '—' : `${Number(n).toLocaleString('ru-RU')} ₽`);
+// Período del визит solo con fechas: «21.12.2026» o «21.12.2026 – 23.12.2026».
+export const periodText = (a, b) => {
+  const x = fmtDate(a), y = fmtDate(b);
+  return !b || x === y ? x : `${x} – ${y}`;
+};

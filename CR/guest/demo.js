@@ -10,14 +10,13 @@ export function createDemoClient(items) {
   const now = Date.now();
   const visit = {
     status: 'created',
-    window_start: new Date(now - 30 * 60000).toISOString(),
-    window_end: new Date(now + 3 * 3600000).toISOString(),
-    order_text: 'Капучино 0,3 л и десерт на выбор',
-    receipt_limit: 5000,
-    threshold_03: 5,
+    window_start: new Date(new Date(now).setHours(0, 0, 0, 0)).toISOString(),
+    window_end: new Date(new Date(now).setHours(23, 59, 59, 0)).toISOString(),
+    receipt_limit: 2000,
+    threshold_03: 3,
     threshold_13: 15,
     special_task: 'Попросите бариста посоветовать десерт к кофе.',
-    legend: 'Вы впервые в этой кофейне, ждёте подругу.',
+    guest_name: null,
     receipt_amount: null, review_comment: null, submitted_at: null, score_pct: null,
   };
   const answers = new Map();
@@ -43,6 +42,11 @@ export function createDemoClient(items) {
       return ok();
     },
     tg_guest_set_receipt: ({ p_amount }) => { visit.receipt_amount = p_amount; return ok(); },
+    tg_guest_set_name: ({ p_name }) => {
+      if ((p_name || '').length > 80) return fail('name_too_long');
+      visit.guest_name = (p_name || '').trim() || null;
+      return ok();
+    },
     tg_guest_photo_slot: ({ p_item_no }) => {
       const photo_id = crypto.randomUUID();
       photos.set(photo_id, p_item_no);
@@ -51,6 +55,7 @@ export function createDemoClient(items) {
     tg_guest_confirm_photo: () => ok(),
     tg_guest_delete_photo: ({ p_photo_id }) => { photos.delete(p_photo_id); return ok(); },
     tg_guest_submit: () => {
+      if (!visit.guest_name) return fail('incomplete');
       const { pct } = computeScore([...answers.values()], items);
       visit.status = 'review';
       visit.score_pct = pct;

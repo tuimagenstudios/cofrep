@@ -1,7 +1,7 @@
 // Anketa del cliente misterioso (тайный гость). Todo el texto visible está en ruso.
 // v2 (19-12-2026): arranca directo en las preguntas; sin GPS ni cronómetro; 31 preguntas con peso,
 // tercera opción propia y reglas de comentario y foto (Excel «ТЗ для коддинга»).
-import { sb, esc, isNetworkError, fmtTime, fmtMoney } from '../shared/sb.js';
+import { sb, esc, isNetworkError, fmtMoney, periodText } from '../shared/sb.js?v=8';
 import { PHOTO_BUCKET } from '../shared/config.js';
 import { createQueue } from '../shared/offlineQueue.js';
 import { suggestMinutesAnswer, commentRequired, photoRequired, minutesRequired, missingItems } from '../shared/score.js?v=4';
@@ -28,7 +28,8 @@ const T = {
   receiptAmount: 'Сумма по чеку, ₽', receiptLimit: 'Чек до',
   submit: 'Отправить анкету', sending: 'Отправляем…',
   missing: 'Чтобы отправить анкету, осталось:', missSync: 'дождаться отправки данных',
-  missReceipt: 'фото чека', missAmount: 'сумма по чеку',
+  missReceipt: 'фото чека', missAmount: 'сумма по чеку', missName: 'ваше имя',
+  name: 'Ваше имя', namePh: 'Как к вам обращаться', nameLong: 'Имя слишком длинное: не больше 80 символов.',
   thanks: 'Анкета отправлена', thanksP: 'Спасибо! Координатор проверит визит. Если что-то нужно будет уточнить, вы увидите комментарий по этой же ссылке.',
   returned: 'Анкету вернули на доработку', check: 'Проверьте перед отправкой',
   task: 'Задание', taskPlace: 'Заведение', taskWindow: 'Когда', taskOrder: 'Заказ', taskSpecial: 'Спецзадание', taskLegend: 'Легенда',
@@ -36,7 +37,7 @@ const T = {
 };
 
 const ERR_RU = {
-  comment_required: T.commentReq, minutes_required: T.minutesReq, photo_limit: T.photoLimit, comment_too_long: T.commentLong,
+  name_too_long: T.nameLong, comment_required: T.commentReq, minutes_required: T.minutesReq, photo_limit: T.photoLimit, comment_too_long: T.commentLong,
   visit_closed: T.closed, window_closed: T.late, incomplete: 'Анкета заполнена не полностью.',
 };
 const errText = (e) => ERR_RU[e?.message] || 'Ошибка. Попробуйте ещё раз.';
@@ -140,6 +141,7 @@ export async function startGuest(root, token, opts = {}) {
     let r;
     if (op.kind === 'answer') r = await db.rpc('tg_guest_save_answer', { p_token: token, p_item_no: op.item_no, p_value: op.value, p_comment: op.comment || null, p_minutes: op.minutes ?? null });
     else if (op.kind === 'receipt') r = await db.rpc('tg_guest_set_receipt', { p_token: token, p_amount: op.amount });
+    else if (op.kind === 'name') r = await db.rpc('tg_guest_set_name', { p_token: token, p_name: op.name });
     else return; // operaciones viejas (llegada / tiempos) de una versión anterior: se descartan
     if (r?.error) {
       if (isNetworkError(r.error)) throw r.error;
@@ -284,16 +286,20 @@ export async function startGuest(root, token, opts = {}) {
     const v = data.visit;
     const rows = [
       [T.taskPlace, `${esc(data.location?.name)}${data.location?.address ? ` · ${esc(data.location.address)}` : ''}`],
-      [T.taskWindow, `${fmtTime(v.window_start)} – ${new Date(v.window_start).toDateString() === new Date(v.window_end).toDateString() ? fmtTime(v.window_end).slice(-5) : fmtTime(v.window_end)}`],
-      v.order_text ? [T.taskOrder, esc(v.order_text)] : null,
+      [T.taskWindow, periodText(v.window_start, v.window_end)],
       v.receipt_limit != null ? [T.receiptLimit, fmtMoney(v.receipt_limit)] : null,
       v.special_task ? [T.taskSpecial, esc(v.special_task)] : null,
-      v.legend ? [T.taskLegend, esc(v.legend)] : null,
     ].filter(Boolean);
     return `<div class="g-task ${taskOpen ? 'open' : ''}">
       <button class="g-task-btn" id="g-task" aria-expanded="${taskOpen}"><span class="ic">${ICON.task}</span>${T.task}<span class="chev">${ICON.chev}</span></button>
       ${taskOpen ? `<dl class="g-task-body">${rows.map(([k, val]) => `<div><dt>${k}</dt><dd>${val}</dd></div>`).join('')}</dl>` : ''}
     </div>`;
+  }
+
+  // El cliente escribe su nombre (la Dirección ya no elige al cliente al crear la visita).
+  function nameField() {
+    const n = data.visit.guest_name || '';
+    return `<label class="g-field g-name ${n.trim() ? '' : 'need'}"><span class="lbl">${T.name} <em class="req">${T.required}</em></span><input id="g-name" maxlength="80" autocomplete="name" placeholder="${T.namePh}" value="${esc(n)}"></label>`;
   }
 
   const isDone = (n) => !missingItems([itemOf(n)], answers, (k) => photosFor(k).length).length;
@@ -325,9 +331,9 @@ export async function startGuest(root, token, opts = {}) {
       </header>
       <section class="hero"><b>${esc(data.location?.name || 'Кофе Репаблик')}</b><h1>${title}</h1><p>${sub}</p></section>
       ${data.visit.status === 'returned' ? `<div class="g-returned"><b>${T.returned}</b><p>${esc(data.visit.review_comment || '')}</p></div>` : ''}
-      ${screen !== 'thanks' ? taskPanel() : ''}
+      ${screen !== 'thanks' ? taskPanel() + nameField() : ''}
       <main class="g-body">${inner}</main>
-      ${screen !== 'thanks' ? `<p class="g-privacy">${line('lock')} Ответы видит только руководство. Имя не требуется. · ${done} / ${total}</p>` : ''}
+      ${screen !== 'thanks' ? `<p class="g-privacy">${done} / ${total}</p>` : ''}
       ${foot ? `<footer class="g-foot">${foot}</footer>` : ''}
       ${menuOpen ? stageMenu() : ''}
       <div class="g-toast" id="g-toast">${esc(flashMsg)}</div>`;
@@ -400,6 +406,7 @@ export async function startGuest(root, token, opts = {}) {
     const extra = [];
     if (!photosFor(null).length) extra.push(T.missReceipt);
     if (data.visit.receipt_amount == null) extra.push(T.missAmount);
+    if (!(data.visit.guest_name || '').trim()) extra.push(T.missName);
     if (queue.size() || pending.length) extra.push(T.missSync);
     const blocked = miss.size || extra.length;
     const filled = items().length - miss.size;
@@ -496,6 +503,15 @@ export async function startGuest(root, token, opts = {}) {
       if (f) addPhoto(inp.dataset.photo === 'receipt' ? null : Number(inp.dataset.photo), f);
     }));
     root.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); removePhoto(b.dataset.del); }));
+    $('g-name')?.addEventListener('input', (e) => e.target.closest('.g-name').classList.toggle('need', !e.target.value.trim()));
+    $('g-name')?.addEventListener('change', (e) => {
+      const name = e.target.value.trim();
+      if (name === (data.visit.guest_name || '')) return;
+      data.visit.guest_name = name;
+      queue.enqueue({ kind: 'name', name });
+      saveDraft(); flush();
+      if (screen === 'summary') render();
+    });
     $('g-amount')?.addEventListener('change', (e) => {
       const amount = e.target.value === '' ? null : Number(e.target.value);
       if (amount == null) return;

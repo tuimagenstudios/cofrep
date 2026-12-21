@@ -1,7 +1,7 @@
 // Panel «Мнение гостя» — solo Андрей, Мария y Tuimagen Studio (tg_can_view). Todo el texto visible en ruso.
-import { sb, esc, fmtTime, fmtDate, fmtMoney } from '../shared/sb.js';
+import { sb, esc, fmtTime, fmtDate, fmtMoney, periodText } from '../shared/sb.js?v=8';
 import { PHOTO_BUCKET } from '../shared/config.js';
-import { analyze, toTen } from '../shared/analysis.js?v=4';
+import { analyze } from '../shared/analysis.js?v=4';
 import { computeFlags } from '../shared/flags.js?v=4';
 import { showNotFound } from '../shared/notfound.js';
 
@@ -17,11 +17,13 @@ const LINE = {
   star: 'M12 2Q12 12 2 12Q12 12 12 22Q12 12 22 12Q12 12 12 2M4 2v4M2 4h4',
   heart: 'M12 21L3 12C-2 4 7 0 12 7c5-7 14-3 9 5Z',
   pay: 'M3 5h18v14H3zM3 10h18M6 15h4',
+  task: 'M8 4h8l1 2h2v15H5V6h2l1-2zM8.5 11.5h7M8.5 15.5h5',
 };
 const line = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${LINE[k]}"/></svg>`;
 const STAGES = [
   ['Встреча', 1, 3, 'cup'], ['Меню', 4, 7, 'book'], ['Заказ', 8, 13, 'food'],
-  ['Чистота и уют', 14, 20, 'star'], ['Сервис и блюда', 21, 26, 'heart'], ['Завершение', 27, 31, 'pay'],
+  ['Чистота и уют', 14, 20, 'star'], ['Сервис и блюда', 21, 26, 'heart'], ['Завершение', 27, 30, 'pay'],
+  ['Спецзадание', 31, 31, 'task'],
 ];
 const qText = (i) => esc(i.text).replace('___', 'N');
 // opts.stageRight(items) → texto a la derecha de la etapa; opts.right(i) → a la derecha de la pregunta;
@@ -43,7 +45,6 @@ const stagePct = (its) => {
 const RULE = { comment: { optional: 'комментарий по желанию', on_no: 'комментарий обязателен при «Нет»' }, photo: { none: 'без фото', optional: 'фото по желанию', on_no: 'фото обязательно при «Нет»' } };
 const NAV = [['', 'Мнение гостя'], ['visits', 'Визиты'], ['locations', 'Точки'], ['guests', 'Гости'], ['checklist', 'Чек-лист']];
 const TEAM_APP = '/Coffeerepublic/';
-const REPEAT_DAYS = 60;
 
 let root;
 let db = { items: [], locations: [], guests: [], visits: [], answers: [] };
@@ -91,8 +92,11 @@ async function loadAll() {
 // ---------- utilidades ----------
 const loc = (id) => db.locations.find((l) => l.id === id);
 const guest = (id) => db.guests.find((g) => g.id === id);
-const ten = (pct) => (pct == null ? '—' : String(toTen(pct)).replace('.', ','));
+// Имя пишет сам гость в анкете; у старых визитов — псевдоним из «Гости».
+const guestName = (v) => (v.guest_name || '').trim() || guest(v.guest_id)?.alias || '';
 const pctTxt = (p) => (p == null ? '—' : `${String(p).replace('.', ',')}%`);
+// Оценка в панели — процент по весу вопросов (вместо «из 10»).
+const scoreBig = (p) => (p == null ? '—' : `${String(p).replace('.', ',')}<span style="font-size:.55em;opacity:.75">%</span>`);
 const barCls = (p) => (p == null ? '' : p < 60 ? 'low' : p < 85 ? 'mid' : '');
 const guestLink = (token) => `${location.origin}${location.pathname}?t=${encodeURIComponent(token)}`;
 const statusPill = (s) => `<span class="st ${s}">${STATUS[s] || s}</span>`;
@@ -145,7 +149,7 @@ function renderOverview() {
     && (filters.location === 'all' || v.location_id === filters.location)
     && Date.parse(v.submitted_at) >= prevSince && Date.parse(v.submitted_at) < Date.now() - Number(filters.period) * 86400000);
   const prevA = analyze(db.items, prev, db.answers);
-  const delta = a.avgTen != null && prevA.avgTen != null ? Math.round((a.avgTen - prevA.avgTen) * 10) / 10 : null;
+  const delta = a.avgPct != null && prevA.avgPct != null ? Math.round((a.avgPct - prevA.avgPct) * 10) / 10 : null;
   const queue = db.visits.filter((v) => v.status === 'review');
   const noVisits = db.locations.filter((l) => l.active && !db.visits.some((v) => v.location_id === l.id && v.status === 'accepted'));
 
@@ -160,14 +164,14 @@ function renderOverview() {
   }).sort((x, y) => (y.avg ?? -1) - (x.avg ?? -1));
 
   const body = `
-    <h1>Мнение гостя</h1>
-    <p class="p-sub">Что сказали тайные гости: оценка из 10, процент по каждому из 31 вопроса и что улучшить. Оценка считается по весу вопросов, как в чек-листе.</p>
+    <h1>Оценка по проверке тайного гостя</h1>
+    <p class="p-sub">Оценка считается по весу вопросов, как в чек-листе.</p>
     <div class="p-filters">
-      <select id="f-loc"><option value="all">Все точки</option>${db.locations.map((l) => `<option value="${l.id}" ${filters.location === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select>
+      <select id="f-loc"><option value="all">Все точки</option>${db.locations.filter((l) => l.active).map((l) => `<option value="${l.id}" ${filters.location === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select>
       <select id="f-per">${[['30', '30 дней'], ['90', '90 дней'], ['365', 'Год'], ['all', 'Всё время']].map(([v, t]) => `<option value="${v}" ${filters.period === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
     </div>
     <div class="p-grid">
-      <div class="stat hero"><small>Оценка гостей</small><b>${ten(a.avgPct)}<span style="font-size:20px;opacity:.7"> / 10</span></b><em>${pctTxt(a.avgPct)} по весу вопросов${delta != null ? ` · ${delta >= 0 ? '+' : ''}${String(delta).replace('.', ',')} к прошлому периоду` : ''}</em></div>
+      <div class="stat hero"><small>Оценка гостей</small><b>${scoreBig(a.avgPct)}</b><em>по весу вопросов${delta != null ? ` · ${delta >= 0 ? '+' : ''}${String(delta).replace('.', ',')} п. к прошлому периоду` : ''}</em></div>
       <div class="stat"><small>Принятых визитов</small><b>${a.visits}</b><em>за выбранный период</em></div>
       <div class="stat"><small>Ждут проверки</small><b>${queue.length}</b><em style="color:#7A4E1C">${queue.length ? 'анкеты в очереди' : 'очередь пуста'}</em></div>
       <div class="stat"><small>Точки без визитов</small><b>${noVisits.length}</b><em style="color:${noVisits.length ? 'var(--bad-ink)' : ''}">${noVisits.map((l) => esc(l.name)).join(', ') || 'все проверены'}</em></div>
@@ -187,13 +191,13 @@ function renderOverview() {
           <h3>Рейтинг точек</h3>
           ${ranking.length ? `<table><tr><th>Точка</th><th>Оценка</th><th>Последний</th></tr>${ranking.map((r) => `
             <tr><td>${esc(r.l.name)}<div class="c">${r.n} виз.</div></td>
-            <td>${r.avg == null ? '<span style="color:var(--bad-ink)">нет визитов</span>' : `<b>${ten(r.avg)}</b>/10`}</td>
+            <td>${r.avg == null ? '<span style="color:var(--bad-ink)">нет визитов</span>' : `<b>${pctTxt(Math.round(r.avg * 10) / 10)}</b>`}</td>
             <td>${r.last ? `${fmtDate(r.last.submitted_at)}${r.prev ? ` <span class="c">${Number(r.last.score_pct) >= Number(r.prev.score_pct) ? '▲' : '▼'}</span>` : ''}` : '—'}</td></tr>`).join('')}</table>`
             : `<p class="empty">Добавьте точки во вкладке «Точки».</p>`}
         </section>
         <section class="box">
           <h3>Очередь проверки</h3>
-          ${queue.length ? `<table>${queue.map((v) => `<tr class="link" data-go="#panel/visit/${v.id}"><td>${esc(loc(v.location_id)?.name)}<div class="c">${esc(guest(v.guest_id)?.alias || 'без гостя')} · ${fmtTime(v.submitted_at)}</div></td><td>${ten(v.score_pct)}/10</td></tr>`).join('')}</table>` : '<p class="empty">Новых анкет нет.</p>'}
+          ${queue.length ? `<table>${queue.map((v) => `<tr class="link" data-go="#panel/visit/${v.id}"><td>${esc(loc(v.location_id)?.name)}<div class="c">${esc(guestName(v) || 'без имени')} · ${fmtTime(v.submitted_at)}</div></td><td>${pctTxt(v.score_pct)}</td></tr>`).join('')}</table>` : '<p class="empty">Новых анкет нет.</p>'}
         </section>
         <section class="box">
           <h3>Сильные стороны</h3>
@@ -201,7 +205,7 @@ function renderOverview() {
         </section>
       </div>
     </div>
-    <h2 class="sec-h">Все 31 вопрос <span>% ответов «Да» · нажмите на этап</span></h2>
+    <h2 class="sec-h">Список вопросов и спецзадание <span>% ответов «Да» · нажмите на этап</span></h2>
     ${stageCards(a.perItem, {
       stageRight: (its) => { const p = stagePct(its); return `<b class="qp ${barCls(p)}">${pctTxt(p)}</b>`; },
       right: (i) => `<b class="qp sm ${barCls(i.pct)}">${pctTxt(i.pct)}</b>`,
@@ -223,7 +227,7 @@ function bindGo() {
 function renderVisits(openForm) {
   const body = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-      <div><h1>Визиты</h1><p class="p-sub">Создайте визит и отправьте гостю ссылку или QR-код.</p></div>
+      <div><h1>Визиты</h1><p class="p-sub">Создайте визит и отправьте гостю ссылку.</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <a class="pbtn" href="#demo" target="_blank" rel="noopener" title="Демо-анкета: ничего не сохраняется">👁 Анкета глазами гостя</a>
         <button class="pbtn main" id="v-new">+ Новый визит</button>
@@ -233,7 +237,7 @@ function renderVisits(openForm) {
     <section class="box" id="v-share" style="display:none"></section>
     <section class="box">
       ${db.visits.length ? `<table><tr><th>Создан</th><th>Точка</th><th>Гость</th><th>Статус</th><th>Оценка</th></tr>
-      ${db.visits.map((v) => `<tr class="link" data-go="#panel/visit/${v.id}"><td>${fmtDate(v.created_at)}</td><td>${esc(loc(v.location_id)?.name)}</td><td>${esc(guest(v.guest_id)?.alias || '—')}</td><td>${statusPill(v.status)}</td><td>${v.score_pct == null ? '—' : `${ten(v.score_pct)}/10`}</td></tr>`).join('')}</table>`
+      ${db.visits.map((v) => `<tr class="link" data-go="#panel/visit/${v.id}"><td>${fmtDate(v.created_at)}</td><td>${esc(loc(v.location_id)?.name)}</td><td>${esc(guestName(v) || '—')}</td><td>${statusPill(v.status)}</td><td>${pctTxt(v.score_pct)}</td></tr>`).join('')}</table>`
       : '<p class="empty">Пока нет визитов.</p>'}
     </section>`;
   root.innerHTML = frame('visits', body);
@@ -244,52 +248,40 @@ function renderVisits(openForm) {
 
 function visitForm() {
   if (!db.locations.length) return '<p class="notice">Сначала добавьте хотя бы одну точку во вкладке «Точки».</p>';
+  // Период только датами (без часов), в часовом поясе устройства.
   const now = new Date();
-  // Valor para <input type="datetime-local"> en la hora del dispositivo (antes salía en UTC).
   const pad = (n) => String(n).padStart(2, '0');
-  const d = (h) => { const x = new Date(now); x.setHours(h, 0, 0, 0); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}T${pad(h)}:00`; };
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   return `<h3>Новый визит</h3>
   <form class="form" id="v-form">
     <label>Точка<select name="location_id" required>${db.locations.filter((l) => l.active).map((l) => `<option value="${l.id}">${esc(l.name)}</option>`).join('')}</select></label>
-    <label>Гость<select name="guest_id"><option value="">— без гостя —</option>${db.guests.map((g) => `<option value="${g.id}">${esc(g.alias)}</option>`).join('')}</select></label>
-    <label>Начало окна<input type="datetime-local" name="window_start" value="${d(12)}" required></label>
-    <label>Конец окна<input type="datetime-local" name="window_end" value="${d(15)}" required></label>
-    <label>Что заказать<input name="order_text" placeholder="капучино + десерт"></label>
-    <label>Чек до, ₽<input type="number" name="receipt_limit" min="0" placeholder="4500"></label>
-    <label>Вопрос 3: подойти с меню за, мин<input type="number" name="threshold_03" min="1" value="5"></label>
-    <label>Вопрос 13: подать за, мин<input type="number" name="threshold_13" min="1" value="15"></label>
-    <label class="wide">Спецзадание (вопрос 31)<input name="special_task" placeholder="Например: спросить о сезонном напитке"></label>
-    <label class="wide">Легенда для гостя<textarea name="legend" rows="2" placeholder="Например: вы пришли с подругой и выбираете десерт"></textarea></label>
-    <p class="notice wide" id="v-repeat" style="display:none"></p>
-    <div class="actions wide"><button class="pbtn main" type="submit">Создать и получить ссылку</button></div>
+    <label>Период для визита: с<input type="date" name="date_from" value="${today}" required></label>
+    <label>по<input type="date" name="date_to" value="${today}" required></label>
+    <label>Чек до, ₽<input type="number" name="receipt_limit" min="0" value="2000"></label>
+    <label>Вопрос 3: подать меню не позднее, мин<input type="number" name="threshold_03" min="1" value="3"></label>
+    <label>Вопрос 13: подать заказ не позднее, мин<input type="number" name="threshold_13" min="1" value="15"></label>
+    <label class="wide">Спецзадание (вопрос 31)<textarea name="special_task" rows="4" placeholder="Например: спросить о сезонном напитке"></textarea></label>
+    <div class="actions wide"><button class="pbtn main" type="submit">Создать ссылку на визит</button></div>
   </form>`;
 }
 
 function bindVisitForm() {
   const form = document.getElementById('v-form');
   if (!form) return;
-  const checkRepeat = () => {
-    const g = form.guest_id.value, l = form.location_id.value;
-    const since = Date.now() - REPEAT_DAYS * 86400000;
-    const hit = db.visits.find((v) => v.guest_id === g && v.location_id === l && g && Date.parse(v.created_at) >= since);
-    const el = document.getElementById('v-repeat');
-    el.style.display = hit ? '' : 'none';
-    if (hit) el.textContent = `Этот гость был на точке ${fmtDate(hit.submitted_at || hit.created_at)} — сотрудники могут его узнать.`;
-  };
-  form.guest_id.addEventListener('change', checkRepeat);
-  form.location_id.addEventListener('change', checkRepeat);
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = new FormData(form);
     const num = (k) => (f.get(k) === '' ? null : Number(f.get(k)));
+    // «с» — с начала дня, «по» — до конца дня (время устройства).
+    const day = (v, end) => { const [y, m, d] = String(v).split('-').map(Number); return new Date(y, m - 1, d, end ? 23 : 0, end ? 59 : 0, end ? 59 : 0).toISOString(); };
     const row = {
-      location_id: f.get('location_id'), guest_id: f.get('guest_id') || null,
-      window_start: new Date(f.get('window_start')).toISOString(), window_end: new Date(f.get('window_end')).toISOString(),
-      order_text: f.get('order_text') || null, receipt_limit: num('receipt_limit'),
-      threshold_03: num('threshold_03') ?? 5, threshold_13: num('threshold_13') ?? 15,
-      special_task: f.get('special_task') || null, legend: f.get('legend') || null,
+      location_id: f.get('location_id'),
+      window_start: day(f.get('date_from'), false), window_end: day(f.get('date_to'), true),
+      receipt_limit: num('receipt_limit'),
+      threshold_03: num('threshold_03') ?? 3, threshold_13: num('threshold_13') ?? 15,
+      special_task: (f.get('special_task') || '').trim() || null,
     };
-    if (Date.parse(row.window_end) <= Date.parse(row.window_start)) return toast('Конец окна должен быть позже начала.');
+    if (Date.parse(row.window_end) < Date.parse(row.window_start)) return toast('Дата «по» не может быть раньше даты «с».');
     const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
     const r = await sb.from('tg_visits').insert(row).select().single();
     btn.disabled = false;
@@ -350,22 +342,20 @@ async function renderReview(id) {
   const body = `
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
       <div><h1>${esc(l?.name)} · ${statusPill(v.status)}</h1>
-      <p class="p-sub">Гость: ${esc(guest(v.guest_id)?.alias || '—')} · окно ${fmtTime(v.window_start)}–${new Date(v.window_start).toDateString() === new Date(v.window_end).toDateString() ? fmtTime(v.window_end).slice(-5) : fmtTime(v.window_end)} · отправлено ${fmtTime(v.submitted_at)}</p></div>
-      <div class="stat hero" style="min-width:180px"><small>Оценка</small><b>${ten(v.score_pct)}<span style="font-size:18px;opacity:.7"> / 10</span></b><em>${pctTxt(v.score_pct)}</em></div>
+      <p class="p-sub">Гость: ${esc(guestName(v) || '—')} · ${periodText(v.window_start, v.window_end)}</p></div>
+      <div class="stat hero" style="min-width:180px"><small>Оценка</small><b>${scoreBig(v.score_pct)}</b><em>по весу вопросов</em></div>
     </div>
     <section class="box"><h3>На что обратить внимание</h3>
-      ${flags.length ? flags.map((f) => `<span class="flag ${f.severity === 'info' ? 'info' : ''}">⚑ ${esc(f.text_ru)}</span>`).join('') : '<p class="empty">Подозрительного не найдено.</p>'}
+      ${flags.length ? flags.map((f) => `<span class="flag ${f.severity === 'info' ? 'info' : ''}">⚑ ${esc(f.text_ru)}</span>`).join('') : '<p class="empty">Замечаний нет: даты фото, время визита и сумма чека в порядке.</p>'}
       <div class="row"><span class="t">Чек</span><span>${fmtMoney(v.receipt_amount)}${v.receipt_limit != null ? ` (лимит ${fmtMoney(v.receipt_limit)})` : ''}</span></div>
       ${phBy(null).length ? `<div class="thumbs">${phBy(null).map((p) => `<a href="${urls.get(p.id)}" target="_blank" rel="noopener"><img src="${urls.get(p.id)}" alt="Чек"></a>`).join('')}</div>` : ''}
     </section>
     ${v.status === 'review' ? `<section class="box no-print"><h3>Решение</h3>
       <textarea id="r-comment" class="field" rows="2" placeholder="Комментарий для гостя (обязателен, если возвращаете на доработку)" style="display:block;width:100%;background:#fff;color:var(--ink);border:1px solid var(--paper-line);border-radius:10px;padding:10px;font-size:14px"></textarea>
       <div class="actions"><button class="pbtn main" data-dec="accept">Принять</button><button class="pbtn" data-dec="return">Вернуть на доработку</button><button class="pbtn danger" data-dec="reject">Отклонить</button></div></section>` : ''}
-    <section class="box no-print"><h3>Возмещение чека</h3>
-      <select id="r-reimb">${[['none', 'не нужно'], ['to_pay', 'к оплате'], ['paid', 'оплачено']].map(([k, t]) => `<option value="${k}" ${v.reimbursement === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
-      <div class="actions"><a class="pbtn" href="#panel/visit/${id}/report">Отчёт (PDF)</a>${['created', 'in_progress', 'returned'].includes(v.status) ? '<button class="pbtn" id="r-share">Ссылка для гостя</button>' : ''}${queueNext ? `<a class="pbtn" href="#panel/visit/${queueNext.id}">Следующая анкета →</a>` : ''}</div>
-      <div id="r-share-box"></div></section>
-    <h2 class="sec-h">Ответы <span>нажмите на этап</span></h2>
+    <section class="box no-print"><h3>Ответы тайного гостя</h3>
+      <div class="actions"><a class="pbtn" href="#panel/visit/${id}/report">Отчёт (PDF)</a>${queueNext ? `<a class="pbtn" href="#panel/visit/${queueNext.id}">Следующая анкета →</a>` : ''}</div></section>
+    <h2 class="sec-h"><span>нажмите на этап</span></h2>
     ${stageCards(db.items, {
       stageRight: (its) => `${its.filter((i) => ansBy.get(i.item_no)?.value === 'yes').length} / ${its.length} «Да»`,
       right: (i) => { const a = ansBy.get(i.item_no); return `<b class="qa ${a?.value || ''}">${ansLabel(i, a)}</b>`; },
@@ -386,12 +376,6 @@ async function renderReview(id) {
     toast('Сохранено');
     renderReview(id);
   }));
-  document.getElementById('r-reimb').addEventListener('change', async (e) => {
-    const r = await sb.rpc('tg_admin_set_reimbursement', { p_visit_id: id, p_value: e.target.value });
-    if (r.error) return toast('Ошибка');
-    v.reimbursement = e.target.value; toast('Сохранено');
-  });
-  document.getElementById('r-share')?.addEventListener('click', () => showShare(document.getElementById('r-share-box'), v));
 }
 
 // ---------- Отчёт ----------
@@ -403,8 +387,8 @@ async function renderReport(id) {
   root.innerHTML = frame('visits', `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
       <div><img src="shared/logo-turquesa.svg" alt="" style="height:36px"><h1 style="margin-top:8px">Отчёт тайного гостя</h1>
-      <p class="p-sub">${esc(loc(v.location_id)?.name)} · ${fmtTime(v.submitted_at)} · гость: ${esc(guest(v.guest_id)?.alias || '—')}</p></div>
-      <div class="stat hero"><small>Оценка</small><b>${ten(v.score_pct)}<span style="font-size:18px;opacity:.7"> / 10</span></b><em>${pctTxt(v.score_pct)}</em></div>
+      <p class="p-sub">${esc(loc(v.location_id)?.name)} · ${fmtTime(v.submitted_at)} · гость: ${esc(guestName(v) || '—')}</p></div>
+      <div class="stat hero"><small>Оценка</small><b>${scoreBig(v.score_pct)}</b><em>по весу вопросов</em></div>
     </div>
     <div class="actions no-print"><button class="pbtn main" id="rep-print">Печать / PDF</button><a class="pbtn" href="#panel/visit/${id}">← Назад</a></div>
     ${stageCards(db.items, {
