@@ -339,32 +339,32 @@ function pathDoneDate(p){
 async function drawCertificate(p,preview){
  const CR=certText(),who=preview?.name||data.me.display_name,pathTitle=preview?.path||p.title;
  const W=2000,H=1414,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
- const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#fbf4e8');bg.addColorStop(1,'#f1e2c9');g.fillStyle=bg;g.fillRect(0,0,W,H);
- // marco doble dorado
- g.strokeStyle='#b8873f';g.lineWidth=14;g.strokeRect(60,60,W-120,H-120);g.lineWidth=3;g.strokeRect(96,96,W-192,H-192);
+ const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#fffaf2');bg.addColorStop(1,'#e1f1ec');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ // marco doble turquesa (colores de CR)
+ g.strokeStyle='#4e928f';g.lineWidth=14;g.strokeRect(60,60,W-120,H-120);g.lineWidth=3;g.strokeRect(96,96,W-192,H-192);
  // esquinas
- g.fillStyle='#b8873f';for(const [x,y] of [[96,96],[W-96,96],[96,H-96],[W-96,H-96]]){g.beginPath();g.arc(x,y,16,0,7);g.fill();}
+ g.fillStyle='#4e928f';for(const [x,y] of [[96,96],[W-96,96],[96,H-96],[W-96,H-96]]){g.beginPath();g.arc(x,y,16,0,7);g.fill();}
  const center=(txt,y,font,color)=>{g.font=font;g.fillStyle=color;g.textAlign='center';g.fillText(txt,W/2,y);};
  // Logo oficial de la cafetería (elefante con taza y nombre), sin el vaso.
- const logo=new Image();logo.src='./assets/logo-oro.svg';await new Promise(r=>{logo.onload=r;logo.onerror=r;});
- if(logo.naturalWidth){const lw=600,lh=lw*50/158;g.save();g.shadowColor='#5a301855';g.shadowBlur=6;g.shadowOffsetY=3;g.drawImage(logo,W/2-lw/2,150,lw,lh);g.restore();}
- center(CR.heading,480,'700 112px Georgia, serif','#3a2214');
- g.strokeStyle='#b8873f';g.lineWidth=3;g.beginPath();g.moveTo(W/2-260,515);g.lineTo(W/2+260,515);g.stroke();
- center(CR.confirms,600,'italic 40px Georgia, serif','#7a5233');
- center(who,720,'700 96px Georgia, serif','#2b1a10');
- g.beginPath();g.moveTo(W/2-420,750);g.lineTo(W/2+420,750);g.strokeStyle='#d6b98c';g.lineWidth=2;g.stroke();
- center(CR.passed,830,'40px Georgia, serif','#7a5233');
- center('«'+pathTitle+'»',925,'700 62px Georgia, serif','#5a3018');
+ const logo=new Image();logo.src='./assets/logo-turquesa.svg';await new Promise(r=>{logo.onload=r;logo.onerror=r;});
+ if(logo.naturalWidth){const lw=600,lh=lw*50/158;g.save();g.shadowColor='#123e3c33';g.shadowBlur=6;g.shadowOffsetY=3;g.drawImage(logo,W/2-lw/2,150,lw,lh);g.restore();}
+ center(CR.heading,480,'700 112px Georgia, serif','#123e3c');
+ g.strokeStyle='#4e928f';g.lineWidth=3;g.beginPath();g.moveTo(W/2-260,515);g.lineTo(W/2+260,515);g.stroke();
+ center(CR.confirms,600,'italic 40px Georgia, serif','#4a6b69');
+ center(who,720,'700 96px Georgia, serif','#123e3c');
+ g.beginPath();g.moveTo(W/2-420,750);g.lineTo(W/2+420,750);g.strokeStyle='#a9c7c4';g.lineWidth=2;g.stroke();
+ center(CR.passed,830,'40px Georgia, serif','#4a6b69');
+ center('«'+pathTitle+'»',925,'700 62px Georgia, serif','#25605c');
  const n=preview?3:pathCourses(p).length,date=(preview?new Date():pathDoneDate(p)).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
- center(`${CR.courses}: ${n} · ${CR.date}: ${date}`,1010,'34px Georgia, serif','#7a5233');
+ center(`${CR.courses}: ${n} · ${CR.date}: ${date}`,1010,'34px Georgia, serif','#4a6b69');
  // sello
- if(CR.stamp!==false){const sx=W-360,sy=H-330;g.save();g.translate(sx,sy);g.rotate(-.18);g.strokeStyle='#b8873f';g.lineWidth=6;g.beginPath();g.arc(0,0,120,0,7);g.stroke();g.lineWidth=2;g.beginPath();g.arc(0,0,100,0,7);g.stroke();
- g.font='64px Georgia';g.fillStyle='#b8873f';g.textAlign='center';g.textBaseline='middle';g.fillText('★',0,4);g.textBaseline='alphabetic';g.restore();}
+ if(CR.stamp!==false){const sx=W-360,sy=H-330;g.save();g.translate(sx,sy);g.rotate(-.18);g.strokeStyle='#4e928f';g.lineWidth=6;g.beginPath();g.arc(0,0,120,0,7);g.fillStyle='#f9d8b1';g.fill();g.stroke();g.lineWidth=2;g.beginPath();g.arc(0,0,100,0,7);g.stroke();
+ g.font='64px Georgia';g.fillStyle='#4e928f';g.textAlign='center';g.textBaseline='middle';g.fillText('★',0,4);g.textBaseline='alphabetic';g.restore();}
  // firma
- g.strokeStyle='#5a3018';g.lineWidth=2;g.beginPath();g.moveTo(260,H-240);g.lineTo(700,H-240);g.stroke();
- g.font='30px Georgia, serif';g.fillStyle='#7a5233';g.textAlign='center';g.fillText(CR.signLabel||CR.sign,480,H-196);
- if(CR.signName){g.font='italic 40px Georgia, serif';g.fillStyle='#3a2214';g.fillText(CR.signName,480,H-256);}
- if(CR.extra)center(CR.extra,1075,'italic 30px Georgia, serif','#7a5233');
+ g.strokeStyle='#25605c';g.lineWidth=2;g.beginPath();g.moveTo(260,H-240);g.lineTo(700,H-240);g.stroke();
+ g.font='30px Georgia, serif';g.fillStyle='#4a6b69';g.textAlign='center';g.fillText(CR.signLabel||CR.sign,480,H-196);
+ if(CR.signName){g.font='italic 40px Georgia, serif';g.fillStyle='#123e3c';g.fillText(CR.signName,480,H-256);}
+ if(CR.extra)center(CR.extra,1075,'italic 30px Georgia, serif','#4a6b69');
  return c;
 }
 async function showCertificate(id){
