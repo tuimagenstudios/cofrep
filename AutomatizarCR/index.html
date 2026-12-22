@@ -1,16 +1,17 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="locked">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="theme-color" content="#191310">
+  <meta name="theme-color" content="#fffaf2">
   <meta name="coffee-push-api" content="https://kqhbfyhixrnfvsvgekme.supabase.co/functions/v1/review-push/">
   <title>Coffee Republic</title>
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
+  <script src="gate.js"></script>
   <script src="krispy.js" defer></script>
   <script src="panel.js" defer></script>
   <script src="pwa.js" defer></script>
@@ -24,6 +25,7 @@
       <a href="#schedule" data-copy="schedule"></a>
     </nav>
     <div class="top-actions">
+      <a id="team-app" class="button" href="/Coffeerepublic/" data-copy="teamApp" hidden></a>
       <button id="language" type="button" hidden>Español</button>
       <button id="bell" type="button" aria-controls="alerts" data-label="alerts" hidden>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg><span id="alert-count">0</span>

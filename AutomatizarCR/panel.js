@@ -15,6 +15,7 @@ const storageKey = "coffee-republic-v2-panel";
 const mobileDevice = navigator.userAgentData?.mobile === true || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const copy = {
   navigation: ["Навигация", "Navegación"],
+  teamApp: ["← Приложение команды", "← App del equipo"],
   area: ["УПРАВЛЕНИЕ РЕПУТАЦИЕЙ", "GESTIÓN DE REPUTACIÓN"],
   title: ["Отзывы гостей", "Reseñas de clientes"],
   address: ["Хабаровск, улица Муравьёва-Амурского, 50", "Jabárovsk, calle Muraviova-Amurskogo, 50"],
