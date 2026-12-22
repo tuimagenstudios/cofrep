@@ -1,8 +1,8 @@
 // Anketa del cliente misterioso (тайный гость). Todo el texto visible está en ruso.
 // v2 (19-12-2026): arranca directo en las preguntas; sin GPS ni cronómetro; 31 preguntas con peso,
 // tercera opción propia y reglas de comentario y foto (Excel «ТЗ для коддинга»).
-import { sb, esc, isNetworkError, fmtMoney, periodText } from '../shared/sb.js?v=8';
-import { PHOTO_BUCKET } from '../shared/config.js';
+import { sb, esc, isNetworkError, fmtMoney, periodText } from '../shared/sb.js?v=9';
+import { PHOTO_BUCKET } from '../shared/config.js?v=2';
 import { createQueue } from '../shared/offlineQueue.js';
 import { suggestMinutesAnswer, commentRequired, photoRequired, minutesRequired, missingItems, altAllowed } from '../shared/score.js?v=12';
 import { preparePhoto } from './photos.js';
@@ -14,6 +14,7 @@ const T = {
   closed: 'Визит закрыт. Спасибо за помощь!',
   late: 'Время визита истекло. Если вы уже были в заведении, свяжитесь с координатором.',
   loadErr: 'Не удалось загрузить анкету. Проверьте интернет и обновите страницу.',
+  loading: 'Загружаем анкету…', retry: 'Повторить',
   saved: 'Сохранено', waiting: 'Ждёт сети',
   next: 'Далее', back: 'Назад', toReceipt: 'К чеку', toSummary: 'К итогу',
   yes: 'Да', no: 'Нет',
@@ -103,15 +104,16 @@ export async function startGuest(root, token, opts = {}) {
 
   // ---------- datos ----------
   async function load() {
+    msg(T.loading);
     const { data: d, error } = await db.rpc('tg_guest_get_visit', { p_token: token });
     if (error) {
       if (isNetworkError(error) && localStorage.getItem(draftKey)) { data = loadJson(draftKey, null).data; }
       else if (error.message === 'invalid_token') { return showNotFound(root); } // enlace falso o ajeno: la página «no existe»
-      else { return msg(T.loadErr); }
+      else { return msg(T.loadErr, true); }
     } else {
       data = d;
     }
-    if (!data) return msg(T.loadErr);
+    if (!data) return msg(T.loadErr, true);
     if (data.state === 'closed') return msg(T.closed);
     if (data.state === 'late') return msg(T.late);
     answers = new Map((data.answers || []).map((a) => [a.item_no, { value: a.value, comment: a.comment || '', minutes: a.minutes }]));
@@ -556,9 +558,10 @@ export async function startGuest(root, token, opts = {}) {
     return i === -1 ? 0 : i;
   }
 
-  function msg(text) {
+  function msg(text, retry = false) {
     root.className = 'guest screen-msg';
-    root.innerHTML = `<img src="shared/logo-turquesa.svg" alt="Кофе Репаблик" class="boot-logo"><p>${esc(text)}</p>`;
+    root.innerHTML = `<img src="shared/logo-turquesa.svg" alt="Кофе Репаблик" class="boot-logo"><p>${esc(text)}</p>${retry ? `<button class="btn btn-main" id="g-retry">${T.retry}</button>` : ''}`;
+    document.getElementById('g-retry')?.addEventListener('click', () => load());
   }
 
   // Reintento automático: muchos teléfonos siguen «online» con una red que no funciona,

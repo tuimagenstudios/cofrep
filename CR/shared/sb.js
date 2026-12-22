@@ -1,9 +1,11 @@
 // Cliente de Supabase compartido. Usa la misma sesión que la app de equipo (misma storageKey y dominio),
 // así la Dirección que ya entró en /Coffeerepublic/ abre el panel sin volver a iniciar sesión.
-import { SUPABASE_URL, SUPABASE_ANON_KEY, AUTH_STORAGE_KEY } from './config.js';
+import { createNet } from './net.js';
+import { SUPABASE_URL, SUPABASE_DIRECT_URL, SUPABASE_ANON_KEY, AUTH_STORAGE_KEY } from './config.js?v=2';
 
 export const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: AUTH_STORAGE_KEY },
+  global: { fetch: createNet((...a) => fetch(...a), { bridge: SUPABASE_URL, direct: SUPABASE_DIRECT_URL }) },
 });
 
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

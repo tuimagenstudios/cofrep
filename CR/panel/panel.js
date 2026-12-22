@@ -1,6 +1,6 @@
 // Panel «Мнение гостя» — solo Андрей, Мария y Tuimagen Studio (tg_can_view). Todo el texto visible en ruso.
-import { sb, esc, fmtTime, fmtDate, fmtMoney, periodText } from '../shared/sb.js?v=8';
-import { PHOTO_BUCKET } from '../shared/config.js';
+import { sb, esc, isNetworkError, fmtTime, fmtDate, fmtMoney, periodText } from '../shared/sb.js?v=9';
+import { PHOTO_BUCKET } from '../shared/config.js?v=2';
 import { analyze } from '../shared/analysis.js?v=11';
 import { computeFlags } from '../shared/flags.js?v=4';
 import { showNotFound } from '../shared/notfound.js';
@@ -54,9 +54,10 @@ let filters = { location: 'all', period: '90' };
 export async function startPanel(el) {
   root = el;
   // Sin sesión o fuera de la lista (Андрей, Мария, Tuimagen Studio): 404 genérico, la página «no existe».
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session) return showNotFound(root);
+  const { data: { session }, error: authErr } = await sb.auth.getSession();
+  if (!session) return authErr && isNetworkError(authErr) ? loadFailed() : showNotFound(root);
   const { data: ok, error } = await sb.rpc('tg_can_view');
+  if (error && isNetworkError(error)) return loadFailed(); // sin conexión no es lo mismo que sin permiso
   if (error || ok !== true) return showNotFound(root);
   document.body.classList.add('panel-body');
   // Con acceso confirmado, un error de carga se explica en pantalla (antes caía al 404).
@@ -64,12 +65,16 @@ export async function startPanel(el) {
     await loadAll();
   } catch (err) {
     console.error(err);
-    root.innerHTML = frame('', `<section class="box"><h3>Не удалось загрузить данные</h3><p class="p-sub">Проверьте интернет и попробуйте ещё раз.</p><div class="actions"><button class="pbtn main" id="p-retry">Повторить</button></div></section>`);
-    document.getElementById('p-retry').addEventListener('click', () => location.reload());
-    return;
+    return loadFailed();
   }
   window.addEventListener('hashchange', () => { try { route(); } catch (err) { console.error(err); toast('Ошибка. Обновите страницу.'); } });
   route();
+}
+
+function loadFailed() {
+  document.body.classList.add('panel-body');
+  root.innerHTML = frame('', `<section class="box"><h3>Не удалось загрузить данные</h3><p class="p-sub">Проверьте интернет и попробуйте ещё раз.</p><div class="actions"><button class="pbtn main" id="p-retry">Повторить</button></div></section>`);
+  document.getElementById('p-retry').addEventListener('click', () => location.reload());
 }
 
 async function loadAll() {
