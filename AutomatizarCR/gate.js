@@ -43,6 +43,9 @@
     void domReady.then(() => {
       document.getElementById("gate")?.remove();
       document.getElementById("team-app").hidden = false;
+      // La puerta cerró esta ventana mientras comprobaba el permiso; es la única entrada a la configuración de avisos.
+      const alerts = document.getElementById("alerts");
+      if (new URLSearchParams(location.search).get("avisos") === "1" && !alerts.open) alerts.showModal();
     });
   }
 
