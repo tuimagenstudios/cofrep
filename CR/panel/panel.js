@@ -1,6 +1,6 @@
 // Panel «Мнение гостя» — solo Андрей, Мария y Tuimagen Studio (tg_can_view). Todo el texto visible en ruso.
-import { sb, esc, isNetworkError, fmtTime, fmtDate, fmtMoney, periodText } from '../shared/sb.js?v=10';
-import { PHOTO_BUCKET } from '../shared/config.js?v=3';
+import { sb, esc, isNetworkError, fmtTime, fmtDate, fmtMoney, periodText } from '../shared/sb.js?v=11';
+import { PHOTO_BUCKET } from '../shared/config.js?v=4';
 import { analyze } from '../shared/analysis.js?v=11';
 import { computeFlags } from '../shared/flags.js?v=4';
 import { showNotFound } from '../shared/notfound.js';
@@ -49,6 +49,7 @@ const TEAM_APP = '/Coffeerepublic/';
 
 let root;
 let db = { items: [], locations: [], guests: [], visits: [], answers: [] };
+const photoUrls = []; // fotos de la visita abierta
 let filters = { location: 'all', period: '90' };
 
 export async function startPanel(el) {
@@ -89,8 +90,8 @@ async function loadAll() {
   db = { ...db, items: items.data, locations: locations.data, guests: guests.data, visits: visits.data };
   const ids = db.visits.filter((v) => v.status === 'accepted').map((v) => v.id);
   db.answers = [];
-  for (let i = 0; i < ids.length; i += 100) {
-    const r = await sb.from('tg_answers').select('visit_id,item_no,value,comment').in('visit_id', ids.slice(i, i + 100));
+  for (let i = 0; i < ids.length; i += 40) {
+    const r = await sb.from('tg_answers').select('visit_id,item_no,value,comment').in('visit_id', ids.slice(i, i + 40));
     if (r.error) throw r.error;
     db.answers.push(...r.data);
   }
@@ -351,8 +352,15 @@ async function renderReview(id) {
   }
   const urls = new Map();
   if (photos.length) {
-    const s = await sb.storage.from(PHOTO_BUCKET).createSignedUrls(photos.map((p) => p.path), 600);
-    (s.data || []).forEach((x, i) => urls.set(photos[i].id, x.signedUrl));
+    // Se bajan con la sesión (no con enlaces firmados): así también se ven por el camino de Google.
+    photoUrls.splice(0).forEach((u) => URL.revokeObjectURL(u));
+    await Promise.all(photos.map(async (p) => {
+      const f = await sb.storage.from(PHOTO_BUCKET).download(p.path);
+      if (f.error) return console.error(f.error);
+      const u = URL.createObjectURL(f.data);
+      photoUrls.push(u);
+      urls.set(p.id, u);
+    }));
   }
   const l = loc(v.location_id);
   const flags = computeFlags(v, photos, others);

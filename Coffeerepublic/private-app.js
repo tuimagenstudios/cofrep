@@ -6,24 +6,27 @@ const KEY='sb_publishable_L0FuNHn2SiCXNQ2OCENXEw_jFW-pZ4E';
 const API=URL+'/functions/v1/coffee-api';
 const root=document.querySelector('#app'),dialog=document.querySelector('#detail');
 if(!window.supabase){root.textContent='Не удалось загрузить приложение. Проверьте соединение и обновите страницу.';return;}
-// Pedidos con límite de espera (misma lógica que CR/shared/net.js): si la red se traba, las lecturas se reintentan y el resto avisa.
-const READ_RPC=/\/rpc\/(coffee_leaderboard|coffee_storage_usage)$/;
-function createNet(rawFetch, { read = [15000, 25000], write = 45000, storage = 120000, pause = 800, bridge = '', direct = '' } = {}) {
-  let skipBridge = false; // el puente no contestó y el camino directo sí: seguir directo hasta recargar
-  const directUrl = (url) => direct + url.slice(bridge.length);
-  async function once(input, init, ms) {
-    if (!ms) return rawFetch(input, init);
+// ===== Copia de CR/shared/net.js: si se cambia allá, copiar acá =====
+// Pedidos a Supabase con límite de espera y dos caminos.
+//  - Directo: el normal.
+//  - Google: un script puente (integraciones/puente-apps-script.gs) para las redes que cortan a Supabase cerca de los 20 KB.
+// Al abrir se manda un pedido de prueba de unos 150 KB: si pasa completo se usa el directo; si no, el puente. Así la app abre sin VPN.
+//  - Lecturas: se cortan y se reintentan solas, por el camino que corresponda en ese momento.
+//  - Escrituras: se cortan, pero no se repiten acá (podrían haberse guardado).
+//  - La respuesta se baja completa dentro del límite: también cubre las que se cortan por la mitad.
+const READ_RPC = /\/rpc\/(tg_can_view|tg_guest_get_visit|tg_admin_cleanup_candidates|coffee_leaderboard|coffee_storage_usage)$/;
+
+function createNet(rawFetch, { read = [15000, 25000], write = 45000, storage = 120000, pause = 800, relay = '', target = '', key = '', store = null, probe = 6000, patience = 1500, fresh = 300000, gather = 15 } = {}) {
+  let mode = null, probing = null, checked = 0, lot = [];
+  const canRelay = !!relay && !!target;
+
+  async function limited(ms, outer, work) {
     const ctl = new AbortController();
-    const outer = init.signal;
     const stop = () => ctl.abort();
     if (outer?.aborted) stop(); else outer?.addEventListener('abort', stop);
     let late = false;
-    const timer = setTimeout(() => { late = true; stop(); }, ms);
-    try {
-      const r = await rawFetch(input, { ...init, signal: ctl.signal });
-      const body = await r.arrayBuffer();
-      return new Response(body.byteLength ? body : null, { status: r.status, statusText: r.statusText, headers: r.headers });
-    } catch (err) {
+    const timer = ms ? setTimeout(() => { late = true; stop(); }, ms) : 0;
+    try { return await work(ctl.signal); } catch (err) {
       if (late) throw new TypeError('Failed to fetch (timeout)');
       throw err;
     } finally {
@@ -32,29 +35,140 @@ function createNet(rawFetch, { read = [15000, 25000], write = 45000, storage = 1
     }
   }
 
-  return async function net(input, init = {}) {
-    const url = String(input?.url ?? input);
-    const canSwitch = !!bridge && !!direct && typeof input !== 'object' && url.startsWith(bridge);
-    if (canSwitch && skipBridge) input = directUrl(url);
-    const method = (init.method || input?.method || 'GET').toUpperCase();
-    if (url.includes('/storage/v1/')) return once(input, init, storage);
-    const isRead = method === 'GET' || method === 'HEAD' || READ_RPC.test(url.split('?')[0]);
-    if (!isRead) return once(input, init, write);
-    for (let i = 0; ; i++) {
-      try { return await once(input, init, read[i]); } catch (err) {
-        if (init.signal?.aborted) throw err;
-        if (i === read.length - 1) {
-          if (!canSwitch || skipBridge) throw err;
-          const r = await once(directUrl(url), init, read[0]);
-          skipBridge = true;
-          return r;
-        }
-        await new Promise((r) => setTimeout(r, pause));
+  const make = (body, r) => new Response(body && (body.byteLength || body.length) ? body : null, r);
+
+  const direct = (input, init, ms) => limited(ms, init.signal, async (signal) => {
+    const r = await rawFetch(input, ms ? { ...init, signal } : init);
+    return make(await r.arrayBuffer(), { status: r.status, statusText: r.statusText, headers: r.headers });
+  });
+
+  // ¿Esta red deja pasar algo grande? PostgREST devuelve en el error el nombre que se le mandó: ida 48 KB, vuelta 96 KB. No toca datos.
+  // Tiene que ser bastante más que los ~20 KB del corte: con 16 KB a veces pasaba y la app se trababa después.
+  function check() {
+    if (!canRelay) return Promise.resolve('direct');
+    probing ??= limited(probe, null, async (signal) => {
+      const r = await rawFetch(`${target}/rest/v1/rpc/tg_net_probe`, { method: 'POST', signal, headers: { apikey: key, 'Content-Type': 'application/json' }, body: JSON.stringify({ ['p' + 'x'.repeat(48000)]: 1 }) });
+      await r.arrayBuffer();
+      return 'direct';
+    }).catch(() => 'relay').then((m) => {
+      mode = m; probing = null; checked = Date.now();
+      try { store?.setItem('net-mode', m); } catch { /* sin almacenamiento: se prueba cada vez */ }
+      return m;
+    });
+    return probing;
+  }
+  // Camino para un pedido. Se arranca con lo último que funcionó y se comprueba de fondo; la red puede cambiar (VPN, wifi).
+  async function choose(isRead, isFile) {
+    if (!canRelay) return 'direct';
+    if (!mode) { try { const m = store?.getItem('net-mode'); if (m === 'direct' || m === 'relay') mode = m; } catch { /* se prueba igual */ } }
+    const age = Date.now() - checked;
+    if (age > fresh || (isFile && !isRead && age > 60000)) check();
+    if (mode === 'relay') return mode;
+    // Lo que guarda datos no se puede repetir: espera a saber si la red sirve.
+    if (!isRead) return probing ?? mode;
+    if (mode) return mode;
+    // Primera vez: si la prueba no contestó enseguida, leer por Google es más lento pero seguro.
+    return Promise.race([probing, new Promise((ok) => setTimeout(() => ok('relay'), patience))]);
+  }
+  // Una lectura directa se abandona apenas se sabe que esta red corta.
+  function directRead(input, init, ms) {
+    if (!probing) return direct(input, init, ms);
+    const ctl = new AbortController();
+    const stop = () => ctl.abort();
+    init.signal?.addEventListener('abort', stop);
+    const moved = probing.then((m) => (m === 'relay' ? (stop(), viaRelay(input, init, ms)) : new Promise(() => {})));
+    const straight = direct(input, { ...init, signal: ctl.signal }, ms);
+    return Promise.race([moved, straight.catch((err) => { if (ctl.signal.aborted && !init.signal?.aborted) return moved; throw err; })]);
+  }
+
+  async function pack(input, init) {
+    const q = new Request(input, init);
+    const u = new window.URL(q.url);
+    const h = {};
+    q.headers.forEach((v, k) => { h[k] = v; });
+    let m = q.method;
+    if (m === 'HEAD') { m = 'GET'; h.range = '0-0'; } // Apps Script no tiene HEAD: se pide una sola fila
+    const out = { m, p: u.pathname + u.search, h };
+    if (m !== 'GET') {
+      const bytes = new Uint8Array(await q.arrayBuffer());
+      if (bytes.length) {
+        if (/json|text|urlencoded/.test(h['content-type'] || '')) out.b = new TextDecoder().decode(bytes);
+        else { out.x = 1; out.b = toB64(bytes); }
       }
     }
-  };
+    return out;
+  }
+
+  // Los pedidos que salen juntos viajan en un solo envío: cada ida y vuelta por Google tarda más de un segundo.
+  function send(q) {
+    return new Promise((ok, no) => {
+      lot.push({ q, ok, no });
+      if (lot.length === 1) setTimeout(flush, gather);
+    });
+  }
+  async function flush() {
+    const all = lot; lot = [];
+    for (let i = 0; i < all.length; i += 12) {
+      const part = all.slice(i, i + 12);
+      (async () => {
+        try {
+          // text/plain a propósito: así el navegador no pregunta antes (Apps Script no contesta OPTIONS).
+          const r = await rawFetch(relay, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ r: part.map((x) => x.q) }), credentials: 'omit' });
+          const d = await r.json().catch(() => ({}));
+          if (!Array.isArray(d.r) || d.r.length !== part.length) throw new TypeError(`Failed to fetch (relay ${d.error || r.status})`);
+          part.forEach((x, n) => x.ok(d.r[n]));
+        } catch (err) { part.forEach((x) => x.no(err)); }
+      })();
+    }
+  }
+  const aborted = (signal) => new Promise((_, no) => {
+    const stop = () => no(new DOMException('aborted', 'AbortError'));
+    if (signal.aborted) stop(); else signal.addEventListener('abort', stop);
+  });
+  const viaRelay = (input, init, ms) => limited(ms, init.signal, async (signal) => {
+    const q = await pack(input, init);
+    const a = await Promise.race([send(q), aborted(signal)]);
+    return make(a.x ? fromB64(a.b) : a.b, { status: a.s, headers: a.h });
+  });
+
+  async function net(input, init = {}) {
+    const url = String(input?.url ?? input);
+    const method = (init.method || input?.method || 'GET').toUpperCase();
+    const isFile = url.includes('/storage/v1/');
+    const isRead = method === 'GET' || method === 'HEAD' || READ_RPC.test(url.split('?')[0]);
+    const go = async (ms) => {
+      const way = await choose(isRead, isFile);
+      return way === 'relay' ? viaRelay(input, init, ms) : isRead ? directRead(input, init, ms) : direct(input, init, ms);
+    };
+    if (!isRead) {
+      try { return await go(isFile ? storage : write); } catch (err) { checked = 0; throw err; } // que el próximo pedido vuelva a probar la red
+    }
+    const waits = isFile ? [storage] : read;
+    for (let i = 0; ; i++) {
+      try { return await go(waits[i]); } catch (err) {
+        if (init.signal?.aborted || i === waits.length - 1) throw err;
+        await Promise.all([new Promise((r) => setTimeout(r, pause)), check()]); // la red pudo cambiar (VPN, wifi)
+      }
+    }
+  }
+  globalThis.addEventListener?.('online', () => { checked = 0; });
+  net.isRelay = () => mode === 'relay';
+  net.check = check;
+  return net;
 }
-const net=createNet((...a)=>window.fetch(...a),{storage:0}); // archivos de hasta 20 MB: sin límite
+
+function toB64(bytes) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(s);
+}
+function fromB64(b) {
+  const s = atob(b || ''), out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+let store=null;try{store=window.localStorage;}catch{}
+const net=createNet((...a)=>window.fetch(...a),{storage:0,store,target:URL,key:KEY,relay:'https://script.google.com/macros/s/AKfycbygnTsV8C8B_3WJaL6d0_Se2vRb3WpqRCU3oO_8IcHiC0UwOo0QxuiOMX-mANohnZ3-Ag/exec'}); // archivos de hasta 20 MB: sin límite de espera
 const sb=window.supabase.createClient(URL,KEY,{global:{fetch:net},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'coffee-private-session-v1'}});
 const words={
  ru:{home:'Главная',people:'Команда',materials:'Материалы',gallery:'Галерея',courses:'Обучение',recipes:'Рецепты',tasks:'Задачи',messages:'Сообщения',reports:'Результаты',profile:'Мой профиль',settings:'Настройки',back:'Назад',start:'На главную',logout:'Выйти',light:'Светлая тема',dark:'Тёмная тема',team:'ПРОСТРАНСТВО КОМАНДЫ',add:'Добавить',save:'Сохранить',cancel:'Отмена',name:'Имя и фамилия',email:'Электронная почта',area:'Отдел',permissions:'Разрешения',active:'Доступ включён',inactive:'Доступ выключен',pending:'Ожидает первого входа',photo:'Фото профиля',upload:'Загрузить материал',title:'Название',body:'Описание / содержание',file:'Файл',publish:'Опубликовать для команды',open:'Открыть',download:'Скачать',trash:'В корзину',restore:'Восстановить',empty:'Пока здесь ничего нет.',done:'Прочитано',markRead:'Отметить прочитанным',newPerson:'Создать профиль',all:'Вся кофейня',bar:'Бар',kitchen:'Кухня',own:'Только своё пространство',owner:'Владелец',director:'Директор',administrator:'Администратор',head:'Руководитель отдела',employee:'Сотрудник',role:'Профиль доступа',privateAccess:'ЛИЧНЫЙ ДОСТУП',loginTitle:'Команда начинается здесь.',loginText:'Введите свою почту и нажмите «Получить код». Код придёт на почту — введите его один раз, и приложение запомнит вас на этом устройстве.',enter:'Получить код',code:'Код из письма',verify:'Войти',codeSent:'Если для этой почты открыт доступ, код отправлен. Проверьте входящие и спам.',setup:'Настраиваем отправку кодов. Доступ пока не готов — попробуйте позже.',requestOnly:'Письмо отправляется только по вашему запросу. Повторный вход не нужен, пока сеанс действителен.',loading:'Загружаем ваше пространство…',error:'Не удалось выполнить действие. Проверьте подключение и права доступа.',saved:'Сохранено.',selectPerson:'Выберите сотрудника',message:'Сообщение',send:'Отправить',ack:'Подтвердить получение',ackDone:'Получение подтверждено',askAck:'Запросить подтверждение',newTask:'Добавить задачу',taskTitle:'Задача',access:'Доступ',connected:'Данные синхронизированы',nothingPending:'Новых назначений пока нет. Материалы команды доступны в разделах.',whatsapp:'WhatsApp директора',contact:'Связаться с директором',roleSaved:'Права сохранены.',accountCreated:'Профиль подготовлен. Новый сотрудник входит по общему адресу приложения. Письмо-приглашение не отправлено.',uploadHelp:'Word, PDF, текст, изображения или видео · до 20 МБ. Оригинал сохраняется; содержание можно описать ниже.',draft:'Не опубликовано',changeAccess:'Настроить доступ',full:'Полный доступ',ackNote:'Подтверждение означает получение сообщения.',photoHelp:'JPG, PNG или WebP · до 5 МБ.',noCourse:'Курсов пока нет. Руководство добавит материалы для обучения.',accountName:'Ваше пространство',password:'Пароль',signIn:'Войти',passwordText:'Войдите с почтой и паролем, которые дало руководство. Вход нужен один раз на каждом устройстве.',forgot:'Забыли пароль? Попросите руководство назначить новый.',useCode:'Войти по коду из письма',usePassword:'У меня есть пароль',wrongPassword:'Неверная почта или пароль.',setPassword:'Назначить пароль',newPassword:'Новый пароль (минимум 8 символов)',myPassword:'Мой пароль',passwordSaved:'Пароль сохранён.',messageKinds:['Общее сообщение','Указание','Поздравление','Обратная связь','Важное уведомление','Официальное сообщение','Оценка'],permissionNames:['Обучение','Рецепты и инструкции','Галерея','Собственные задачи и сообщения','Управление материалами','Задачи команды','Оценка навыков','Результаты команды','Личная переписка','Управление доступом','Настройки']},
@@ -107,9 +221,9 @@ async function api(path,body,retried){
  if(!response.ok)throw new Error(value.error||t('error'));return value;
 }
 function clear(){data=null;session=null;lang='ru';for(const url of media.values())window.URL.revokeObjectURL(url);media.clear();if(dialog.open)dialog.close();render();}
-let loadFailed=false;
+let loadFailed=false,lastLoad=0;
 async function load(silent=false){
- if(!session||loading)return;loading=true;
+ if(!session||loading)return;loading=true;lastLoad=Date.now();
  if(!data&&loadFailed){loadFailed=false;notice='';render();}
  try{const result=await api('/bootstrap');
   // Lecciones y avance se leen directo de la base (las reglas de acceso las aplica Supabase). Todo a la vez: menos espera.
@@ -683,9 +797,10 @@ function bind(){
  document.querySelector('#photo')?.addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error(t('photoHelp'));const image=await createImageBitmap(file);image.close();const path='avatars/'+data.me.user_id+'/'+crypto.randomUUID()+'.'+({ 'image/png':'png','image/jpeg':'jpg','image/webp':'webp'})[file.type];const result=await sb.storage.from('coffee-private').upload(path,file);if(result.error)throw result.error;await action('/photo',{path});}catch(error){feedback(error.message);}});
 }
 window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close();trail.push(page());if(trail.length>40)trail.shift();notice='';render();});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session)load(true);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session&&(!net.isRelay()||Date.now()-lastLoad>60000))load(true);});
 sb.auth.onAuthStateChange((_event,current)=>{session=current;if(!current)clear();else setTimeout(()=>load(true),0);});
-setInterval(()=>{if(session&&!document.hidden)load(true);},120000);
+// Por Google hay un tope diario de pedidos: ahí se actualiza cada 10 minutos en vez de cada 2.
+setInterval(()=>{if(session&&!document.hidden&&Date.now()-lastLoad>(net.isRelay()?590000:110000))load(true);},120000);
 (async()=>{render();try{const current=await sb.auth.getSession();session=current.data.session;booting=false;if(session){render();await load();}else{render();}checkLogin();}catch{booting=false;notice=t('error');render();}})();
 // Tarjetas vivas: inclinación 3D con el mouse y onda al tocar (sin librerías).
 (()=>{
