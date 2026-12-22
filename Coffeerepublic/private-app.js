@@ -178,7 +178,7 @@ words.ru.news='Новости';words.es.news='Novedades';
 const caps=['learn','recipes','gallery','ownWork','content','teamTasks','reviews','reports','privateThreads','accounts','settings'];
 const defaults={employee:{area:'own',permissions:caps.slice(0,4)},head:{area:'bar',permissions:caps.slice(0,8)},administrator:{area:'all',permissions:caps.slice(0,8)},director:{area:'all',permissions:caps}};
 const materialNames={ru:{rules:'Правила',courses:'Обучение',recipes:'Рецепты',procedures:'Инструкции',gallery:'Галерея',videos:'Видео'},es:{rules:'Reglas',courses:'Cursos',recipes:'Recetas',procedures:'Procedimientos',gallery:'Galería',videos:'Videos'}};
-let session=null,data=null,lang='ru',theme=localStorage.getItem('coffee-theme')||'dark',email='',codeRequested=false,loginReady=false,useCode=true,notice='',loading=false,thread='',trail=['home'];
+let session=null,data=null,lang='ru',theme=localStorage.getItem('coffee-theme-2')||'light',email='',codeRequested=false,loginReady=false,useCode=true,notice='',loading=false,thread='',trail=['home'];
 // Íconos propios en SVG (trazo dorado, centrados): uno distinto por sección.
 const ICON_PATHS={
  home:'<path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>',
@@ -712,7 +712,7 @@ function view(){
  }
 }
 function render(){
- document.documentElement.lang=lang;document.documentElement.dataset.theme=theme;
+ document.documentElement.lang=lang;document.documentElement.dataset.theme=theme;document.querySelector('meta[name=theme-color]')?.setAttribute('content',theme==='light'?'#fffaf2':'#17110e');
  // Al abrir la app se muestra el vaso hasta saber si hay sesión guardada; nunca el formulario de entrada de golpe.
  if(booting){root.innerHTML=`<section class="private-login lv-splash"><img src="./assets/vaso.webp" alt="КОФЕ РЕПАБЛИК"><p>КОФЕ РЕПАБЛИК</p></section>`;return;}
  if(!session){renderLogin();return;}
@@ -755,7 +755,7 @@ function createPerson(){show(`<h2>${t('newPerson')}</h2><form id="person-form" c
 function uploadDialog(){show(`<h2>${t('upload')}</h2><form id="upload-form" class="access-form"><label class="field">${t('materials')}${select('kind',Object.entries(materialNames[lang]),['gallery','courses','recipes'].includes(page())?page():'rules')}</label>${field('title',t('title'))}<label class="field">${t('area')}${select('area',(lead()||data.me.area==='all'?['all','bar','kitchen']:[data.me.area]).map(k=>[k,t(k)]),lead()?'all':data.me.area)}</label><label class="field">${t('file')}<input type="file" name="file" accept=".docx,.doc,.pdf,.txt,.md,.png,.jpg,.jpeg,.webp,.mp4,.webm,.mov"></label><p class="composer-note">${t('uploadHelp')}</p><label class="field">${t('body')}<textarea name="body" rows="5" maxlength="200000"></textarea></label><label class="permission-option"><input type="checkbox" name="published" checked>${t('publish')}</label><p role="status"></p><button class="primary">${t('save')}</button></form>`);const form=dialog.querySelector('form');form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;try{const file=form.elements.file.files[0];if(file&&file.size>20*1024*1024)throw new Error('Максимум 20 МБ.');const body=form.elements.body.value||(file&&/\.(txt|md)$/i.test(file.name)?await file.text():'');const material=await api('/materials',{title:form.elements.title.value,kind:form.elements.kind.value,area:form.elements.area.value,body,filename:file?.name});if(file){const result=await sb.storage.from('coffee-private').upload(material.object_path,file,{contentType:file.type||(/\.docx$/i.test(file.name)?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'text/plain')});if(result.error)throw result.error;}await action('/materials/update',{id:material.id,published:form.elements.published.checked});}catch(error){form.querySelector('[role=status]').textContent=error.message;button.disabled=false;}};}
 function createTask(){show(`<h2>${t('newTask')}</h2><form class="access-form">${field('title',t('taskTitle'))}<label class="field">${t('selectPerson')}${select('user_id',data.people.filter(p=>p.active).map(p=>[p.user_id,p.display_name]),'')}</label><p role="status"></p><button class="primary">${t('save')}</button></form>`);const form=dialog.querySelector('form');form.onsubmit=e=>{e.preventDefault();action('/tasks',{title:form.elements.title.value,user_id:form.elements.user_id.value}).catch(()=>{});};}
 function bind(){
- document.querySelector('#theme').onclick=()=>{theme=theme==='dark'?'light':'dark';localStorage.setItem('coffee-theme',theme);render();};
+ document.querySelector('#theme').onclick=()=>{theme=theme==='dark'?'light':'dark';localStorage.setItem('coffee-theme-2',theme);render();};
  document.querySelector('#language')?.addEventListener('click',()=>{if(!data.me.spanish_enabled)return;lang=lang==='ru'?'es':'ru';localStorage.setItem('coffee-language',lang);render();});
  document.querySelector('#logout').onclick=async()=>{await sb.auth.signOut({scope:'local'});clear();};
  document.querySelector('#page-back').onclick=()=>{if(trail.length>1){trail.pop();location.hash=trail.pop()||'home';}else location.hash='home';};

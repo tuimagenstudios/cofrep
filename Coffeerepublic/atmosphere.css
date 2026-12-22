@@ -21,21 +21,12 @@
   font-synthesis: none;
 }
 html[data-theme=light] {
-  --espresso: #f3ecdf;
-  --roast: #fbf6ec;
-  --latte: #ece1ce;
-  --cream: #38281e;
-  --milk: #715a45;
-  --muted: #80684f;
-  --gold: #865417;
-  --line: #ddcdb7;
-  --control: #f1e7d7;
-  --good: #496439;
-  --brass-soft: #98601b0c;
-  --brass-edge: #98601b40;
-  --surface-raised: #fffaf2;
-  --surface-shadow: 0 8px 28px #5839150a;
-  --focus-halo: #98601b18;
+  /* Paleta de CR (brandbook). El resto de las variables claras está en motion.css. */
+  --brass-soft: #4e928f12;
+  --brass-edge: #4e928f4d;
+  --surface-raised: #ffffff;
+  --surface-shadow: 0 8px 28px #123e3c0f;
+  --focus-halo: #4e928f26;
 }
 body { background: var(--espresso); line-height: 1.5; }
 ::selection { background: var(--gold); color: var(--espresso); }
@@ -51,7 +42,7 @@ button:hover:not(:disabled) { background-color: var(--latte); }
   border-color: var(--gold);
   box-shadow: 0 4px 14px var(--focus-halo);
 }
-html[data-theme=light] .primary { color: #fffaf2; }
+html[data-theme=light] .primary { color: #fff; }
 :where(a, button, input, select, textarea, summary):focus-visible {
   outline: 2px solid var(--gold); outline-offset: 4px;
 }
