@@ -379,8 +379,12 @@ async function renderReview(id) {
         return `<div class="chips"><span class="qw">вес ${i.weight}</span></div>${a?.minutes != null ? `<p class="qm">${a.minutes} мин</p>` : ''}${a?.comment ? `<p class="qc">«${esc(a.comment)}»</p>` : ''}
           ${phBy(i.item_no).length ? `<div class="thumbs">${phBy(i.item_no).map((p) => `<a href="${urls.get(p.id)}" target="_blank" rel="noopener"><img src="${urls.get(p.id)}" alt=""></a>`).join('')}</div>` : ''}`;
       },
-    })}`;
+    })}
+    <section class="box no-print del-box"><h3>Удалить визит</h3>
+      <p class="p-sub">Удаляются ответы, комментарии, фото и чек. Восстановить их нельзя.</p>
+      <div class="actions"><button class="pbtn danger" id="r-delete">Удалить визит</button></div></section>`;
   root.innerHTML = frame('visits', body);
+  document.getElementById('r-delete').addEventListener('click', (e) => deleteVisit(v, e.currentTarget));
   root.querySelectorAll('[data-dec]').forEach((b) => b.addEventListener('click', async () => {
     const comment = document.getElementById('r-comment').value;
     if (b.dataset.dec === 'return' && !comment.trim()) return toast('Напишите комментарий для гостя.');
@@ -391,6 +395,38 @@ async function renderReview(id) {
     toast('Сохранено');
     renderReview(id);
   }));
+}
+
+// Borra una visita para siempre: primero sus archivos de foto y después la visita
+// (respuestas y registros de fotos se van en cascada). Si algo falla, avisa y no sigue.
+async function deleteVisit(v, btn) {
+  const who = [loc(v.location_id)?.name, guestName(v), fmtDate(v.submitted_at || v.created_at)].filter(Boolean).join(' · ');
+  if (!confirm(`Удалить визит навсегда?\n\n${who}\n\nОтветы, фото и чек восстановить нельзя.${v.status === 'accepted' ? ' Визит исчезнет из рейтинга.' : ''}`)) return;
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Удаляем…';
+  btn.closest('.box').querySelector('.form-err')?.remove();
+  try {
+    const ph = await sb.from('tg_photos').select('path').eq('visit_id', v.id);
+    if (ph.error) throw ph.error;
+    if (ph.data.length) {
+      const rm = await sb.storage.from(PHOTO_BUCKET).remove(ph.data.map((p) => p.path));
+      if (rm.error) throw rm.error;
+    }
+    const r = await sb.from('tg_visits').delete().eq('id', v.id).select('id');
+    if (r.error) throw r.error;
+    if (!r.data?.length) throw new Error('no_rows');
+    db.visits = db.visits.filter((x) => x.id !== v.id);
+    db.answers = db.answers.filter((x) => x.visit_id !== v.id);
+    location.hash = '#panel/visits';
+    toast('Визит удалён');
+  } catch (err) {
+    console.error(err);
+    btn.disabled = false; btn.textContent = label;
+    const p = document.createElement('p');
+    p.className = 'notice form-err'; p.setAttribute('role', 'alert');
+    p.textContent = 'Не удалось удалить визит. Проверьте интернет и попробуйте ещё раз.';
+    btn.closest('.box').append(p);
+  }
 }
 
 // ---------- Отчёт ----------

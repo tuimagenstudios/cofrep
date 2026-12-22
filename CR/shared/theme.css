@@ -312,3 +312,4 @@ a.pbtn{text-decoration:none;display:inline-block}
 @media (max-width:860px){.stages{padding:4px}.stg-body{margin-left:6px;padding-left:6px}.qd-body{padding-left:8px}.qd>summary{padding:11px 2px}.p-bar{padding:12px 14px;gap:10px}.p-bar img{height:28px}.p-bar nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}.p-bar nav::-webkit-scrollbar{display:none}.p-bar nav a{white-space:nowrap;flex:none}.p-bar .back{font-size:12px}.qgrid{grid-template-columns:1fr}.p-grid{grid-template-columns:1fr 1fr}.p-cols{grid-template-columns:1fr}.form{grid-template-columns:1fr}.p-main{padding:14px}}
 @media (max-width:360px){.ans{grid-template-columns:1fr}.ans.three button:last-child{grid-column:auto}}
 @media print{.p-bar,.actions,.no-print{display:none!important}body.panel-body{background:#fff}.box,.stat{break-inside:avoid}}
+.del-box{margin-top:28px;border-color:#D9694F40}
