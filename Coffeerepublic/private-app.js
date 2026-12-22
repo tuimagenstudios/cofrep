@@ -516,11 +516,11 @@ function resenasLink(){
  const w=lang==='es'?{e:'Reseñas',h:'Reseñas de clientes',p:'2GIS, Google Maps, Yandex Maps y Yandex Eda: ver y responder reseñas, con aviso cuando llega una nueva.'}:{e:'Площадки',h:'Отзывы гостей',p:'2ГИС, Google Maps, Яндекс Карты и Яндекс Еда: читать отзывы и отвечать на них. Уведомление о новых отзывах.'};
  return `<a class="company-banner tg-card" id="reviews-card" href="/AutomatizarCR/" style="display:flex;text-decoration:none;color:inherit;margin-top:16px"><div><p class="eyebrow">${w.e} ⭐</p><h2>${w.h}</h2><p>${w.p}</p></div><img src="./assets/vaso.webp" alt=""></a>`;
 }
-// Botones arriba del inicio que bajan directo a las tarjetas «Мнение гостя» y «Отзывы гостей» (solo Dirección).
+// Botones arriba del inicio que bajan directo a las tarjetas de «Тайный гость» y «Отзывы гостей» (solo Dirección).
 function clienteJump(){
  if(!lead())return '';
  const jump=(id,icono,txt)=>`<button type="button" class="tg-jump" onclick="document.getElementById('${id}')?.scrollIntoView({behavior:'smooth',block:'center'})"><span aria-hidden="true">${icono}</span>${txt}<span class="tg-jump-arrow" aria-hidden="true">↓</span></button>`;
- return `<div class="tg-jumps">${jump('tg-card','🕵️',lang==='es'?'Opinión del cliente':'Мнение гостя')}${jump('reviews-card','⭐',lang==='es'?'Reseñas de clientes':'Отзывы гостей')}</div>`;
+ return `<div class="tg-jumps">${jump('tg-card','🕵️',lang==='es'?'Cliente misterioso':'Тайный гость')}${jump('reviews-card','⭐',lang==='es'?'Reseñas de clientes':'Отзывы гостей')}</div>`;
 }
 /* ===== Cursos con lecciones, tests y tacita ===== */
 const CW={
