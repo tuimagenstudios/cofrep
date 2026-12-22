@@ -1,12 +1,62 @@
 /* Private Coffee Republic client. All business data comes from the protected API. */
 (() => {
 'use strict';
-const URL='https://kqhbfyhixrnfvsvgekme.supabase.co';
+// api.cofrep.com es el puente a Supabase (carpeta puente/ del proyecto CR): así abre sin VPN. Si no contesta, se usa DIRECT.
+const URL='https://api.cofrep.com',DIRECT='https://kqhbfyhixrnfvsvgekme.supabase.co';
 const KEY='sb_publishable_L0FuNHn2SiCXNQ2OCENXEw_jFW-pZ4E';
 const API=URL+'/functions/v1/coffee-api';
 const root=document.querySelector('#app'),dialog=document.querySelector('#detail');
 if(!window.supabase){root.textContent='Не удалось загрузить приложение. Проверьте соединение и обновите страницу.';return;}
-const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'coffee-private-session-v1'}});
+// Pedidos con límite de espera (misma lógica que CR/shared/net.js): si la red se traba, las lecturas se reintentan y el resto avisa.
+const READ_RPC=/\/rpc\/(coffee_leaderboard|coffee_storage_usage)$/;
+function createNet(rawFetch, { read = [15000, 25000], write = 45000, storage = 120000, pause = 800, bridge = '', direct = '' } = {}) {
+  let skipBridge = false; // el puente no contestó y el camino directo sí: seguir directo hasta recargar
+  const directUrl = (url) => direct + url.slice(bridge.length);
+  async function once(input, init, ms) {
+    if (!ms) return rawFetch(input, init);
+    const ctl = new AbortController();
+    const outer = init.signal;
+    const stop = () => ctl.abort();
+    if (outer?.aborted) stop(); else outer?.addEventListener('abort', stop);
+    let late = false;
+    const timer = setTimeout(() => { late = true; stop(); }, ms);
+    try {
+      const r = await rawFetch(input, { ...init, signal: ctl.signal });
+      const body = await r.arrayBuffer();
+      return new Response(body.byteLength ? body : null, { status: r.status, statusText: r.statusText, headers: r.headers });
+    } catch (err) {
+      if (late) throw new TypeError('Failed to fetch (timeout)');
+      throw err;
+    } finally {
+      clearTimeout(timer);
+      outer?.removeEventListener('abort', stop);
+    }
+  }
+
+  return async function net(input, init = {}) {
+    const url = String(input?.url ?? input);
+    const canSwitch = !!bridge && !!direct && typeof input !== 'object' && url.startsWith(bridge);
+    if (canSwitch && skipBridge) input = directUrl(url);
+    const method = (init.method || input?.method || 'GET').toUpperCase();
+    if (url.includes('/storage/v1/')) return once(input, init, storage);
+    const isRead = method === 'GET' || method === 'HEAD' || READ_RPC.test(url.split('?')[0]);
+    if (!isRead) return once(input, init, write);
+    for (let i = 0; ; i++) {
+      try { return await once(input, init, read[i]); } catch (err) {
+        if (init.signal?.aborted) throw err;
+        if (i === read.length - 1) {
+          if (!canSwitch || skipBridge) throw err;
+          const r = await once(directUrl(url), init, read[0]);
+          skipBridge = true;
+          return r;
+        }
+        await new Promise((r) => setTimeout(r, pause));
+      }
+    }
+  };
+}
+const net=createNet((...a)=>window.fetch(...a),{storage:0,bridge:URL,direct:DIRECT}); // archivos de hasta 20 MB: sin límite
+const sb=window.supabase.createClient(URL,KEY,{global:{fetch:net},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'coffee-private-session-v1'}});
 const words={
  ru:{home:'Главная',people:'Команда',materials:'Материалы',gallery:'Галерея',courses:'Обучение',recipes:'Рецепты',tasks:'Задачи',messages:'Сообщения',reports:'Результаты',profile:'Мой профиль',settings:'Настройки',back:'Назад',start:'На главную',logout:'Выйти',light:'Светлая тема',dark:'Тёмная тема',team:'ПРОСТРАНСТВО КОМАНДЫ',add:'Добавить',save:'Сохранить',cancel:'Отмена',name:'Имя и фамилия',email:'Электронная почта',area:'Отдел',permissions:'Разрешения',active:'Доступ включён',inactive:'Доступ выключен',pending:'Ожидает первого входа',photo:'Фото профиля',upload:'Загрузить материал',title:'Название',body:'Описание / содержание',file:'Файл',publish:'Опубликовать для команды',open:'Открыть',download:'Скачать',trash:'В корзину',restore:'Восстановить',empty:'Пока здесь ничего нет.',done:'Прочитано',markRead:'Отметить прочитанным',newPerson:'Создать профиль',all:'Вся кофейня',bar:'Бар',kitchen:'Кухня',own:'Только своё пространство',owner:'Владелец',director:'Директор',administrator:'Администратор',head:'Руководитель отдела',employee:'Сотрудник',role:'Профиль доступа',privateAccess:'ЛИЧНЫЙ ДОСТУП',loginTitle:'Команда начинается здесь.',loginText:'Введите свою почту и нажмите «Получить код». Код придёт на почту — введите его один раз, и приложение запомнит вас на этом устройстве.',enter:'Получить код',code:'Код из письма',verify:'Войти',codeSent:'Если для этой почты открыт доступ, код отправлен. Проверьте входящие и спам.',setup:'Настраиваем отправку кодов. Доступ пока не готов — попробуйте позже.',requestOnly:'Письмо отправляется только по вашему запросу. Повторный вход не нужен, пока сеанс действителен.',loading:'Загружаем ваше пространство…',error:'Не удалось выполнить действие. Проверьте подключение и права доступа.',saved:'Сохранено.',selectPerson:'Выберите сотрудника',message:'Сообщение',send:'Отправить',ack:'Подтвердить получение',ackDone:'Получение подтверждено',askAck:'Запросить подтверждение',newTask:'Добавить задачу',taskTitle:'Задача',access:'Доступ',connected:'Данные синхронизированы',nothingPending:'Новых назначений пока нет. Материалы команды доступны в разделах.',whatsapp:'WhatsApp директора',contact:'Связаться с директором',roleSaved:'Права сохранены.',accountCreated:'Профиль подготовлен. Новый сотрудник входит по общему адресу приложения. Письмо-приглашение не отправлено.',uploadHelp:'Word, PDF, текст, изображения или видео · до 20 МБ. Оригинал сохраняется; содержание можно описать ниже.',draft:'Не опубликовано',changeAccess:'Настроить доступ',full:'Полный доступ',ackNote:'Подтверждение означает получение сообщения.',photoHelp:'JPG, PNG или WebP · до 5 МБ.',noCourse:'Курсов пока нет. Руководство добавит материалы для обучения.',accountName:'Ваше пространство',password:'Пароль',signIn:'Войти',passwordText:'Войдите с почтой и паролем, которые дало руководство. Вход нужен один раз на каждом устройстве.',forgot:'Забыли пароль? Попросите руководство назначить новый.',useCode:'Войти по коду из письма',usePassword:'У меня есть пароль',wrongPassword:'Неверная почта или пароль.',setPassword:'Назначить пароль',newPassword:'Новый пароль (минимум 8 символов)',myPassword:'Мой пароль',passwordSaved:'Пароль сохранён.',messageKinds:['Общее сообщение','Указание','Поздравление','Обратная связь','Важное уведомление','Официальное сообщение','Оценка'],permissionNames:['Обучение','Рецепты и инструкции','Галерея','Собственные задачи и сообщения','Управление материалами','Задачи команды','Оценка навыков','Результаты команды','Личная переписка','Управление доступом','Настройки']},
  es:{home:'Inicio',people:'Equipo',materials:'Contenidos',gallery:'Galería',courses:'Formación',recipes:'Recetas',tasks:'Tareas',messages:'Mensajes',reports:'Resultados',profile:'Mi ficha',settings:'Configuración',back:'Atrás',start:'Inicio',logout:'Cerrar sesión',light:'Tema claro',dark:'Tema oscuro',team:'ESPACIO DEL EQUIPO',add:'Agregar',save:'Guardar',cancel:'Cancelar',name:'Nombre y apellido',email:'Correo electrónico',area:'Área',permissions:'Permisos',active:'Acceso activo',inactive:'Acceso desactivado',pending:'Pendiente del primer acceso',photo:'Foto de perfil',upload:'Subir material',title:'Título',body:'Descripción / contenido',file:'Archivo',publish:'Publicar para el equipo',open:'Abrir',download:'Descargar',trash:'Mover a papelera',restore:'Restaurar',empty:'Todavía no hay contenido.',done:'Leído',markRead:'Marcar como leído',newPerson:'Crear ficha',all:'Toda la cafetería',bar:'Bar',kitchen:'Cocina',own:'Solo su espacio',owner:'Propietario',director:'Directora',administrator:'Administrador',head:'Jefe de área',employee:'Empleado',role:'Perfil de acceso',privateAccess:'ACCESO PERSONAL',loginTitle:'El equipo empieza aquí.',loginText:'Escribí tu correo y tocá «Recibir código». Te llega por mail: lo ponés una sola vez y la app te recuerda en este dispositivo.',enter:'Recibir código',code:'Código del correo',verify:'Entrar',codeSent:'Si ese correo tiene acceso, se envió el código. Revisá también el correo no deseado.',setup:'Estamos configurando el envío de códigos. El acceso todavía no está listo.',requestOnly:'Solo se envía un correo cuando lo solicitás. No tenés que entrar de nuevo mientras la sesión siga vigente.',loading:'Cargando tu espacio…',error:'No pudimos completar la acción. Revisá la conexión y tus permisos.',saved:'Guardado.',selectPerson:'Elegí un empleado',message:'Mensaje',send:'Enviar',ack:'Confirmar recepción',ackDone:'Recepción confirmada',askAck:'Solicitar confirmación',newTask:'Agregar tarea',taskTitle:'Tarea',access:'Acceso',connected:'Datos sincronizados',nothingPending:'Todavía no hay asignaciones. Podés consultar los materiales del equipo.',whatsapp:'WhatsApp de la directora',contact:'Contactar a la directora',roleSaved:'Permisos guardados.',accountCreated:'Ficha preparada. La persona puede entrar desde el enlace de la app. No se envió una invitación.',uploadHelp:'Word, PDF, texto, imágenes o video · hasta 20 MB. Se conserva el original; podés describirlo debajo.',draft:'Sin publicar',changeAccess:'Configurar acceso',full:'Acceso completo',ackNote:'La confirmación registra la recepción del mensaje.',photoHelp:'JPG, PNG o WebP · hasta 5 MB.',noCourse:'Todavía no hay cursos. Dirección agregará los materiales.',accountName:'Tu espacio',password:'Contraseña',signIn:'Entrar',passwordText:'Entrá con el correo y la contraseña que te dio Dirección. Se pide una sola vez en cada dispositivo.',forgot:'¿Olvidaste la contraseña? Pedile a Dirección que te ponga una nueva.',useCode:'Entrar con código por correo',usePassword:'Tengo contraseña',wrongPassword:'Correo o contraseña incorrectos.',setPassword:'Poner contraseña',newPassword:'Contraseña nueva (mínimo 8 caracteres)',myPassword:'Mi contraseña',passwordSaved:'Contraseña guardada.',messageKinds:['Mensaje general','Indicación','Felicitación','Devolución','Aviso importante','Comunicación formal','Evaluación'],permissionNames:['Formación','Recetas y manuales','Galería','Tareas y mensajes propios','Gestionar contenido','Tareas del equipo','Evaluaciones','Resultados del equipo','Conversaciones privadas','Administrar accesos','Configuración']}
@@ -30,7 +80,7 @@ const ICON_PATHS={
  reports:'<path d="M4 20h16"/><rect x="6" y="11" width="3" height="7" rx="1"/><rect x="11" y="7" width="3" height="11" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/>'
 };
 const icon=k=>`<svg class="lv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[k]||ICON_PATHS.materials}</svg>`;
-let booting=true;
+let booting=true,loginOffline=false,loginSeen=false;
 const media=new Map();let lastSignature='';
 const t=k=>words[lang][k]||k;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -49,7 +99,7 @@ async function api(path,body,retried){
  const headers={'apikey':KEY};if(session?.access_token)headers.Authorization='Bearer '+session.access_token;
  if(body)headers['Content-Type']='application/json';
  let response;
- try{response=await fetch(API+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined});}
+ try{response=await net(API+path,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined});}
  catch{throw new Error(t('error'));} // sin conexión: no cerrar la sesión
  const value=await response.json().catch(()=>({}));
  if(response.status===401&&session&&!retried){const renewed=await sb.auth.refreshSession();if(renewed.data?.session){session=renewed.data.session;return api(path,body,true);}if(!renewed.error?.status)throw new Error(t('error'));}
@@ -58,20 +108,27 @@ async function api(path,body,retried){
  if(!response.ok)throw new Error(value.error||t('error'));return value;
 }
 function clear(){data=null;session=null;lang='ru';for(const url of media.values())window.URL.revokeObjectURL(url);media.clear();if(dialog.open)dialog.close();render();}
+let loadFailed=false;
 async function load(silent=false){
  if(!session||loading)return;loading=true;
+ if(!data&&loadFailed){loadFailed=false;notice='';render();}
  try{const result=await api('/bootstrap');
-  // Lecciones y avance se leen directo de la base (las reglas de acceso las aplica Supabase).
-  const [lessons,lessonProgress,paths]=await Promise.all([sb.from('coffee_lessons').select('*').order('position'),sb.from('coffee_lesson_progress').select('*'),sb.from('coffee_paths').select('*').order('created_at')]);result.paths=paths.error?[]:paths.data;
-  const board=await sb.rpc('coffee_leaderboard');result.board=board.error?[]:board.data;
-  const [news,seen]=await Promise.all([sb.from('coffee_news').select('*').order('created_at',{ascending:false}).limit(100),sb.from('coffee_news_seen').select('*')]);result.news=news.error?[]:news.data;result.newsSeen=seen.error?[]:seen.data;
-  const [onbSteps,onbDone]=await Promise.all([sb.from('coffee_onboarding_steps').select('*').order('day').order('position'),sb.from('coffee_onboarding_done').select('*')]);result.onbSteps=onbSteps.error?[]:onbSteps.data;
-  if(['owner','director'].includes(result.me.role)){const st=await sb.rpc('coffee_storage_usage');result.storage=st.error?null:st.data;}result.onbDone=onbDone.error?[]:onbDone.data;
-  result.lessons=lessons.error?[]:lessons.data;result.lessonProgress=lessonProgress.error?[]:lessonProgress.data;
+  // Lecciones y avance se leen directo de la base (las reglas de acceso las aplica Supabase). Todo a la vez: menos espera.
+  const manager=['owner','director'].includes(result.me.role);
+  const [lessons,lessonProgress,paths,board,news,seen,onbSteps,onbDone,storage]=await Promise.all([
+   sb.from('coffee_lessons').select('*').order('position'),sb.from('coffee_lesson_progress').select('*'),sb.from('coffee_paths').select('*').order('created_at'),
+   sb.rpc('coffee_leaderboard'),sb.from('coffee_news').select('*').order('created_at',{ascending:false}).limit(100),sb.from('coffee_news_seen').select('*'),
+   sb.from('coffee_onboarding_steps').select('*').order('day').order('position'),sb.from('coffee_onboarding_done').select('*'),
+   manager?sb.rpc('coffee_storage_usage'):null]);
+  // Si una parte no llegó, se conserva lo que ya estaba en pantalla en vez de mostrarlo vacío.
+  const keep=(r,key)=>r.error?data?.[key]||[]:r.data;
+  result.lessons=keep(lessons,'lessons');result.lessonProgress=keep(lessonProgress,'lessonProgress');result.paths=keep(paths,'paths');result.board=keep(board,'board');
+  result.news=keep(news,'news');result.newsSeen=keep(seen,'newsSeen');result.onbSteps=keep(onbSteps,'onbSteps');result.onbDone=keep(onbDone,'onbDone');
+  if(manager)result.storage=storage.error?null:storage.data;
   // Si nada cambió desde la última carga, no redibujar (evita parpadeos y animaciones repetidas).
   const signature=JSON.stringify(result);if(silent&&signature===lastSignature){return;}lastSignature=signature;
   data=result;lang='ru';if(!silent||!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))render();}
- catch(error){feedback(error.message);if(!data)render();}finally{loading=false;}
+ catch(error){loadFailed=!data;feedback(error.message);if(!data)render();}finally{loading=false;}
 }
 function heading(title,sub=''){return `<div class="intro"><p class="eyebrow">КОФЕ РЕПАБЛИК</p><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>`;}
 function avatar(member,large=false){return `<span class="avatar ${large?'large':''}" ${member.photo_path?`data-avatar="${esc(member.photo_path)}"`:''}>${esc(member.display_name[0])}</span>`;}
@@ -333,12 +390,12 @@ async function purgeTrash(btn){
 async function deleteTask(id){if(!confirm(MW.delTaskSure))return;const r=await sb.rpc('coffee_delete_task',{task_id:id});if(r.error){feedback(t('error'));return;}await load(true);}
 async function deleteMessage(id){if(!confirm(MW.delMsgSure))return;const r=await sb.rpc('coffee_delete_message',{message_id:id});if(r.error){feedback(t('error'));return;}await load(true);}
 
-function homeView(){return heading(lead()?t('home'):data.me.display_name,t('connected'))+clienteJump()+storageWarning()+onboardingSection()+newsStrip()+`<section class="company-banner"><div><p class="eyebrow">${esc(data.me.display_name)}</p><h2>${t(data.me.role)}</h2><p>${t('nothingPending')}</p></div><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"></section><div class="stats"><div class="stat"><strong>${data.materials.filter(m=>m.published&&!m.trashed).length}</strong><small>${t('materials')}</small></div><div class="stat"><strong>${data.tasks.filter(task=>!task.done).length}</strong><small>${t('tasks')}</small></div><div class="stat"><strong>${data.progress.filter(p=>p.user_id===data.me.user_id).length}</strong><small>${t('done')}</small></div></div>${grainsSection()}<div class="module-grid">${['courses','recipes','gallery','tasks','messages',...(lead()?['people','materials']:[])].map(k=>`<a class="module-link" href="#${k}"><span class="module-icon">${icon(k)}</span><h3>${t(k)}</h3></a>`).join('')}</div>${clienteLink()}`;}
+function homeView(){return heading(lead()?t('home'):data.me.display_name,t('connected'))+clienteJump()+storageWarning()+onboardingSection()+newsStrip()+`<section class="company-banner"><div><p class="eyebrow">${esc(data.me.display_name)}</p><h2>${t(data.me.role)}</h2><p>${t('nothingPending')}</p></div><img src="./assets/vaso.webp" alt="КОФЕ РЕПАБЛИК"></section><div class="stats"><div class="stat"><strong>${data.materials.filter(m=>m.published&&!m.trashed).length}</strong><small>${t('materials')}</small></div><div class="stat"><strong>${data.tasks.filter(task=>!task.done).length}</strong><small>${t('tasks')}</small></div><div class="stat"><strong>${data.progress.filter(p=>p.user_id===data.me.user_id).length}</strong><small>${t('done')}</small></div></div>${grainsSection()}<div class="module-grid">${['courses','recipes','gallery','tasks','messages',...(lead()?['people','materials']:[])].map(k=>`<a class="module-link" href="#${k}"><span class="module-icon">${icon(k)}</span><h3>${t(k)}</h3></a>`).join('')}</div>${clienteLink()}`;}
 // OPINIÓN DEL CLIENTE / МНЕНИЕ ГОСТЯ (cofrep.com/CR): solo Dirección ve el acceso al análisis de clientes misteriosos.
 function clienteLink(){
  if(!lead())return '';
  const w=lang==='es'?{e:'Cliente misterioso',h:'Opinión del cliente',p:'Nota sobre 10, % de cada una de las 31 preguntas y qué mejorar en cada cafetería.'}:{e:'Тайный гость',h:'Мнение гостя',p:'Оценка из 10, % по каждому из 31 вопроса и что улучшить на каждой точке.'};
- return `<a class="company-banner tg-card" id="tg-card" href="/CR/#panel" style="display:flex;text-decoration:none;color:inherit;margin-top:16px"><div><p class="eyebrow">${w.e} 🕵️</p><h2>${w.h}</h2><p>${w.p}</p></div><img src="./assets/vaso.png" alt=""></a>`;
+ return `<a class="company-banner tg-card" id="tg-card" href="/CR/#panel" style="display:flex;text-decoration:none;color:inherit;margin-top:16px"><div><p class="eyebrow">${w.e} 🕵️</p><h2>${w.h}</h2><p>${w.p}</p></div><img src="./assets/vaso.webp" alt=""></a>`;
 }
 // Botón arriba del inicio que baja directo a la tarjeta «Тайный гость» (solo Dirección).
 function clienteJump(){
@@ -544,17 +601,29 @@ function view(){
 function render(){
  document.documentElement.lang=lang;document.documentElement.dataset.theme=theme;
  // Al abrir la app se muestra el vaso hasta saber si hay sesión guardada; nunca el formulario de entrada de golpe.
- if(booting){root.innerHTML=`<section class="private-login lv-splash"><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"><p>КОФЕ РЕПАБЛИК</p></section>`;return;}
+ if(booting){root.innerHTML=`<section class="private-login lv-splash"><img src="./assets/vaso.webp" alt="КОФЕ РЕПАБЛИК"><p>КОФЕ РЕПАБЛИК</p></section>`;return;}
  if(!session){renderLogin();return;}
- if(!data){root.innerHTML=`<section class="private-login"><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"><p>${t('loading')}</p><p id="private-status" role="status">${esc(notice)}</p></section>`;return;}
+ if(!data){root.innerHTML=`<section class="private-login"><img src="./assets/vaso.webp" alt="КОФЕ РЕПАБЛИК"><p>${loadFailed?'':t('loading')}</p><p id="private-status" role="status">${esc(notice)}</p>${loadFailed?`<button id="load-retry" class="primary">${lang==='ru'?'Повторить':'Reintentar'}</button>`:''}</section>`;root.querySelector('#load-retry')?.addEventListener('click',()=>load());return;}
  const menu=lead()?['home','news','people','courses','messages','reports']:['home','news','courses','tasks','messages'];
  root.innerHTML=`<div class="shell"><aside class="sidebar"><a href="#home" class="brand lv-brand"><img src="./assets/logo-oro.svg" alt="КОФЕ РЕПАБЛИК"><small>${t('team')}</small></a><nav>${menu.map(k=>`<a href="#${k}" ${page()===k?'class="active" aria-current="page"':''}><span class="navicon">${icon(k)}</span>${t(k)}</a>`).join('')}</nav><div class="sidefoot"><strong>COFFEE REPUBLIC</strong><br>${esc(data.me.display_name)}<br>${t(data.me.role)}</div></aside><main class="main"><header class="topbar"><button id="burger" class="lv-burger" aria-label="Меню" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button><span class="muted">КОФЕ РЕПАБЛИК / ${t(page())}</span><a href="#home" class="mobilebrand lv-brand-m"><img src="./assets/logo-oro.svg" alt="КОФЕ РЕПАБЛИК"></a><div class="tools"><button id="theme">${t(theme==='dark'?'light':'dark')}</button><a class="action-link" href="#profile">${esc(data.me.display_name)}</a><button id="logout">${t('logout')}</button></div></header><div class="page-navigation"><div><button id="page-back">← ${t('back')}</button><a class="nav-home" href="#home">⌂ ${t('start')}</a><a class="nav-home" href="#gallery">▧ ${t('gallery')}</a></div>${lead()?`<a class="nav-home" href="#settings">${t('settings')}</a>`:''}</div><p id="private-status" class="access-status" role="status">${esc(notice)}</p>${view()}${data.settings.whatsapp?`<section class="notice contact-card"><a class="action-link" href="https://wa.me/${data.settings.whatsapp.replace(/\D/g,'')}" target="_blank" rel="noopener">${t('contact')}</a></section>`:''}</main></div>`;
  root.insertAdjacentHTML('beforeend',drawerHtml());bind();bindDrawer();hydrate();
 }
 function renderLogin(){
- root.innerHTML=`<main class="private-login"><section class="private-login-brand"><img src="./assets/vaso.png" alt="КОФЕ РЕПАБЛИК"><p class="eyebrow">КОФЕ РЕПАБЛИК</p><h1>${t('loginTitle')}</h1><p>${t('loginText')}</p></section><section class="private-login-card"><p class="eyebrow">${t('privateAccess')}</p><form id="login-form">${field('email',t('email'),'email',email)}${codeRequested?field('code',t('code'),'text'):''}<p id="private-status" role="status">${esc(notice||(!loginReady?t('setup'):''))}</p><button class="primary" ${!loginReady?'disabled':''}>${t(codeRequested?'verify':'enter')}</button></form><p class="composer-note">${t('requestOnly')}</p></section></main>`;
+ root.innerHTML=`<main class="private-login"><section class="private-login-brand"><img src="./assets/vaso.webp" alt="КОФЕ РЕПАБЛИК"><p class="eyebrow">КОФЕ РЕПАБЛИК</p><h1>${t('loginTitle')}</h1><p>${t('loginText')}</p></section><section class="private-login-card"><p class="eyebrow">${t('privateAccess')}</p><form id="login-form">${field('email',t('email'),'email',email)}${codeRequested?field('code',t('code'),'text'):''}<p id="private-status" role="status">${esc(notice||loginStatus())}</p><button class="primary" ${!loginReady?'disabled':''}>${t(codeRequested?'verify':'enter')}</button></form><p class="composer-note">${t('requestOnly')}</p></section></main>`;
  root.querySelector('#login-form').onsubmit=async e=>{e.preventDefault();const form=e.target;email=form.elements.email.value.trim().toLowerCase();const button=form.querySelector('button');button.disabled=true;try{if(!codeRequested){await api('/auth/request',{email});codeRequested=true;notice=t('codeSent');renderLogin();}else{const result=await api('/auth/verify',{email,token:form.elements.code.value.trim()});const authenticated=await sb.auth.setSession(result.session);if(authenticated.error)throw authenticated.error;session=authenticated.data.session;notice='';render();await load();}}catch(error){feedback(error.message);button.disabled=false;}};
 }
+// La entrada depende de esta consulta: si no llega, se avisa y se insiste (antes el botón quedaba apagado sin explicación).
+async function checkLogin(){
+ for(;!loginReady;await new Promise(r=>setTimeout(r,5000))){
+  try{loginReady=(await api('/auth/status')).ready;loginOffline=false;if(!loginReady){loginSeen=true;}}catch{loginOffline=true;}
+  if(session)continue;
+  const button=root.querySelector('#login-form .primary');if(!button)continue;
+  if(loginReady)button.disabled=false;
+  if(!notice)root.querySelector('#private-status').textContent=loginStatus();
+  if(loginSeen&&!loginReady)return;
+ }
+}
+const loginStatus=()=>loginReady?'':loginOffline?(lang==='ru'?'Нет связи с сервером. Пробуем снова…':'Sin conexión con el servidor. Reintentando…'):loginSeen?t('setup'):(lang==='ru'?'Подключаемся…':'Conectando…');
 async function action(path,body){try{await api(path,body);if(dialog.open)dialog.close();notice=t('saved');await load();}catch(error){const target=dialog.open?dialog.querySelector('[role=status]'):null;if(target)target.textContent=error.message;else feedback(error.message);throw error;}}
 async function blobFor(path){if(media.has(path))return media.get(path);const result=await sb.storage.from('coffee-private').download(path);if(result.error)throw result.error;const url=window.URL.createObjectURL(result.data);media.set(path,url);return url;}
 async function hydrate(){for(const img of document.querySelectorAll('[data-image]'))try{img.src=await blobFor(img.dataset.image);}catch{img.alt=t('error');}for(const holder of document.querySelectorAll('[data-avatar]'))try{const img=document.createElement('img');img.src=await blobFor(holder.dataset.avatar);img.alt=t('photo');img.className='employee-photo';holder.replaceChildren(img);}catch{}}
@@ -618,7 +687,7 @@ window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close();trail.pu
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session)load(true);});
 sb.auth.onAuthStateChange((_event,current)=>{session=current;if(!current)clear();else setTimeout(()=>load(true),0);});
 setInterval(()=>{if(session&&!document.hidden)load(true);},120000);
-(async()=>{render();try{const current=await sb.auth.getSession();session=current.data.session;booting=false;if(session){render();await load();}else{render();}api('/auth/status').then(s=>{loginReady=s.ready;if(!session&&useCode)renderLogin();}).catch(()=>{});}catch{booting=false;notice=t('error');render();}})();
+(async()=>{render();try{const current=await sb.auth.getSession();session=current.data.session;booting=false;if(session){render();await load();}else{render();}checkLogin();}catch{booting=false;notice=t('error');render();}})();
 // Tarjetas vivas: inclinación 3D con el mouse y onda al tocar (sin librerías).
 (()=>{
  const sel='.module-link,.card,.gallery-card,.stat,.cr-course-open';
