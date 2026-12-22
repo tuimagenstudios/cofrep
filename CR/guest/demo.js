@@ -1,7 +1,7 @@
 // Modo demostración (/CR/#demo): la anketa tal como la ve el cliente, con una visita de ejemplo.
 // Imita las funciones tg_guest_* en memoria: no escribe nada en Supabase ni sube fotos.
 // Solo la abren Андрей, Мария y Tuimagen Studio (main.js comprueba tg_can_view antes).
-import { computeScore, commentRequired, minutesRequired } from '../shared/score.js?v=11';
+import { computeScore, commentRequired, minutesRequired } from '../shared/score.js?v=12';
 
 const ok = (data = null) => ({ data, error: null });
 const fail = (message) => ({ data: null, error: { message } });

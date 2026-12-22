@@ -4,7 +4,7 @@
 import { sb, esc, isNetworkError, fmtMoney, periodText } from '../shared/sb.js?v=8';
 import { PHOTO_BUCKET } from '../shared/config.js';
 import { createQueue } from '../shared/offlineQueue.js';
-import { suggestMinutesAnswer, commentRequired, photoRequired, minutesRequired, missingItems } from '../shared/score.js?v=11';
+import { suggestMinutesAnswer, commentRequired, photoRequired, minutesRequired, missingItems, altAllowed } from '../shared/score.js?v=12';
 import { preparePhoto } from './photos.js';
 import { putPending, listPending, removePending } from './idb.js';
 import { showNotFound } from '../shared/notfound.js';
@@ -280,7 +280,8 @@ export async function startGuest(root, token, opts = {}) {
     ...pending.filter((p) => p.item_no === item_no).map((p) => ({ id: p.id, src: p.thumb, up: false })),
   ];
   const missing = () => missingItems(items(), answers, (n) => photosFor(n).length);
-  const answeredCount = () => items().filter((i) => answers.get(i.item_no)?.value).length;
+  const hasAnswer = (i) => { const v = answers.get(i.item_no)?.value; return !!v && (v !== 'na' || altAllowed(i, answers)); };
+  const answeredCount = () => items().filter(hasAnswer).length;
 
   function taskPanel() {
     const v = data.visit;
@@ -366,7 +367,7 @@ export async function startGuest(root, token, opts = {}) {
     const needComment = commentRequired(it, a.value);
     const commentMissing = needComment && !(a.comment || '').trim();
     const needMinutes = minutesRequired(it, a.value);
-    const options = [['yes', T.yes], ['no', T.no], ...(it.alt_label ? [['na', it.alt_label]] : [])];
+    const options = [['yes', T.yes], ['no', T.no], ...(altAllowed(it, answers) ? [['na', it.alt_label]] : [])];
     const photoTag = it.photo_rule === 'on_no' ? T.photoReqNo : T.optional;
     return shell(`
       <article class="q-card">
@@ -551,7 +552,7 @@ export async function startGuest(root, token, opts = {}) {
 
   function firstUnanswered() {
     if (!(data.visit.guest_name || '').trim()) return 0; // el nombre se escribe en la página de la pregunta 1
-    const i = items().findIndex((it) => !answers.get(it.item_no)?.value);
+    const i = items().findIndex((it) => !hasAnswer(it));
     return i === -1 ? 0 : i;
   }
 

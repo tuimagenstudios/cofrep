@@ -31,13 +31,18 @@ export const photoRequired = (item, value) => item.photo_rule === 'on_no' && val
 // Las preguntas de minutos (03 y 13) piden el número de minutos cuando se responde Да o Нет.
 export const minutesRequired = (item, value) => item.kind === 'minutes' && (value === 'yes' || value === 'no');
 
+// ¿Se ofrece la tercera opción? En la 12, «Все позиции были в наличии» solo si en la 11 se respondió «Да»
+// (si faltó algo, no pueden contradecirse). Misma regla en tg_guest_submit (SQL).
+const q12Blocked = (item, answers) => item.item_no === 12 && answers.get(11)?.value !== 'yes';
+export const altAllowed = (item, answers) => !!item.alt_label && !q12Blocked(item, answers);
+
 // Qué falta para poder enviar, por pregunta. photoCount(item_no) = fotos ya tomadas de esa pregunta.
 export function missingItems(items, answers, photoCount) {
   const out = [];
   for (const it of items) {
     const a = answers.get(it.item_no);
     const need = [];
-    if (!a?.value) need.push('answer');
+    if (!a?.value || (a.value === 'na' && q12Blocked(it, answers))) need.push('answer');
     else {
       if (commentRequired(it, a.value) && !(a.comment || '').trim()) need.push('comment');
       if (minutesRequired(it, a.value) && (a.minutes == null || a.minutes === '')) need.push('minutes');
