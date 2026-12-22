@@ -1,6 +1,6 @@
 // Panel «Мнение гостя» — solo Андрей, Мария y Tuimagen Studio (tg_can_view). Todo el texto visible en ruso.
-import { sb, esc, isNetworkError, fmtTime, fmtDate, fmtMoney, periodText } from '../shared/sb.js?v=9';
-import { PHOTO_BUCKET } from '../shared/config.js?v=2';
+import { sb, esc, isNetworkError, fmtTime, fmtDate, fmtMoney, periodText } from '../shared/sb.js?v=10';
+import { PHOTO_BUCKET } from '../shared/config.js?v=3';
 import { analyze } from '../shared/analysis.js?v=11';
 import { computeFlags } from '../shared/flags.js?v=4';
 import { showNotFound } from '../shared/notfound.js';

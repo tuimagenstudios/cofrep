@@ -1,8 +1,8 @@
 // Anketa del cliente misterioso (тайный гость). Todo el texto visible está en ruso.
 // v2 (19-12-2026): arranca directo en las preguntas; sin GPS ni cronómetro; 31 preguntas con peso,
 // tercera opción propia y reglas de comentario y foto (Excel «ТЗ для коддинга»).
-import { sb, esc, isNetworkError, fmtMoney, periodText } from '../shared/sb.js?v=9';
-import { PHOTO_BUCKET } from '../shared/config.js?v=2';
+import { sb, esc, isNetworkError, fmtMoney, periodText } from '../shared/sb.js?v=10';
+import { PHOTO_BUCKET } from '../shared/config.js?v=3';
 import { createQueue } from '../shared/offlineQueue.js';
 import { suggestMinutesAnswer, commentRequired, photoRequired, minutesRequired, missingItems, altAllowed } from '../shared/score.js?v=12';
 import { preparePhoto } from './photos.js';
