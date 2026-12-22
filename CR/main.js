@@ -14,7 +14,7 @@ try {
     const { startGuest } = await import('./guest/guest.js?v=13');
     await startGuest(root, token);
   } else if (wantsPanel) {
-    const { startPanel } = await import('./panel/panel.js?v=14');
+    const { startPanel } = await import('./panel/panel.js?v=15');
     await startPanel(root);
   } else if (wantsDemo) {
     await startDemo();

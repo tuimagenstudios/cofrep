@@ -53,6 +53,7 @@ let filters = { location: 'all', period: '90' };
 
 export async function startPanel(el) {
   root = el;
+  root.innerHTML = '<p style="padding:32px;text-align:center">Загрузка…</p>'; // neutro: no dice qué hay acá
   // Sin sesión o fuera de la lista (Андрей, Мария, Tuimagen Studio): 404 genérico, la página «no existe».
   const { data: { session }, error: authErr } = await sb.auth.getSession();
   if (!session) return authErr && isNetworkError(authErr) ? loadFailed() : showNotFound(root);
