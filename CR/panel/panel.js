@@ -1,7 +1,7 @@
 // Panel «Мнение гостя» — solo Андрей, Мария y Tuimagen Studio (tg_can_view). Todo el texto visible en ruso.
 import { sb, esc, fmtTime, fmtDate, fmtMoney, periodText } from '../shared/sb.js?v=8';
 import { PHOTO_BUCKET } from '../shared/config.js';
-import { analyze } from '../shared/analysis.js?v=4';
+import { analyze } from '../shared/analysis.js?v=11';
 import { computeFlags } from '../shared/flags.js?v=4';
 import { showNotFound } from '../shared/notfound.js';
 
@@ -17,6 +17,7 @@ const LINE = {
   star: 'M12 2Q12 12 2 12Q12 12 12 22Q12 12 22 12Q12 12 12 2M4 2v4M2 4h4',
   heart: 'M12 21L3 12C-2 4 7 0 12 7c5-7 14-3 9 5Z',
   pay: 'M3 5h18v14H3zM3 10h18M6 15h4',
+  photo: 'M9 6l1.5-2h3L15 6h5v13H4V6zM12 9a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z',
   task: 'M8 4h8l1 2h2v15H5V6h2l1-2zM8.5 11.5h7M8.5 15.5h5',
 };
 const line = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${LINE[k]}"/></svg>`;
@@ -34,12 +35,12 @@ function stageCards(items, opts) {
     const its = items.filter((i) => i.item_no >= from && i.item_no <= to);
     if (!its.length) return '';
     return `<details class="stg"${open}><summary>${line(icon)}<span class="stg-t">${title}</span><em>${opts.stageRight(its)}</em><i class="chev"></i></summary>
-      <div class="stg-body">${its.map((i) => `<details class="qd"${open}><summary><span class="qn">${i.item_no}</span><span class="qs">${qText(i)}</span>${opts.right(i)}</summary><div class="qd-body">${opts.body(i)}</div></details>`).join('')}</div>
+      <div class="stg-body">${its.map((i) => `<details class="qd"${open}><summary><span class="qn">${i.item_no}</span><span class="qs">${qText(i)}${opts.note?.(i) || ''}</span>${opts.right(i)}</summary><div class="qd-body">${opts.body(i)}</div></details>`).join('')}</div>
     </details>`;
   }).join('')}</div>`;
 }
 const stagePct = (its) => {
-  const yes = its.reduce((s, i) => s + i.yes, 0), all = its.reduce((s, i) => s + i.yes + i.no + i.na, 0);
+  const yes = its.reduce((s, i) => s + i.yes, 0), all = its.reduce((s, i) => s + i.counted, 0);
   return all ? Math.round((yes * 1000) / all) / 10 : null;
 };
 const RULE = { comment: { optional: 'комментарий по желанию', on_no: 'комментарий обязателен при «Нет»' }, photo: { none: 'без фото', optional: 'фото по желанию', on_no: 'фото обязательно при «Нет»' } };
@@ -94,6 +95,13 @@ const loc = (id) => db.locations.find((l) => l.id === id);
 const guest = (id) => db.guests.find((g) => g.id === id);
 // Имя пишет сам гость в анкете; у старых визитов — псевдоним из «Гости».
 const guestName = (v) => (v.guest_name || '').trim() || guest(v.guest_id)?.alias || '';
+// Preguntas de una visita: sin спецзадание, la 31 no se le hizo al cliente.
+const itemsOf = (v, ans) => db.items.filter((i) => i.kind !== 'special' || v.special_task || ans.has(i.item_no));
+// «5 / 6 «Да»» de una etapa: las respuestas «todo estaba bien» no cuentan.
+const yesOf = (its, ans) => {
+  const counted = its.filter((i) => !(i.na_neutral && ans.get(i.item_no)?.value === 'na'));
+  return `${counted.filter((i) => ans.get(i.item_no)?.value === 'yes').length} / ${counted.length} «Да»`;
+};
 const pctTxt = (p) => (p == null ? '—' : `${String(p).replace('.', ',')}%`);
 // Оценка в панели — процент по весу вопросов (вместо «из 10»).
 const scoreBig = (p) => `${p == null ? '—' : String(p).replace('.', ',')}<span style="font-size:.5em;opacity:.75;white-space:nowrap"> / 100 %</span>`;
@@ -260,7 +268,8 @@ function visitForm() {
     <label>Чек до, ₽<input type="number" name="receipt_limit" min="0" value="2000"></label>
     <label>Вопрос 3: подать меню не позднее, мин<input type="number" name="threshold_03" min="1" value="3"></label>
     <label>Вопрос 13: подать заказ не позднее, мин<input type="number" name="threshold_13" min="1" value="15"></label>
-    <label class="wide">Спецзадание (вопрос 31)<textarea name="special_task" rows="4" placeholder="Например: спросить о сезонном напитке"></textarea></label>
+    <label class="wide check"><input type="checkbox" name="has_special" id="v-special"><span>Спецзадание</span></label>
+    <label class="wide" id="v-special-box" hidden>Что нужно сделать гостю<textarea name="special_task" rows="4" placeholder="Например: спросить о сезонном напитке"></textarea></label>
     <div class="actions wide"><button class="pbtn main" type="submit">Создать ссылку на визит</button></div>
   </form>`;
 }
@@ -268,6 +277,10 @@ function visitForm() {
 function bindVisitForm() {
   const form = document.getElementById('v-form');
   if (!form) return;
+  // La tarea especial aparece al marcar la casilla; sin ella, el cliente no ve la pregunta 31.
+  const special = document.getElementById('v-special'), specialBox = document.getElementById('v-special-box');
+  special.addEventListener('change', () => { specialBox.hidden = !special.checked; if (special.checked) form.special_task.focus(); });
+  form.addEventListener('reset', () => { specialBox.hidden = true; });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = new FormData(form);
@@ -279,9 +292,10 @@ function bindVisitForm() {
       window_start: day(f.get('date_from'), false), window_end: day(f.get('date_to'), true),
       receipt_limit: num('receipt_limit'),
       threshold_03: num('threshold_03') ?? 3, threshold_13: num('threshold_13') ?? 15,
-      special_task: (f.get('special_task') || '').trim() || null,
+      special_task: f.get('has_special') ? (f.get('special_task') || '').trim() || null : null,
     };
     if (Date.parse(row.window_end) < Date.parse(row.window_start)) return toast('Дата «по» не может быть раньше даты «с».');
+    if (f.get('has_special') && !row.special_task) { form.special_task.focus(); return toast('Напишите спецзадание или снимите галочку.'); }
     const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
     const r = await sb.from('tg_visits').insert(row).select().single();
     btn.disabled = false;
@@ -356,8 +370,9 @@ async function renderReview(id) {
     <section class="box no-print"><h3>Ответы тайного гостя</h3>
       <div class="actions"><a class="pbtn" href="#panel/visit/${id}/report">Отчёт (PDF)</a>${queueNext ? `<a class="pbtn" href="#panel/visit/${queueNext.id}">Следующая анкета →</a>` : ''}</div></section>
     <h2 class="sec-h"><span>нажмите на этап</span></h2>
-    ${stageCards(db.items, {
-      stageRight: (its) => `${its.filter((i) => ansBy.get(i.item_no)?.value === 'yes').length} / ${its.length} «Да»`,
+    ${stageCards(itemsOf(v, ansBy), {
+      note: (i) => { const n = phBy(i.item_no).length; return n ? `<span class="has-ph">${line('photo')}${n === 1 ? 'Есть фото' : `Фото: ${n}`}</span>` : ''; },
+      stageRight: (its) => yesOf(its, ansBy),
       right: (i) => { const a = ansBy.get(i.item_no); return `<b class="qa ${a?.value || ''}">${ansLabel(i, a)}</b>`; },
       body: (i) => {
         const a = ansBy.get(i.item_no);
@@ -391,13 +406,41 @@ async function renderReport(id) {
       <div class="stat hero"><small>Оценка</small><b>${scoreBig(v.score_pct)}</b><em>по весу вопросов</em></div>
     </div>
     <div class="actions no-print"><button class="pbtn main" id="rep-print">Печать / PDF</button><a class="pbtn" href="#panel/visit/${id}">← Назад</a></div>
-    ${stageCards(db.items, {
+    ${stageCards(itemsOf(v, by), {
       open: true,
-      stageRight: (its) => `${its.filter((i) => by.get(i.item_no)?.value === 'yes').length} / ${its.length} «Да»`,
+      stageRight: (its) => yesOf(its, by),
       right: (i) => { const a = by.get(i.item_no); return `<b class="qa ${a?.value || ''}">${ansLabel(i, a)}</b>`; },
       body: (i) => { const a = by.get(i.item_no); return `${a?.minutes != null ? `<p class="qm">${a.minutes} мин</p>` : ''}${a?.comment ? `<p class="qc">«${esc(a.comment)}»</p>` : ''}`; },
     })}`);
   document.getElementById('rep-print').addEventListener('click', () => window.print());
+}
+
+// Guarda un registro de «Точки» o «Гости». Pensado para redes lentas del celular:
+// avisa enseguida, no recarga todo el panel, y el id se crea aquí: reintentar no duplica el registro.
+async function saveRow(form, table, key, id, row) {
+  const btn = form.querySelector('button[type=submit]');
+  if (btn.disabled) return false;
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Сохраняем…';
+  form.querySelector('.form-err')?.remove();
+  try {
+    const rowId = id || (form.dataset.newId ||= crypto.randomUUID());
+    const q = id ? sb.from(table).update(row).eq('id', id) : sb.from(table).upsert({ id: rowId, ...row });
+    const r = await q.select().abortSignal(AbortSignal.timeout(25000));
+    if (r.error) throw r.error;
+    if (!r.data?.length) throw new Error('no_rows');
+    const by = key === 'guests' ? 'alias' : 'name';
+    db[key] = [...db[key].filter((x) => x.id !== rowId), r.data[0]].sort((a, b) => a[by].localeCompare(b[by], 'ru'));
+    return true;
+  } catch (err) {
+    console.error(err);
+    btn.disabled = false; btn.textContent = label;
+    const p = document.createElement('p');
+    p.className = 'notice wide form-err'; p.setAttribute('role', 'alert');
+    p.textContent = 'Не удалось сохранить. Проверьте интернет; если не поможет, войдите в приложение команды заново.';
+    form.append(p);
+    return false;
+  }
 }
 
 // ---------- Точки ----------
@@ -423,11 +466,9 @@ function renderLocations() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = new FormData(form);
-    const row = { name: f.get('name'), address: f.get('address') || null, active: f.get('active') === 'true' };
+    const row = { name: f.get('name').trim(), address: f.get('address') || null, active: f.get('active') === 'true' };
     const id = f.get('id');
-    const r = id ? await sb.from('tg_locations').update(row).eq('id', id) : await sb.from('tg_locations').insert(row);
-    if (r.error) return toast('Не удалось сохранить точку.');
-    await loadAll(); toast('Сохранено'); renderLocations();
+    if (await saveRow(form, 'tg_locations', 'locations', id, row)) { renderLocations(); toast('Сохранено'); }
   });
 }
 
@@ -455,22 +496,20 @@ function renderGuests() {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = new FormData(form);
-    const row = { alias: f.get('alias'), contact: f.get('contact') || null };
+    const row = { alias: f.get('alias').trim(), contact: f.get('contact').trim() || null };
     const id = f.get('id');
-    const r = id ? await sb.from('tg_guests').update(row).eq('id', id) : await sb.from('tg_guests').insert(row);
-    if (r.error) return toast('Не удалось сохранить.');
-    await loadAll(); toast('Сохранено'); renderGuests();
+    if (await saveRow(form, 'tg_guests', 'guests', id, row)) { renderGuests(); toast('Сохранено'); }
   });
 }
 
 // ---------- Чек-лист (solo lectura) + mantenimiento ----------
 function renderChecklist() {
   const total = db.items.reduce((s, i) => s + (i.weight || 0), 0);
-  root.innerHTML = frame('checklist', `<h1>Чек-лист</h1><p class="p-sub">31 вопрос — как в документе «Чек-лист тайного гостя». Оценка = сумма весов вопросов с ответом «Да» ÷ сумма всех весов (${total}). «Нет» и третий вариант ответа дают 0.</p>
+  root.innerHTML = frame('checklist', `<h1>Чек-лист</h1><p class="p-sub">31 вопрос — как в документе «Чек-лист тайного гостя». Оценка = сумма весов вопросов с ответом «Да» ÷ сумма всех весов (${total}). «Нет» и третий вариант ответа дают 0. Если третий вариант значит, что всё было хорошо, вопрос не входит в расчёт. Без спецзадания вопрос 31 не задаётся и не считается.</p>
     ${stageCards(db.items, {
       stageRight: (its) => `${its.length} вопр. · вес ${its.reduce((s, i) => s + i.weight, 0)}`,
       right: (i) => `<span class="qw">вес ${i.weight}</span>`,
-      body: (i) => `<div class="chips"><span class="chip yes">Да</span><span class="chip no">Нет</span>${i.alt_label ? `<span class="chip na">${esc(i.alt_label)}</span>` : ''}</div>
+      body: (i) => `<div class="chips"><span class="chip yes">Да</span><span class="chip no">Нет</span>${i.alt_label ? `<span class="chip na">${esc(i.alt_label)}${i.na_neutral ? ' · не считается' : ''}</span>` : ''}</div>
         <div class="chips"><span class="rule">💬 ${RULE.comment[i.comment_rule]}</span><span class="rule">📷 ${RULE.photo[i.photo_rule]}</span></div>`,
     })}
     <section class="box no-print"><h3>Хранилище фото</h3><p class="c" id="c-usage">Считаем…</p>

@@ -4,7 +4,7 @@
 import { sb, esc, isNetworkError, fmtMoney, periodText } from '../shared/sb.js?v=8';
 import { PHOTO_BUCKET } from '../shared/config.js';
 import { createQueue } from '../shared/offlineQueue.js';
-import { suggestMinutesAnswer, commentRequired, photoRequired, minutesRequired, missingItems } from '../shared/score.js?v=4';
+import { suggestMinutesAnswer, commentRequired, photoRequired, minutesRequired, missingItems } from '../shared/score.js?v=11';
 import { preparePhoto } from './photos.js';
 import { putPending, listPending, removePending } from './idb.js';
 import { showNotFound } from '../shared/notfound.js';
@@ -28,7 +28,7 @@ const T = {
   receiptAmount: 'Сумма по чеку, ₽', receiptLimit: 'Чек до',
   submit: 'Отправить анкету', sending: 'Отправляем…',
   missing: 'Чтобы отправить анкету, осталось:', missSync: 'дождаться отправки данных',
-  missReceipt: 'фото чека', missAmount: 'сумма по чеку', missName: 'ваше имя',
+  missReceipt: 'фото чека', missAmount: 'сумма по чеку', missName: 'ваше имя (на странице с вопросом 1)', nameReq: 'Напишите ваше имя.',
   name: 'Ваше имя', namePh: 'Как к вам обращаться', nameLong: 'Имя слишком длинное: не больше 80 символов.',
   thanks: 'Анкета отправлена', thanksP: 'Спасибо! Координатор проверит визит. Если что-то нужно будет уточнить, вы увидите комментарий по этой же ссылке.',
   returned: 'Анкету вернули на доработку', check: 'Проверьте перед отправкой',
@@ -309,10 +309,11 @@ export async function startGuest(root, token, opts = {}) {
     return `<div class="g-menu" id="g-menu"><div class="g-sheet" role="dialog" aria-label="Этапы визита">
       <h3>Этапы визита</h3>
       ${STAGES.map((st) => {
-        let done = 0, first = st.from;
-        for (let n = st.from; n <= st.to; n++) if (isDone(n)) done++;
-        while (first <= st.to && isDone(first)) first++;
-        return `<button class="st-btn ${cur && cur >= st.from && cur <= st.to ? 'on' : ''}" data-goto="${first > st.to ? st.from : first}">${line(st.icon)}<span>${st.title}</span><em>${done} / ${st.to - st.from + 1}</em></button>`;
+        // Solo las preguntas de esta visita (sin спецзадание no hay pregunta 31).
+        const nos = items().map((i) => i.item_no).filter((n) => n >= st.from && n <= st.to);
+        const done = nos.filter(isDone).length;
+        const first = nos.find((n) => !isDone(n)) ?? nos[0];
+        return `<button class="st-btn ${cur && cur >= st.from && cur <= st.to ? 'on' : ''}" data-goto="${first}">${line(st.icon)}<span>${st.title}</span><em>${done} / ${nos.length}</em></button>`;
       }).join('')}
       <button class="st-btn" data-screen="receipt">${line('receipt')}<span>${T.receipt}</span><em>${photosFor(null).length && data.visit.receipt_amount != null ? '✓' : ''}</em></button>
       <button class="st-btn" data-screen="summary">${line('list')}<span>Проверить ответы</span></button>
@@ -331,7 +332,8 @@ export async function startGuest(root, token, opts = {}) {
       </header>
       <section class="hero"><b>${esc(data.location?.name || 'Кофе Репаблик')}</b><h1>${title}</h1><p>${sub}</p></section>
       ${data.visit.status === 'returned' ? `<div class="g-returned"><b>${T.returned}</b><p>${esc(data.visit.review_comment || '')}</p></div>` : ''}
-      ${screen !== 'thanks' ? taskPanel() + nameField() : ''}
+      ${screen !== 'thanks' ? taskPanel() : ''}
+      ${screen === 'q' && qi === 0 ? nameField() : ''}
       <main class="g-body">${inner}</main>
       ${screen !== 'thanks' ? `<p class="g-privacy">${done} / ${total}</p>` : ''}
       ${foot ? `<footer class="g-foot">${foot}</footer>` : ''}
@@ -465,7 +467,20 @@ export async function startGuest(root, token, opts = {}) {
   function go(s, i) { screen = s; if (i != null) qi = i; render(); window.scrollTo(0, 0); }
 
   // Antes de salir de una pregunta: guardar el comentario escrito y exigir lo obligatorio.
+  function saveName(value) {
+    const name = value.trim();
+    if (name === (data.visit.guest_name || '')) return;
+    data.visit.guest_name = name;
+    queue.enqueue({ kind: 'name', name });
+    saveDraft(); flush();
+  }
+
   function leaveQuestion() {
+    const nameInput = document.getElementById('g-name'); // solo está en la página de la pregunta 1
+    if (nameInput) {
+      saveName(nameInput.value);
+      if (!data.visit.guest_name) { flash(T.nameReq); nameInput.focus(); return false; }
+    }
     const it = items()[qi];
     const a = answers.get(it.item_no);
     const c = document.getElementById('g-comment')?.value ?? '';
@@ -504,14 +519,7 @@ export async function startGuest(root, token, opts = {}) {
     }));
     root.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); removePhoto(b.dataset.del); }));
     $('g-name')?.addEventListener('input', (e) => e.target.closest('.g-name').classList.toggle('need', !e.target.value.trim()));
-    $('g-name')?.addEventListener('change', (e) => {
-      const name = e.target.value.trim();
-      if (name === (data.visit.guest_name || '')) return;
-      data.visit.guest_name = name;
-      queue.enqueue({ kind: 'name', name });
-      saveDraft(); flush();
-      if (screen === 'summary') render();
-    });
+    $('g-name')?.addEventListener('change', (e) => saveName(e.target.value));
     $('g-amount')?.addEventListener('change', (e) => {
       const amount = e.target.value === '' ? null : Number(e.target.value);
       if (amount == null) return;
@@ -542,6 +550,7 @@ export async function startGuest(root, token, opts = {}) {
   }
 
   function firstUnanswered() {
+    if (!(data.visit.guest_name || '').trim()) return 0; // el nombre se escribe en la página de la pregunta 1
     const i = items().findIndex((it) => !answers.get(it.item_no)?.value);
     return i === -1 ? 0 : i;
   }

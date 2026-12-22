@@ -1,6 +1,7 @@
 // Análisis de la opinión de los clientes misteriosos para la Dirección:
 // nota sobre 10, % por cada una de las 31 preguntas y qué mejorar.
 // Como en el Excel, solo «Да» cuenta a favor: el % de una pregunta es ДА ÷ todas sus respuestas.
+// Si la tercera opción significa «todo estaba bien» (na_neutral), esas respuestas no entran en el %.
 
 const round1 = (n) => Math.round(n * 10) / 10;
 const pctOf = (yes, total) => (total === 0 ? null : round1((yes * 100) / total));
@@ -21,10 +22,13 @@ export function analyze(items, visits, answers) {
     const it = byItem.get(a.item_no);
     if (!it || !['yes', 'no', 'na'].includes(a.value)) continue;
     it[a.value]++;
-    if (a.value !== 'yes' && a.comment && a.comment.trim()) it.comments.push(a.comment.trim());
+    if (a.value !== 'yes' && !(a.value === 'na' && it.na_neutral) && a.comment && a.comment.trim()) it.comments.push(a.comment.trim());
   }
 
-  const perItem = [...byItem.values()].map((it) => ({ ...it, pct: pctOf(it.yes, it.yes + it.no + it.na) }));
+  const perItem = [...byItem.values()].map((it) => {
+    const counted = it.yes + it.no + (it.na_neutral ? 0 : it.na);
+    return { ...it, counted, pct: pctOf(it.yes, counted) };
+  });
 
 
   const scored = visits.map((v) => v.score_pct).filter((p) => p != null).map(Number);

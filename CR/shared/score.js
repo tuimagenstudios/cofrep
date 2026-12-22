@@ -1,13 +1,16 @@
 // Nota de la visita según el Excel «Чек-лист тайного гостя · ТЗ для коддинга»:
 // cada pregunta tiene un peso («сила пункта»); solo los «Да» suman su peso.
-// Nota = Σ peso de los «Да» ÷ Σ de todos los pesos × 100. «Нет» y la tercera opción valen 0.
+// Nota = Σ peso de los «Да» ÷ Σ de todos los pesos × 100. «Нет» y la tercera opción valen 0,
+// salvo cuando la tercera opción significa «todo estaba bien» (na_neutral): esa pregunta sale de la cuenta.
 // Debe coincidir con tg_visit_score() en SQL, que es la nota oficial.
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
 export function computeScore(answers, items) {
   const weight = new Map(items.map((i) => [i.item_no, Number(i.weight) || 0]));
-  const total = items.reduce((s, i) => s + (Number(i.weight) || 0), 0);
+  const neutral = new Set(items.filter((i) => i.na_neutral).map((i) => i.item_no));
+  const skip = new Set(answers.filter((a) => a.value === 'na' && neutral.has(a.item_no)).map((a) => a.item_no));
+  const total = items.reduce((s, i) => s + (skip.has(i.item_no) ? 0 : Number(i.weight) || 0), 0);
   let yes = 0, no = 0, na = 0, got = 0;
   for (const a of answers) {
     if (a.value === 'yes') { yes++; got += weight.get(a.item_no) || 0; }
