@@ -507,7 +507,7 @@ function homeView(){return heading(lead()?t('home'):data.me.display_name,t('conn
 // OPINIÓN DEL CLIENTE / МНЕНИЕ ГОСТЯ (cofrep.com/CR): solo Dirección ve el acceso al análisis de clientes misteriosos.
 function clienteLink(){
  if(!lead())return '';
- const w=lang==='es'?{e:'Cliente misterioso',h:'Opinión del cliente',p:'Nota sobre 10, % de cada una de las 31 preguntas y qué mejorar en cada cafetería.'}:{e:'Тайный гость',h:'Мнение гостя',p:'Оценка из 10, % по каждому из 31 вопроса и что улучшить на каждой точке.'};
+ const w=lang==='es'?{e:'Cliente misterioso',h:'Opinión del cliente',p:'Nota general en % (sobre 100), % de cada una de las 31 preguntas y qué mejorar en cada cafetería.'}:{e:'Тайный гость',h:'Мнение гостя',p:'Общая оценка в % (из 100), % по каждому из 31 вопроса и что улучшить на каждой точке.'};
  return `<a class="company-banner tg-card" id="tg-card" href="/CR/#panel" style="display:flex;text-decoration:none;color:inherit;margin-top:16px"><div><p class="eyebrow">${w.e} 🕵️</p><h2>${w.h}</h2><p>${w.p}</p></div><img src="./assets/vaso.webp" alt=""></a>`;
 }
 // Botón arriba del inicio que baja directo a la tarjeta «Тайный гость» (solo Dirección).
