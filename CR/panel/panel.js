@@ -4,6 +4,8 @@ import { PHOTO_BUCKET } from '../shared/config.js?v=4';
 import { analyze } from '../shared/analysis.js?v=11';
 import { computeFlags } from '../shared/flags.js?v=4';
 import { showNotFound } from '../shared/notfound.js';
+import { enableInstall, mountInstallBar, isStandalone } from '../shared/install.js?v=2';
+import { showLogin } from '../shared/login.js?v=1';
 
 const STATUS = { created: 'создан', in_progress: 'в процессе', review: 'на проверке', returned: 'на доработке', accepted: 'принят', rejected: 'отклонён' };
 const ANS = { yes: 'Да', no: 'Нет' };
@@ -57,11 +59,18 @@ export async function startPanel(el) {
   root.innerHTML = '<p style="padding:32px;text-align:center">Загрузка…</p>'; // neutro: no dice qué hay acá
   // Sin sesión o fuera de la lista (Андрей, Мария, Tuimagen Studio): 404 genérico, la página «no existe».
   const { data: { session }, error: authErr } = await sb.auth.getSession();
-  if (!session) return authErr && isNetworkError(authErr) ? loadFailed() : showNotFound(root);
+  if (!session) {
+    if (authErr && isNetworkError(authErr)) return loadFailed();
+    // La dirección común sigue siendo 404; solo la app instalada o su enlace de instalación pide el código.
+    if (!isStandalone() && new URLSearchParams(location.search).get('app') !== 'panel') return showNotFound(root);
+    offerInstall();
+    return showLogin(root, { title: 'Тайный гость', icon: 'shared/panel-icon-192.png', done: () => startPanel(root) });
+  }
   const { data: ok, error } = await sb.rpc('tg_can_view');
   if (error && isNetworkError(error)) return loadFailed(); // sin conexión no es lo mismo que sin permiso
   if (error || ok !== true) return showNotFound(root);
   document.body.classList.add('panel-body');
+  offerInstall();
   // Con acceso confirmado, un error de carga se explica en pantalla (antes caía al 404).
   try {
     await loadAll();
@@ -71,6 +80,14 @@ export async function startPanel(el) {
   }
   window.addEventListener('hashchange', () => { try { route(); } catch (err) { console.error(err); toast('Ошибка. Обновите страницу.'); } });
   route();
+}
+
+let installOffered = false;
+function offerInstall() {
+  if (installOffered) return;
+  installOffered = true;
+  enableInstall({ manifest: 'panel.webmanifest', appleIcon: 'shared/panel-icon-180.png', title: 'Тайный гость', iosManifest: true });
+  mountInstallBar({ key: 'panel', name: 'Тайный гость', icon: 'shared/panel-icon-192.png', link: `${location.pathname}?app=panel`, before: root });
 }
 
 function loadFailed() {

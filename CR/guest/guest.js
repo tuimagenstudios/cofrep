@@ -9,7 +9,7 @@ import { preparePhoto } from './photos.js';
 import { putPending, listPending, removePending } from './idb.js';
 import { showNotFound } from '../shared/notfound.js';
 import { drain, classifyUploadError } from './sync.js';
-import { enableInstall, install, currentPlan, rememberVisit } from '../shared/install.js?v=1';
+import { enableInstall, install, currentPlan, rememberVisit } from '../shared/install.js?v=2';
 
 const T = {
   closed: 'Визит закрыт. Спасибо за помощь!',

@@ -2,6 +2,8 @@
 // Sin logo, sin marca y sin texto que revele qué hay en esta dirección.
 export function showNotFound(root) {
   document.title = '404 Not Found';
+  document.querySelector('link[rel="manifest"]')?.remove();
+  document.getElementById('cr-install')?.remove();
   document.body.className = '';
   document.body.removeAttribute('style');
   document.documentElement.style.background = '#fff';

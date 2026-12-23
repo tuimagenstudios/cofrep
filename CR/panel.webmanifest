@@ -1,0 +1,16 @@
+{
+  "id": "/CR/?app=panel",
+  "name": "Тайный гость · Панель",
+  "short_name": "Тайный гость",
+  "lang": "ru",
+  "start_url": "/CR/?app=panel",
+  "scope": "/CR/",
+  "display": "standalone",
+  "background_color": "#fffaf2",
+  "theme_color": "#123e3c",
+  "icons": [
+    { "src": "shared/panel-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "shared/panel-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "shared/panel-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

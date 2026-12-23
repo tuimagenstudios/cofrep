@@ -311,10 +311,20 @@ a.pbtn{text-decoration:none;display:inline-block}
 @media print{.stages{border:0;padding:0}.stg-body{border-left:0;margin-left:0}.chev{display:none}}
 @media (max-width:860px){.stages{padding:4px}.stg-body{margin-left:6px;padding-left:6px}.qd-body{padding-left:8px}.qd>summary{padding:11px 2px}.p-bar{padding:12px 14px;gap:10px}.p-bar img{height:28px}.p-bar nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}.p-bar nav::-webkit-scrollbar{display:none}.p-bar nav a{white-space:nowrap;flex:none}.p-bar .back{font-size:12px}.qgrid{grid-template-columns:1fr}.p-grid{grid-template-columns:1fr 1fr}.p-cols{grid-template-columns:1fr}.form{grid-template-columns:1fr}.p-main{padding:14px}}
 @media (max-width:360px){.ans{grid-template-columns:1fr}.ans.three button:last-child{grid-column:auto}}
-@media print{.p-bar,.actions,.no-print{display:none!important}body.panel-body{background:#fff}.box,.stat{break-inside:avoid}}
+@media print{#cr-install,.p-bar,.actions,.no-print{display:none!important}body.panel-body{background:#fff}.box,.stat{break-inside:avoid}}
 .del-box{margin-top:28px;border-color:#D9694F40}
 
 /* ===================== Ícono en la pantalla del teléfono ===================== */
 .g-install{display:flex;align-items:center;gap:12px;width:calc(100% - 36px);margin:12px 18px 0;padding:10px 14px;border:1.5px solid var(--turq-line);border-radius:18px;background:#fff;color:var(--pine);text-align:left}
 .g-install img{width:42px;height:42px;border-radius:11px;flex:none}
 .g-install b{display:block;font-size:14px} .g-install small{display:block;font-size:12px;color:var(--pine-mute);margin-top:2px}
+
+/* ===================== Entrada con código al panel instalado ===================== */
+.cr-login{display:grid;gap:14px;width:min(360px,calc(100vw - 48px));margin:0 auto;padding:48px 0;text-align:center;color:var(--pine)}
+.cr-login img{width:84px;height:84px;border-radius:20px;justify-self:center} .cr-login h1{font-size:25px;margin:0} .cr-login p{margin:0;font-size:14px;line-height:1.5;color:var(--pine-soft)}
+.cr-login label{display:grid;gap:6px;text-align:left;font-size:13px;color:var(--pine-soft)} .cr-login label[hidden]{display:none}
+.cr-login input{min-height:46px;padding:8px 14px;border:1.5px solid var(--turq-line);border-radius:14px;background:#fff;color:var(--pine);font:inherit;font-size:16px}
+
+/* La tarjeta de la nota comparte el nombre «hero» con el encabezado del formulario: se quita su margen, que la encogía. */
+.stat.hero{margin:0;min-height:0} .stat.hero small{max-width:none}
+@media(max-width:560px){.stat.hero{grid-column:1/-1}}

@@ -1,5 +1,5 @@
-// Instalador de las tres apps: anketa del cliente (CR), equipo (/Coffeerepublic/) y reseñas (/AutomatizarCR/).
-// Las otras dos importan este archivo: no moverlo, y si cambia el ?v=, cambiarlo también allá.
+// Instalador de las apps: anketa del cliente y panel (CR), equipo (/Coffeerepublic/) y reseñas (/AutomatizarCR/).
+// Equipo y reseñas importan este archivo: no moverlo, y si cambia el ?v=, cambiarlo también allá.
 // El navegador decide: si ofrece su propio diálogo, se usa; si no, se explica cómo hacerlo.
 const LAST = 'tg-last-visit';
 
@@ -33,7 +33,7 @@ export function rememberVisit(token, store) {
 let deferred = null;
 let onChange = () => {};
 let started = false;
-const isStandalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+export const isStandalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 export const currentPlan = () => installPlan({ ua: navigator.userAgent, standalone: isStandalone(), prompt: !!deferred, touch: navigator.maxTouchPoints });
 
 function listen(changed) {
@@ -46,8 +46,9 @@ function listen(changed) {
   addEventListener('appinstalled', () => { deferred = null; window.crInstall = null; onChange(true); });
 }
 
-// manifest, ícono y nombre se ponen solo en la anketa: el panel y la página 404 no deben anunciar una app.
-export function enableInstall({ manifest, appleIcon, title, changed }) {
+// manifest, ícono y nombre se ponen al confirmar el acceso: la página 404 no debe anunciar una app.
+// iosManifest: en iPhone, abrir siempre la dirección del manifest (panel) y no la que está abierta (visita).
+export function enableInstall({ manifest, appleIcon, title, changed = () => {}, iosManifest = false }) {
   listen(changed);
   const head = (tag, attrs) => { const el = document.createElement(tag); Object.assign(el, attrs); document.head.append(el); };
   head('meta', { name: 'apple-mobile-web-app-title', content: title });
@@ -55,7 +56,7 @@ export function enableInstall({ manifest, appleIcon, title, changed }) {
   document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', appleIcon);
   // En iPhone el ícono guarda la dirección abierta, con su visita: allí la app instalada no comparte datos con Safari
   // y un manifest con start_url le haría perder el enlace.
-  if (!currentPlan().startsWith('ios') && currentPlan() !== 'none') head('link', { rel: 'manifest', href: manifest });
+  if (iosManifest || (!currentPlan().startsWith('ios') && currentPlan() !== 'none')) head('link', { rel: 'manifest', href: manifest });
 }
 
 // Franja «Установить» arriba de la página (equipo y reseñas). key: nombre para recordar que se cerró o se instaló.
