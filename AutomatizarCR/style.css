@@ -147,3 +147,7 @@ dialog::backdrop { background: var(--veil); }
   .local-time time { font-size: 1.6rem; }
   .cards, .lower { grid-template-columns: 1fr; }
 }
+
+/* Con la franja «Установить» a la vista, el botón de instalar de la lista sobra. */
+#cr-install ~ main #install-open { display: none; }
+#gate #cr-install { border: 1px solid var(--line); border-radius: 14px; }

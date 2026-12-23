@@ -9,6 +9,7 @@ import { preparePhoto } from './photos.js';
 import { putPending, listPending, removePending } from './idb.js';
 import { showNotFound } from '../shared/notfound.js';
 import { drain, classifyUploadError } from './sync.js';
+import { enableInstall, install, currentPlan, rememberVisit } from '../shared/install.js?v=1';
 
 const T = {
   closed: 'Визит закрыт. Спасибо за помощь!',
@@ -27,6 +28,7 @@ const T = {
   badAmount: 'Укажите сумму по чеку числом, например 1850.', commentLong: 'Комментарий слишком длинный: не больше 1000 символов.',
   receipt: 'Чек', receiptPhoto: 'Фото чека', receiptHint: 'Сфотографируйте чек целиком, чтобы были видны дата и сумма.',
   receiptAmount: 'Сумма по чеку, ₽', receiptLimit: 'Чек до',
+  install: 'Добавить значок на экран', installP: 'Чтобы вернуться к анкете в одно касание', installDemo: 'В демо значок не устанавливается.',
   submit: 'Отправить анкету', sending: 'Отправляем…',
   missing: 'Чтобы отправить анкету, осталось:', missSync: 'дождаться отправки данных',
   missReceipt: 'фото чека', missAmount: 'сумма по чеку', missName: 'ваше имя (на странице с вопросом 1)', nameReq: 'Напишите ваше имя.',
@@ -114,6 +116,7 @@ export async function startGuest(root, token, opts = {}) {
       data = d;
     }
     if (!data) return msg(T.loadErr, true);
+    if (!demo) offerInstall(); // solo con un enlace válido: la página 404 no debe anunciar una app
     if (data.state === 'closed') return msg(T.closed);
     if (data.state === 'late') return msg(T.late);
     answers = new Map((data.answers || []).map((a) => [a.item_no, { value: a.value, comment: a.comment || '', minutes: a.minutes }]));
@@ -336,12 +339,29 @@ export async function startGuest(root, token, opts = {}) {
       <section class="hero"><b>${esc(data.location?.name || 'Кофе Репаблик')}</b><h1>${title}</h1><p>${sub}</p></section>
       ${data.visit.status === 'returned' ? `<div class="g-returned"><b>${T.returned}</b><p>${esc(data.visit.review_comment || '')}</p></div>` : ''}
       ${screen !== 'thanks' ? taskPanel() : ''}
-      ${screen === 'q' && qi === 0 ? nameField() : ''}
+      ${screen === 'q' && qi === 0 ? installButton() + nameField() : ''}
       <main class="g-body">${inner}</main>
       ${screen !== 'thanks' ? `<p class="g-privacy">${done} / ${total}</p>` : ''}
       ${foot ? `<footer class="g-foot">${foot}</footer>` : ''}
       ${menuOpen ? stageMenu() : ''}
       <div class="g-toast" id="g-toast">${esc(flashMsg)}</div>`;
+  }
+
+  let installOffered = false;
+  function offerInstall() {
+    rememberVisit(token, localStorage);
+    if (installOffered) return;
+    installOffered = true;
+    enableInstall({
+      manifest: 'visit.webmanifest', appleIcon: 'shared/visit-icon-180.png', title: 'Мой визит',
+      // No se redibuja mientras la persona escribe su nombre.
+      changed: () => { if (data && screen === 'q' && qi === 0 && !document.activeElement?.matches('input,textarea')) render(); },
+    });
+  }
+
+  function installButton() {
+    if (!demo && currentPlan() === 'none') return '';
+    return `<button class="g-install" id="g-install"><img src="shared/visit-icon-192.png" alt=""><span><b>${T.install}</b><small>${T.installP}</small></span></button>`;
   }
 
   function photoCard(item_no, required, optionalLabel) {
@@ -448,6 +468,7 @@ export async function startGuest(root, token, opts = {}) {
 
   function render() {
     const html = { q: viewQuestion, receipt: viewReceipt, summary: viewSummary, thanks: viewThanks }[screen]();
+    root.className = 'guest'; // msg() deja la pantalla de aviso, que centra y encoge todo
     root.innerHTML = html;
     bind();
     renderStatus();
@@ -549,6 +570,7 @@ export async function startGuest(root, token, opts = {}) {
       if (screen === 'receipt') return go('summary');
     });
     $('g-submit')?.addEventListener('click', (e) => submit(e.currentTarget));
+    $('g-install')?.addEventListener('click', () => (demo ? flash(T.installDemo) : install(`${location.pathname}?t=${encodeURIComponent(token)}`)));
     $('g-again')?.addEventListener('click', () => location.reload());
   }
 

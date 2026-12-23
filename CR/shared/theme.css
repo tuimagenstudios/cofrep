@@ -313,3 +313,8 @@ a.pbtn{text-decoration:none;display:inline-block}
 @media (max-width:360px){.ans{grid-template-columns:1fr}.ans.three button:last-child{grid-column:auto}}
 @media print{.p-bar,.actions,.no-print{display:none!important}body.panel-body{background:#fff}.box,.stat{break-inside:avoid}}
 .del-box{margin-top:28px;border-color:#D9694F40}
+
+/* ===================== Ícono en la pantalla del teléfono ===================== */
+.g-install{display:flex;align-items:center;gap:12px;width:calc(100% - 36px);margin:12px 18px 0;padding:10px 14px;border:1.5px solid var(--turq-line);border-radius:18px;background:#fff;color:var(--pine);text-align:left}
+.g-install img{width:42px;height:42px;border-radius:11px;flex:none}
+.g-install b{display:block;font-size:14px} .g-install small{display:block;font-size:12px;color:var(--pine-mute);margin-top:2px}

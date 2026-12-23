@@ -807,6 +807,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session&&
 sb.auth.onAuthStateChange((_event,current)=>{session=current;if(!current)clear();else setTimeout(()=>load(true),0);});
 // Por Google hay un tope diario de pedidos: ahí se actualiza cada 10 minutos en vez de cada 2.
 setInterval(()=>{if(session&&!document.hidden&&Date.now()-lastLoad>(net.isRelay()?590000:110000))load(true);},120000);
+// Franja «Установить» (instalador compartido con CR y reseñas).
+import('/CR/shared/install.js?v=1').then(m=>m.mountInstallBar({key:'team',name:'Кофе Репаблик · Команда',icon:'./assets/app-icon-contorno-192.png',link:location.pathname,before:root})).catch(()=>{});
 (async()=>{render();try{const current=await sb.auth.getSession();session=current.data.session;booting=false;if(session){render();await load();}else{render();}checkLogin();}catch{booting=false;notice=t('error');render();}})();
 // Tarjetas vivas: inclinación 3D con el mouse y onda al tocar (sin librerías).
 (()=>{

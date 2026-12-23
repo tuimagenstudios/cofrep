@@ -1,0 +1,16 @@
+{
+  "id": "/CR/?app=visit",
+  "name": "Мой визит · Кофе Репаблик",
+  "short_name": "Мой визит",
+  "lang": "ru",
+  "start_url": "/CR/?app=visit",
+  "scope": "/CR/",
+  "display": "standalone",
+  "background_color": "#fffaf2",
+  "theme_color": "#fffaf2",
+  "icons": [
+    { "src": "shared/visit-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "shared/visit-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "shared/visit-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

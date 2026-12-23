@@ -42,11 +42,22 @@
     unlock();
     void domReady.then(() => {
       document.getElementById("gate")?.remove();
-      document.getElementById("team-app").hidden = false;
+      // Instalada es una app aparte: el enlace a la app del equipo solo se muestra en el navegador.
+      document.getElementById("team-app").hidden = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
       // La puerta cerró esta ventana mientras comprobaba el permiso; es la única entrada a la configuración de avisos.
+      void installBar(document.querySelector(".masthead"));
       const alerts = document.getElementById("alerts");
       if (new URLSearchParams(location.search).get("avisos") === "1" && !alerts.open) alerts.showModal();
     });
+  }
+
+  // Instalador compartido con CR y la app del equipo. En la página 404 no aparece.
+  async function installBar(before) {
+    try {
+      const { mountInstallBar } = await import("/CR/shared/install.js?v=1");
+      document.getElementById("cr-install")?.remove();
+      mountInstallBar({ key: "reviews", name: "Отзывы гостей", icon: "icons/icon-192.png?v=2", link: location.pathname + "?entrar=1", before });
+    } catch { /* Queda el botón de instalar de la app. */ }
   }
 
   async function show(html, className = "") {
@@ -128,6 +139,7 @@
       <button class="button primary" type="submit">Получить код</button>
     </form>`);
     const form = gate.querySelector("form");
+    void installBar(form);
     const { email, code: codeInput } = form.elements;
     const status = form.querySelector("[role=status]");
     const button = form.querySelector("button");

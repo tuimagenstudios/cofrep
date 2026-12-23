@@ -1,17 +1,19 @@
 // Entrada única de CR:  /CR/?t=<token>  → anketa del cliente misterioso
+//                       /CR/?app=visit → el ícono instalado: la última visita abierta en este aparato
 //                       /CR/#panel      → panel de la Dirección (solo Андрей, Мария, Tuimagen Studio)
 //                       /CR/#demo       → la anketa con una visita de ejemplo, sin guardar nada (mismo acceso que el panel)
 // Cualquier otra cosa (o sin permiso) → 404 genérico: la página no debe delatar que existe.
 import { showNotFound } from './shared/notfound.js';
+import { visitToken } from './shared/install.js?v=1';
 
-const token = new URLSearchParams(location.search).get('t');
+const token = visitToken(location.search, { getItem: (k) => localStorage.getItem(k) });
 const wantsPanel = location.hash.startsWith('#panel');
 const wantsDemo = location.hash.startsWith('#demo');
 const root = document.getElementById('app');
 
 try {
   if (token) {
-    const { startGuest } = await import('./guest/guest.js?v=15');
+    const { startGuest } = await import('./guest/guest.js?v=16');
     await startGuest(root, token);
   } else if (wantsPanel) {
     const { startPanel } = await import('./panel/panel.js?v=17');
@@ -34,6 +36,6 @@ async function startDemo() {
   if (error || ok !== true) return showNotFound(root);
   const items = await sb.from('tg_checklist_items').select('item_no, text, kind, weight, alt_label, comment_rule, photo_rule, na_neutral').order('item_no');
   if (items.error) throw items.error;
-  const [{ startGuest }, { createDemoClient }] = await Promise.all([import('./guest/guest.js?v=15'), import('./guest/demo.js?v=12')]);
+  const [{ startGuest }, { createDemoClient }] = await Promise.all([import('./guest/guest.js?v=16'), import('./guest/demo.js?v=12')]);
   await startGuest(root, 'demo', { client: createDemoClient(items.data), demo: true });
 }
