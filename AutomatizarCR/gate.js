@@ -97,7 +97,8 @@
       const { data: { session }, error: sessionError } = await client.sb.auth.getSession();
       if (!session) {
         if (sessionError && client.isNetworkError(sessionError)) throw sessionError;
-        const known = get(accessKey) || get(pushKey) || navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+        const invited = new URLSearchParams(location.search).get("entrar") === "1"; // Enlace para instalarla en un celular nuevo.
+        const known = invited || get(accessKey) || get(pushKey) || navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
         // En los teléfonos que ya la usan se pide el código por correo; en cualquier otro lado, 404.
         return known ? login(client) : notFound();
       }
