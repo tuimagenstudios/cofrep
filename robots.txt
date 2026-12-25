@@ -22,6 +22,7 @@ Disallow: /propuesta/
 Disallow: /qr/
 Disallow: /transmitiendovida/
 Disallow: /tonnarello/
+Disallow: /esttolk/
 Disallow: /AutomatizarCR/
 Disallow: /automatizarcr/
 Disallow: /CR/
