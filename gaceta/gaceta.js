@@ -988,11 +988,52 @@ function conectarBotones() {
   porId('boton-pdf').addEventListener('click', () => window.print());
 }
 
+/* Música de época. Los navegadores no dejan sonar nada hasta que la persona toca la página:
+   se intenta al abrir y, si no se puede, arranca con el primer toque o tecla. */
+function iniciarMusica() {
+  const audio = porId('musica');
+  const boton = porId('boton-musica');
+  let quiere = true;
+  try { quiere = localStorage.getItem('gaceta-musica') !== 'no'; } catch { /* sin memoria: arranca con música */ }
+  audio.volume = .4;
+
+  const pintar = () => {
+    boton.setAttribute('aria-pressed', String(!audio.paused));
+    porId('musica-texto').textContent = audio.paused ? 'Poner música' : 'Quitar música';
+  };
+  const sonar = () => audio.play().then(soltar).catch(() => {});
+  const primerToque = evento => { if (!boton.contains(evento.target)) sonar(); };
+  function soltar() {
+    document.removeEventListener('click', primerToque, true);
+    document.removeEventListener('keydown', primerToque, true);
+  }
+
+  audio.addEventListener('play', pintar);
+  audio.addEventListener('pause', pintar);
+  boton.addEventListener('click', () => {
+    quiere = audio.paused;
+    try { localStorage.setItem('gaceta-musica', quiere ? 'si' : 'no'); } catch { /* no se recuerda */ }
+    soltar();
+    if (quiere) sonar(); else audio.pause();
+  });
+  let sonaba = false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { sonaba = !audio.paused; audio.pause(); }
+    else if (sonaba && quiere) sonar();
+  });
+
+  if (!quiere) return;
+  document.addEventListener('click', primerToque, true);
+  document.addEventListener('keydown', primerToque, true);
+  sonar();
+}
+
 async function iniciar() {
   document.querySelectorAll('img').forEach(marcarSiFalta);
   conectarBotones();
   iniciarSelector();
   iniciarCompartir();
+  iniciarMusica();
   iniciarVidriera();
   actualizarPrueba();
   await cargarDatos();

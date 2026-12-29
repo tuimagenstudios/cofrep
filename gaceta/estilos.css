@@ -378,7 +378,10 @@ main { position: relative; z-index: 1; padding: 28px 18px 10px; }
 .portada-pie p { font-style: italic; color: var(--apagada); }
 .solo-impresion { display: none; }
 
-.pie-sitio { position: relative; z-index: 1; padding: 22px 12px; text-align: center; }
+.boton-musica { position: fixed; right: 14px; bottom: 14px; z-index: 6; min-height: 44px; padding: 8px 14px; font: 600 14px/1.2 var(--mono); color: var(--tinta); background: var(--papel-luz); border: 1.5px solid var(--tinta); cursor: pointer; }
+.boton-musica[aria-pressed="true"] { background: var(--tinta); color: var(--papel-luz); }
+
+.pie-sitio { position: relative; z-index: 1; padding: 22px 12px 76px; text-align: center; }
 .pie-sitio a { display: inline-block; min-height: 44px; padding: 10px 14px; font-size: 14px; color: var(--tinta); background: var(--papel); border: 1px solid var(--linea); }
 
 /* Ventana compartir */
@@ -444,7 +447,7 @@ dialog::backdrop { background: rgba(27, 23, 19, .66); }
   @page { size: A4; margin: 10mm; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { background: #fff; font-size: 10.5pt; min-height: 0; }
-  .fondo, .barra, .pie-sitio, .rodillo, .aviso-carga, dialog, .portada-pie .boton, .pliego::before, .pliego::after { display: none !important; }
+  .fondo, .barra, .pie-sitio, .boton-musica, .rodillo, .aviso-carga, dialog, .portada-pie .boton, .pliego::before, .pliego::after { display: none !important; }
   main { padding: 0; }
   .pliego { max-width: none; }
   .hoja { padding: 0; background: #fff; border: 0; box-shadow: none; animation: none !important; clip-path: none !important; }
