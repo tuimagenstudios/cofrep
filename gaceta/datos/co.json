@@ -1,0 +1,46 @@
+{
+ "pais": "Colombia",
+ "codigo": "CO",
+ "capital": "Bogotá",
+ "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "nacionales": [
+  {
+   "titulo": "Más de 130.000 empresas colombianas adoptaron IA en un año",
+   "texto": "El 42 % de las compañías ya la usa, según un estudio que presentó AWS.",
+   "medio": "Blu Radio",
+   "fecha": "22 de diciembre",
+   "url": "https://www.bluradio.com/tecnologia/mas-de-130-000-empresas-en-colombia-adoptaron-inteligencia-artificial-en-un-ano-el-reto-para-2027-so35",
+   "img": "maquina"
+  },
+  {
+   "titulo": "Caras robadas: detectan cerca de 78.000 publicaciones de fraude con videos falsos",
+   "texto": "Usan la imagen de empresarios y figuras públicas. El conteo es de la firma Revelum.",
+   "medio": "Forbes Colombia",
+   "fecha": "27 de diciembre",
+   "url": "https://forbes.co/2026/12/27/tecnologia/el-negocio-de-robar-rostros-radiografia-del-fraude-con-ia-en-colombia/",
+   "img": "ojo"
+  },
+  {
+   "titulo": "La ley de IA tiene hasta junio para pasar su primer debate",
+   "texto": "El Proyecto 025 prohíbe algunos usos, da derechos frente a decisiones automáticas y fija multas.",
+   "medio": "enter.co",
+   "fecha": "27 de diciembre",
+   "url": "https://www.enter.co/especiales/dev/inteligencia-artificial/colombia-la-ley-de-ia-debe-pasar-su-primer-debate-antes-de-junio/",
+   "img": "ley"
+  }
+ ],
+ "cifras": [
+  {
+   "n": "42 %",
+   "t": "de las empresas de Colombia ya usa IA",
+   "medio": "Blu Radio",
+   "url": "https://www.bluradio.com/tecnologia/mas-de-130-000-empresas-en-colombia-adoptaron-inteligencia-artificial-en-un-ano-el-reto-para-2027-so35"
+  },
+  {
+   "n": "78.000",
+   "t": "publicaciones de fraude con videos falsos, aproximadamente, en 2026",
+   "medio": "Forbes Colombia",
+   "url": "https://forbes.co/2026/12/27/tecnologia/el-negocio-de-robar-rostros-radiografia-del-fraude-con-ia-en-colombia/"
+  }
+ ]
+}

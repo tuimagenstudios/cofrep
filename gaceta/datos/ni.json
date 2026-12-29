@@ -1,0 +1,48 @@
+{
+ "pais": "Nicaragua",
+ "codigo": "NI",
+ "capital": "Managua",
+ "rango": "Noticias del 19 al 28 de diciembre de 2026",
+ "nacionales": [
+  {
+   "titulo": "Nicaragua participa en Shanghái en la organización mundial de cooperación en IA",
+   "texto": "Lo informó un medio oficial. El país es miembro fundador y se aprobaron las reglas de trabajo.",
+   "medio": "El 19 Digital",
+   "fecha": "19 de diciembre",
+   "url": "https://www.el19digital.com/articulos/ver/185594-sesion-plenaria-organizacion-mundial-cooperacion-en-inteligencia-artificial",
+   "img": "mundo"
+  },
+  {
+   "titulo": "América Latina: la IA podría sumar 5,1 % a la economía regional",
+   "texto": "Es la estimación del BID para 13 países de la región.",
+   "medio": "El Tiempo",
+   "fecha": "27 de diciembre",
+   "url": "https://www.eltiempo.com/economia/la-inteligencia-artificial-puede-sumarle-5-1-al-pib-de-america-latina-el-papel-que-puede-tener-en-incremento-de-salarios-y-de-la-economia-regional-3611296",
+   "img": "globo",
+   "region": true
+  },
+  {
+   "titulo": "Casi nueve de cada diez universidades de la región ya usan IA",
+   "texto": "Pero solo el 26 % tiene una estrategia formal, según una encuesta a 200 instituciones de 19 países.",
+   "medio": "El Universo",
+   "fecha": "28 de diciembre",
+   "url": "https://www.eluniverso.com/estados-unidos/servicio/casi-nueve-de-cada-diez-universidades-de-america-latina-y-el-caribe-usan-inteligencia-artificial-nota/",
+   "img": "escuela",
+   "region": true
+  }
+ ],
+ "cifras": [
+  {
+   "n": "5,1 %",
+   "t": "podría sumar la IA a la economía de América Latina, según el BID",
+   "medio": "El Tiempo",
+   "url": "https://www.eltiempo.com/economia/la-inteligencia-artificial-puede-sumarle-5-1-al-pib-de-america-latina-el-papel-que-puede-tener-en-incremento-de-salarios-y-de-la-economia-regional-3611296"
+  },
+  {
+   "n": "26 %",
+   "t": "de las universidades de la región tiene una estrategia formal de IA",
+   "medio": "El Universo",
+   "url": "https://www.eluniverso.com/estados-unidos/servicio/casi-nueve-de-cada-diez-universidades-de-america-latina-y-el-caribe-usan-inteligencia-artificial-nota/"
+  }
+ ]
+}

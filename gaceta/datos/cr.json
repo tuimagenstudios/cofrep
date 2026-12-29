@@ -1,0 +1,47 @@
+{
+ "pais": "Costa Rica",
+ "codigo": "CR",
+ "capital": "San José",
+ "rango": "Noticias del 20 al 28 de diciembre de 2026",
+ "nacionales": [
+  {
+   "titulo": "Las empresas costarricenses usan IA, pero todavía para tareas de apoyo",
+   "texto": "El 53 % de las encuestadas ya tiene alguna herramienta. Lo que falta es conocimiento, más que dinero.",
+   "medio": "La República",
+   "fecha": "22 de diciembre",
+   "url": "https://www.larepublica.net/costa-rica-y-la-inteligencia-artificial-del-uso-extendido-a-la-adopcion-productiva/",
+   "img": "maquina"
+  },
+  {
+   "titulo": "Salud presenta una agenda nacional para usar IA en los hospitales",
+   "texto": "Podría priorizar radiografías, apoyar diagnósticos y ayudar a reducir las listas de espera.",
+   "medio": "La República",
+   "fecha": "20 de diciembre",
+   "url": "https://www.larepublica.net/inteligencia-artificial-busca-reducir-listas-de-espera-y-mejorar-la-atencion-de-pacientes-en-costa-rica/",
+   "img": "salud"
+  },
+  {
+   "titulo": "Casi nueve de cada diez universidades de la región ya usan IA",
+   "texto": "Pero solo el 26 % tiene una estrategia formal, según una encuesta a 200 instituciones de 19 países.",
+   "medio": "El Universo",
+   "fecha": "28 de diciembre",
+   "url": "https://www.eluniverso.com/estados-unidos/servicio/casi-nueve-de-cada-diez-universidades-de-america-latina-y-el-caribe-usan-inteligencia-artificial-nota/",
+   "img": "escuela",
+   "region": true
+  }
+ ],
+ "cifras": [
+  {
+   "n": "53 %",
+   "t": "de las empresas costarricenses encuestadas usa IA",
+   "medio": "La República",
+   "url": "https://www.larepublica.net/costa-rica-y-la-inteligencia-artificial-del-uso-extendido-a-la-adopcion-productiva/"
+  },
+  {
+   "n": "63 %",
+   "t": "de las que no la usan dice que le falta conocimiento",
+   "medio": "La República",
+   "url": "https://www.larepublica.net/costa-rica-y-la-inteligencia-artificial-del-uso-extendido-a-la-adopcion-productiva/"
+  }
+ ]
+}

@@ -1,2 +1,4 @@
 CHECKLIST.md
 *.bak
+__pycache__/
+.github/gaceta/archivo.json

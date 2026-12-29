@@ -1,0 +1,46 @@
+{
+ "pais": "Venezuela",
+ "codigo": "VE",
+ "capital": "Caracas",
+ "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "nacionales": [
+  {
+   "titulo": "Gilberto Correa recrea su voz con IA para saludar a los venezolanos en Navidad",
+   "texto": "El animador pidió ayudar a los afectados por el doble terremoto de hace seis meses.",
+   "medio": "Mundo UR",
+   "fecha": "26 de diciembre",
+   "url": "https://mundour.com/2026/12/26/gilberto-correa-usa-ia-para-recrear-su-voz-y-enviar-un-mensaje-de-union-y-solidaridad/",
+   "img": "ojo"
+  },
+  {
+   "titulo": "Un taller en Caracas reunió a 263 inscritos para probar IA en las finanzas",
+   "texto": "Se mostraron usos para bancos y empresas, y también proyectos locales.",
+   "medio": "The Standard CIO",
+   "fecha": "21 de diciembre",
+   "url": "https://thestandardcio.com/2026/12/21/venezuela-explora-la-ia-aplicada-a-los-servicios-financieros/",
+   "img": "escuela"
+  },
+  {
+   "titulo": "Llega a Venezuela Runa, un programa con IA para manejar el personal",
+   "texto": "Reúne en un solo sistema asistencias, vacaciones, permisos y desempeño.",
+   "medio": "El Nacional",
+   "fecha": "22 de diciembre",
+   "url": "https://www.elnacional.com/2026/12/runa-llega-a-venezuela-con-inteligencia-artificial-para-transformar-la-gestion-de-recursos-humanos/",
+   "img": "maquina"
+  }
+ ],
+ "cifras": [
+  {
+   "n": "263",
+   "t": "inscritos tuvo el taller de IA y finanzas en Caracas",
+   "medio": "The Standard CIO",
+   "url": "https://thestandardcio.com/2026/12/21/venezuela-explora-la-ia-aplicada-a-los-servicios-financieros/"
+  },
+  {
+   "n": "5,1 %",
+   "t": "podría sumar la IA a la economía de América Latina, según el BID",
+   "medio": "El Tiempo",
+   "url": "https://www.eltiempo.com/economia/la-inteligencia-artificial-puede-sumarle-5-1-al-pib-de-america-latina-el-papel-que-puede-tener-en-incremento-de-salarios-y-de-la-economia-regional-3611296"
+  }
+ ]
+}

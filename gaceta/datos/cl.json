@@ -1,0 +1,46 @@
+{
+ "pais": "Chile",
+ "codigo": "CL",
+ "capital": "Santiago",
+ "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "nacionales": [
+  {
+   "titulo": "El Senado aprueba en general la ley de IA, sin niveles de riesgo ni multas propias",
+   "texto": "Hubo 34 votos a favor y 4 abstenciones. Se pueden proponer cambios hasta el 8 de enero.",
+   "medio": "Infobae",
+   "fecha": "23 de diciembre",
+   "url": "https://www.infobae.com/tecno/2026/12/23/chile-aprobo-en-el-senado-su-ley-de-ia-pero-sin-niveles-de-riesgo-usos-prohibidos-ni-multas-propias/",
+   "img": "ley"
+  },
+  {
+   "titulo": "La salud pública chilena ya suma 21 proyectos con IA",
+   "texto": "Ordenan citas, avisan a pacientes y ayudan a revisar exámenes. Once están en el Maule.",
+   "medio": "TVN",
+   "fecha": "28 de diciembre",
+   "url": "https://www.tvn.cl/exponencial/noticias/salud-publica-de-chile-suma-21-iniciativas-con-ia",
+   "img": "salud"
+  },
+  {
+   "titulo": "MayorIA, un asistente gratuito que enseña a personas mayores a usar el celular",
+   "texto": "Se desarrolló en Chile y responde con lenguaje simple y guías paso a paso.",
+   "medio": "SoyChile",
+   "fecha": "21 de diciembre",
+   "url": "https://www.soychile.cl/santiago/tecnologia/2026/12/20/976781/ia-adultos-mayores-aplicacion-educacion.html",
+   "img": "telefono"
+  }
+ ],
+ "cifras": [
+  {
+   "n": "34",
+   "t": "votos a favor tuvo la ley de IA en el Senado chileno",
+   "medio": "Infobae",
+   "url": "https://www.infobae.com/tecno/2026/12/23/chile-aprobo-en-el-senado-su-ley-de-ia-pero-sin-niveles-de-riesgo-usos-prohibidos-ni-multas-propias/"
+  },
+  {
+   "n": "21",
+   "t": "proyectos de IA hay en la salud pública de Chile",
+   "medio": "TVN",
+   "url": "https://www.tvn.cl/exponencial/noticias/salud-publica-de-chile-suma-21-iniciativas-con-ia"
+  }
+ ]
+}

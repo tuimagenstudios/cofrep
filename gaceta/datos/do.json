@@ -1,0 +1,46 @@
+{
+ "pais": "República Dominicana",
+ "codigo": "DO",
+ "capital": "Santo Domingo",
+ "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "nacionales": [
+  {
+   "titulo": "El 22,6 % de las empresas dominicanas usa IA, pero falta gente preparada",
+   "texto": "Empresarios y académicos señalan debilidades en la formación técnica y poca inversión en investigación.",
+   "medio": "Acento",
+   "fecha": "28 de diciembre",
+   "url": "https://acento.com.do/economia/republica-dominicana-usa-inteligencia-artificial-pero-esta-preparada-para-trabajar-con-ella-9811849.html",
+   "img": "maquina"
+  },
+  {
+   "titulo": "La Superintendencia de Bancos vigilará más de cerca la IA de los bancos",
+   "texto": "Quiere que las entidades puedan explicar las decisiones que toman estas herramientas.",
+   "medio": "elDinero",
+   "fecha": "23 de diciembre",
+   "url": "https://eldinero.com.do/392698/sb-reforzara-supervision-de-modelos-e-inteligencia-artificial-en-la-banca-dominicana/",
+   "img": "escudo"
+  },
+  {
+   "titulo": "Jóvenes científicos usan IA para buscar terapias contra el alzhéimer",
+   "texto": "Son 32, con 24 años de edad promedio, y hacen gran parte del trabajo en el país.",
+   "medio": "Hoy",
+   "fecha": "21 de diciembre",
+   "url": "https://hoy.com.do/el-pais/paliza-respalda-investigacion-inteligencia-artificial-desarrollar-terapias-alzheimer_1112482.html",
+   "img": "salud"
+  }
+ ],
+ "cifras": [
+  {
+   "n": "22,6 %",
+   "t": "de las empresas dominicanas usa IA",
+   "medio": "Acento",
+   "url": "https://acento.com.do/economia/republica-dominicana-usa-inteligencia-artificial-pero-esta-preparada-para-trabajar-con-ella-9811849.html"
+  },
+  {
+   "n": "60 %",
+   "t": "de las entidades financieras dominicanas ya la usa",
+   "medio": "elDinero",
+   "url": "https://eldinero.com.do/392698/sb-reforzara-supervision-de-modelos-e-inteligencia-artificial-en-la-banca-dominicana/"
+  }
+ ]
+}

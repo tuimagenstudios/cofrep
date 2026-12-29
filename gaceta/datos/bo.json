@@ -1,0 +1,46 @@
+{
+ "pais": "Bolivia",
+ "codigo": "BO",
+ "capital": "Sucre",
+ "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "nacionales": [
+  {
+   "titulo": "Desmienten un audio de Evo Morales sobre cocinar con leña: la voz se hizo con IA",
+   "texto": "El video salió de una cuenta de parodias de TikTok. La verificación confirmó que él no dijo eso.",
+   "medio": "Bolivia Verifica",
+   "fecha": "27 de diciembre",
+   "url": "https://boliviaverifica.bo/evo-morales-no-recomendo-cocinar-con-lena-el-audio-que-circula-en-redes-fue-generado-con-ia/",
+   "img": "lupa"
+  },
+  {
+   "titulo": "La informalidad y el atraso tecnológico frenan la llegada de la IA al trabajo",
+   "texto": "Lo advierte el especialista Christian Ballesteros: el 82,2 % de los ocupados trabaja en la informalidad.",
+   "medio": "Economy Bolivia",
+   "fecha": "23 de diciembre",
+   "url": "https://economy.com.bo/innovacion/bolivia-enfrenta-el-desafio-de-cerrar-la-brecha-en-inteligencia-artificial-y-empleo",
+   "img": "maquina"
+  },
+  {
+   "titulo": "Estudiantes crean a Tim, un robot con IA para atender restaurantes",
+   "texto": "Lo hicieron alumnos de la Unifranz. Reconoce la voz, usa visión artificial y se mueve.",
+   "medio": "Red Uno",
+   "fecha": "22 de diciembre",
+   "url": "https://www.reduno.com.bo/educacion-e-innovacion/tim-estudiantes-desarrollan-un-robot-con-inteligencia-artificial-para-innovar-la-atencion-al-cliente-en-restaurantes-20261222121125",
+   "img": "robot"
+  }
+ ],
+ "cifras": [
+  {
+   "n": "82,2 %",
+   "t": "de los ocupados en Bolivia trabaja en la informalidad",
+   "medio": "Economy Bolivia",
+   "url": "https://economy.com.bo/innovacion/bolivia-enfrenta-el-desafio-de-cerrar-la-brecha-en-inteligencia-artificial-y-empleo"
+  },
+  {
+   "n": "408",
+   "t": "veces se compartió el video con la voz falsa de Evo Morales",
+   "medio": "Bolivia Verifica",
+   "url": "https://boliviaverifica.bo/evo-morales-no-recomendo-cocinar-con-lena-el-audio-que-circula-en-redes-fue-generado-con-ia/"
+  }
+ ]
+}

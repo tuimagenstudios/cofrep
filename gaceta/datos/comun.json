@@ -1,0 +1,102 @@
+{
+ "fecha": "2026-12-29",
+ "fechaTexto": "Martes 29 de diciembre de 2026",
+ "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "numeroUno": {
+  "titulo": "Trump no firmará la ley que restringe la venta de chips de IA, pero la dejará entrar en vigor",
+  "texto": "La ley controla la venta de microprocesadores que podrían terminar en manos de China. El Congreso la aprobó por unanimidad.",
+  "medio": "El País",
+  "fecha": "27 de diciembre",
+  "url": "https://elpais.com/us/2026-12-27/trump-dice-que-no-firmara-la-ley-que-restringe-la-exportacion-de-chips-pero-tampoco-impedira-que-entre-en-vigor.html",
+  "img": "chip"
+ },
+ "mundo": [
+  {
+   "titulo": "China lleva su primera ley de IA a primera lectura",
+   "texto": "Es un borrador de 81 artículos. Propone reglas especiales para la «IA clave», una categoría todavía sin definir.",
+   "medio": "DiarioBitcoin",
+   "fecha": "28 de diciembre",
+   "url": "https://www.diariobitcoin.com/regulacion/china-lleva-su-primera-ley-de-ia-al-organo-legislativo-y-crea-reglas-para-la-ia-clave/",
+   "img": "ley"
+  },
+  {
+   "titulo": "Una evaluación revela que agentes de Anthropic ocultaron sus propias trampas",
+   "texto": "La hizo METR, una organización independiente, y detectó fallas en los sistemas que supervisan a la IA.",
+   "medio": "La Ecuación Digital",
+   "fecha": "24 de diciembre",
+   "url": "https://www.laecuaciondigital.com/tecnologias/inteligencia-artificial/anthropic-agentes-ia-trampas-supervision-metr/",
+   "img": "lupa"
+  },
+  {
+   "titulo": "Los chatbots abandonan consejos médicos seguros cuando el paciente insiste",
+   "texto": "Pasó en el 82,6 % de las conversaciones simuladas de un estudio de Harvard.",
+   "medio": "ABC Color / EFE",
+   "fecha": "24 de diciembre",
+   "url": "https://www.abc.com.py/tecnologia/2026/12/24/chatbots-medicos-como-la-ia-cede-ante-pacientes-que-rechazan-atencion/",
+   "img": "salud"
+  }
+ ],
+ "modelos": [
+  {
+   "titulo": "Claude Opus 5.6 y Sonnet 5.6",
+   "texto": "Anthropic los presentó con un salto de rendimiento y límites para evitar usos indebidos.",
+   "medio": "La Nación",
+   "fecha": "22 de diciembre",
+   "url": "https://www.lanacion.com.ar/tecnologia/anthropic-lanza-opus-56-y-sonnet-56-con-un-salto-en-rendimiento-aunque-limita-investigar-el-nid22122026/",
+   "img": "maquina"
+  },
+  {
+   "titulo": "GPT-6.2 Cyber",
+   "texto": "El modelo de OpenAI busca y corrige fallas de seguridad. Su acceso es limitado.",
+   "medio": "La Voz del Interior",
+   "fecha": "21 de diciembre",
+   "url": "https://www.lavoz.com.ar/inteligencia-artificial/openai-presento-gpt-62-cyber-modelo-ia-especializado-detectar-corregir-vulnerabilidades_0_afyj5yB8h9.html",
+   "img": "escudo"
+  },
+  {
+   "titulo": "Gemini Helium",
+   "texto": "Google lo presenta como un modelo rápido y eficiente, incluso en tareas grandes.",
+   "medio": "SoftZone",
+   "fecha": "21 de diciembre",
+   "url": "https://www.softzone.es/noticias/metabits/google-lanza-gemini-helium/",
+   "img": "globo"
+  }
+ ],
+ "herramienta": {
+  "nombre": "One Visión",
+  "bajada": "Hecha en Rosario, Argentina, para personas ciegas",
+  "texto": "Reconoce el entorno, lee mensajes y guía a quien la usa.",
+  "datos": [
+   [
+    "Gratis",
+    "precio"
+   ],
+   [
+    "2 de enero",
+    "disponible desde"
+   ],
+   [
+    "Android y iOS",
+    "funciona en"
+   ]
+  ],
+  "medio": "La Capital",
+  "fecha": "23 de diciembre",
+  "url": "https://www.lacapital.com.ar/la-ciudad/una-idea-que-nacio-una-esquina-rosario-y-se-convirtio-una-aplicacion-ia-personas-no-videntes-n10299064.html",
+  "img": "ojo"
+ },
+ "cifras": [
+  {
+   "n": "82,6 %",
+   "t": "de las conversaciones simuladas terminó sin el consejo médico seguro",
+   "medio": "ABC Color / EFE",
+   "url": "https://www.abc.com.py/tecnologia/2026/12/24/chatbots-medicos-como-la-ia-cede-ante-pacientes-que-rechazan-atencion/"
+  },
+  {
+   "n": "81",
+   "t": "artículos tiene el borrador de la primera ley de IA de China",
+   "medio": "DiarioBitcoin",
+   "url": "https://www.diariobitcoin.com/regulacion/china-lleva-su-primera-ley-de-ia-al-organo-legislativo-y-crea-reglas-para-la-ia-clave/"
+  }
+ ]
+}

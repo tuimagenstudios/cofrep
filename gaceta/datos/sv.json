@@ -1,0 +1,47 @@
+{
+ "pais": "El Salvador",
+ "codigo": "SV",
+ "capital": "San Salvador",
+ "rango": "Noticias del 19 al 28 de diciembre de 2026",
+ "nacionales": [
+  {
+   "titulo": "El Salvador cierra 2026 con ley, estrategia y computadoras propias de IA",
+   "texto": "La meta oficial es que esta tecnología aporte el 20 % del producto interno bruto en 2031.",
+   "medio": "Diario El Salvador",
+   "fecha": "28 de diciembre",
+   "url": "https://diarioelsalvador.com/dedinero/el-salvador-consolido-en-2026-su-apuesta-por-la-inteligencia-artificial/891204/",
+   "img": "chip"
+  },
+  {
+   "titulo": "Google Cloud y Tether se suman a la aceleradora salvadoreña de IA y robótica",
+   "texto": "Recibió 202 solicitudes para un cupo de entre 8 y 12 empresas. Empieza el 8 de febrero.",
+   "medio": "Diario El Mundo",
+   "fecha": "19 de diciembre",
+   "url": "https://diario.elmundo.sv/ampArticle/google-cloud-y-tether-se-suman-a-programa-salvadoreno-de-aceleracion-de-empresas-emergentes-de-ia?amp=1",
+   "img": "robot"
+  },
+  {
+   "titulo": "Casi nueve de cada diez universidades de la región ya usan IA",
+   "texto": "Pero solo el 26 % tiene una estrategia formal, según una encuesta a 200 instituciones de 19 países.",
+   "medio": "El Universo",
+   "fecha": "28 de diciembre",
+   "url": "https://www.eluniverso.com/estados-unidos/servicio/casi-nueve-de-cada-diez-universidades-de-america-latina-y-el-caribe-usan-inteligencia-artificial-nota/",
+   "img": "escuela",
+   "region": true
+  }
+ ],
+ "cifras": [
+  {
+   "n": "20 %",
+   "t": "del PIB salvadoreño debería venir de la IA en 2031, según la meta oficial",
+   "medio": "Diario El Salvador",
+   "url": "https://diarioelsalvador.com/dedinero/el-salvador-consolido-en-2026-su-apuesta-por-la-inteligencia-artificial/891204/"
+  },
+  {
+   "n": "202",
+   "t": "empresas nuevas pidieron entrar a la aceleradora de El Salvador",
+   "medio": "Diario El Mundo",
+   "url": "https://diario.elmundo.sv/ampArticle/google-cloud-y-tether-se-suman-a-programa-salvadoreno-de-aceleracion-de-empresas-emergentes-de-ia?amp=1"
+  }
+ ]
+}

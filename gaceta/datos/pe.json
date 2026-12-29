@@ -1,0 +1,46 @@
+{
+ "pais": "Perú",
+ "codigo": "PE",
+ "capital": "Lima",
+ "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "nacionales": [
+  {
+   "titulo": "Interbank revela que apagó sus canales por una amenaza potenciada con IA",
+   "texto": "Fue el domingo 20 de diciembre. El banco dijo que el caso fue excepcional y pidió disculpas.",
+   "medio": "Altavoz",
+   "fecha": "23 de diciembre",
+   "url": "https://altavoz.pe/economia/interbank-admite-ciberataque-con-ia-apagon-del-20-de-diciembre-no-fue-por-trabajos-preventivos/",
+   "img": "escudo"
+  },
+  {
+   "titulo": "Advierten que Perú no tiene una autoridad que exija protegerse de ciberataques",
+   "texto": "El especialista Erick Iriarte dice que también están expuestos la electricidad, los puertos y los aeropuertos.",
+   "medio": "La República",
+   "fecha": "23 de diciembre",
+   "url": "https://larepublica.pe/economia/2026/12/21/ciberataques-con-inteligencia-artificial-que-tan-preparado-esta-peru-para-enfrentar-estas-amenazas-hnews-1977087",
+   "img": "ojo"
+  },
+  {
+   "titulo": "¿Está listo Perú para los centros de datos que pide la IA?",
+   "texto": "La revista de la Cámara de Comercio de Lima ve una oportunidad, con desafíos de inversión.",
+   "medio": "La Cámara",
+   "fecha": "21 de diciembre",
+   "url": "https://lacamara.pe/centros-de-datos-en-el-peru-estamos-preparados-para-la-creciente-demanda-de-inteligencia-artificial-y-conectividad/",
+   "img": "chip"
+  }
+ ],
+ "cifras": [
+  {
+   "n": "16,3 %",
+   "t": "de los peruanos usa herramientas de IA",
+   "medio": "La Cámara",
+   "url": "https://lacamara.pe/centros-de-datos-en-el-peru-estamos-preparados-para-la-creciente-demanda-de-inteligencia-artificial-y-conectividad/"
+  },
+  {
+   "n": "23 %",
+   "t": "es ese uso en Lima",
+   "medio": "La Cámara",
+   "url": "https://lacamara.pe/centros-de-datos-en-el-peru-estamos-preparados-para-la-creciente-demanda-de-inteligencia-artificial-y-conectividad/"
+  }
+ ]
+}

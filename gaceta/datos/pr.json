@@ -1,0 +1,46 @@
+{
+ "pais": "Puerto Rico",
+ "codigo": "PR",
+ "capital": "San Juan",
+ "rango": "Noticias del 10 al 28 de diciembre de 2026",
+ "nacionales": [
+  {
+   "titulo": "Lanzan una plataforma para enseñar IA y ciberseguridad a empleados públicos",
+   "texto": "PRITS Academy empieza con 14 cursos en línea que cada uno hace a su ritmo.",
+   "medio": "El Vocero",
+   "fecha": "26 de diciembre",
+   "url": "https://www.elvocero.com/actualidad/lanzan-plataforma-para-capacitar-a-empleados-p-blicos-en-ciberseguridad-e-inteligencia-artificial/article_c7b253d2-2cb9-495f-a229-b2a3205ce682.html",
+   "img": "escuela"
+  },
+  {
+   "titulo": "Cómo puede ayudar la IA a las pymes de Puerto Rico a decidir mejor",
+   "texto": "Analiza ventas y gastos para ver tendencias y anticipar necesidades de dinero.",
+   "medio": "Metro Puerto Rico",
+   "fecha": "21 de diciembre",
+   "url": "https://www.metro.pr/negocios/2026/12/21/como-la-inteligencia-artificial-puede-ayudar-a-las-pymes-de-puerto-rico-en-la-toma-de-mejores-decisiones-y-crecer",
+   "img": "lupa"
+  },
+  {
+   "titulo": "Nueve de cada diez empresas medianas y grandes ya usan IA",
+   "texto": "La consultora V2A aclara que todavía es un uso básico: correos, chat y reportes.",
+   "medio": "El Nuevo Día",
+   "fecha": "10 de diciembre",
+   "url": "https://www.elnuevodia.com/tecnologia/otros/notas/nueve-de-cada-10-empresas-en-puerto-rico-ya-utilizan-inteligencia-artificial-segun-encuesta/",
+   "img": "maquina"
+  }
+ ],
+ "cifras": [
+  {
+   "n": "14",
+   "t": "cursos en línea ofrece la nueva academia pública de Puerto Rico",
+   "medio": "El Vocero",
+   "url": "https://www.elvocero.com/actualidad/lanzan-plataforma-para-capacitar-a-empleados-p-blicos-en-ciberseguridad-e-inteligencia-artificial/article_c7b253d2-2cb9-495f-a229-b2a3205ce682.html"
+  },
+  {
+   "n": "9 de 10",
+   "t": "empresas medianas y grandes de Puerto Rico usan IA",
+   "medio": "El Nuevo Día",
+   "url": "https://www.elnuevodia.com/tecnologia/otros/notas/nueve-de-cada-10-empresas-en-puerto-rico-ya-utilizan-inteligencia-artificial-segun-encuesta/"
+  }
+ ]
+}

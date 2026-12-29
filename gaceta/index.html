@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="COFREP · TuimagenStudios">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:title" content="La Gaceta Artificial · Tu portada con las noticias de IA">
+  <meta property="og:description" content="Poné tu nombre y tu país, y recibí tu portada de diario antiguo con las noticias de inteligencia artificial del día. Gratis, con fuente en cada nota.">
+  <meta property="og:url" content="https://cofrep.com/gaceta/">
+  <meta property="og:image" content="https://cofrep.com/gaceta/tarjeta.jpg">
+  <meta property="og:image:secure_url" content="https://cofrep.com/gaceta/tarjeta.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="La Gaceta Artificial, diario antiguo con noticias de inteligencia artificial">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Poné tu nombre y tu país, y recibí tu portada de diario antiguo con las noticias de inteligencia artificial del día. Gratis, con fuente en cada nota.">
+  <link rel="canonical" href="https://cofrep.com/gaceta/">
+  <link rel="apple-touch-icon" href="icono-180.png">
+
+  <title>La Gaceta Artificial · Noticias de IA de tu país</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23efe6d2'/%3E%3Ctext x='32' y='47' font-family='Georgia,serif' font-size='46' font-weight='900' text-anchor='middle' fill='%237a1f16'%3EG%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div id="fondo" class="fondo" aria-hidden="true"></div>
+
+  <main>
+    <p id="aviso-carga" class="aviso-carga" role="alert" hidden></p>
+
+    <section id="entrada" class="pantalla pliego" aria-labelledby="titulo-entrada">
+      <div class="hoja">
+        <p class="franja rotulo"><span id="entrada-fecha"></span> ✦ 20 PAÍSES ✦ FUENTES A LA VISTA</p>
+        <h1 id="titulo-entrada" class="cabecera">La Gaceta Artificial</h1>
+        <p class="bajada-entrada">Poné tu nombre y tu país: te imprimimos la portada con las noticias de inteligencia artificial de la semana.</p>
+
+        <div class="teletipo">
+          <span class="rotulo teletipo-marca">TELETIPO • HISTORIA DE LA IA</span>
+          <p class="teletipo-texto"><b id="tele-anio"></b> <span id="tele-hecho"></span></p>
+          <span class="teletipo-barra"><i id="tele-barra"></i></span>
+        </div>
+
+        <div class="entrada-columnas">
+          <div class="vidriera">
+            <figure class="grabado grabado-grande">
+              <div class="marco"><img id="vidriera-img" src="img/robot.webp" alt="" width="900" height="600"></div>
+              <figcaption>
+                <span class="vidriera-datos rotulo"><span id="vidriera-rotulo"></span><span id="vidriera-contador"></span></span>
+                <em id="vidriera-epigrafe"></em>
+              </figcaption>
+            </figure>
+            <div class="prueba">
+              <span class="rotulo">PRUEBA DE IMPRENTA</span>
+              <p id="prueba-titular"></p>
+            </div>
+          </div>
+
+          <form id="formulario" class="mesa" novalidate>
+            <p class="rotulo">MESA DE REDACCIÓN</p>
+            <h2>Armá tu ejemplar</h2>
+
+            <label class="rotulo" for="nombre">Tu nombre</label>
+            <input id="nombre" type="text" maxlength="40" required autocomplete="off" aria-describedby="nombre-error">
+            <p id="nombre-error" class="error" role="alert" hidden>Escribí tu nombre para imprimir la portada.</p>
+
+            <span class="rotulo" id="pais-etiqueta">Tu país</span>
+            <div class="selector" id="selector-pais">
+              <button type="button" id="pais-boton" class="selector-boton" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="pais-etiqueta pais-elegido">
+                <span id="pais-elegido">AR · Argentina</span><span aria-hidden="true">▾</span>
+              </button>
+              <div id="pais-panel" class="selector-panel" hidden>
+                <input id="pais-buscar" type="text" role="combobox" aria-expanded="true" aria-controls="pais-lista" aria-autocomplete="list" aria-label="Buscar país o capital" placeholder="Buscar país o capital" autocomplete="off">
+                <ul id="pais-lista" role="listbox" aria-label="Países"></ul>
+                <p id="pais-vacio" class="selector-vacio" hidden>No hay países con esa búsqueda.</p>
+              </div>
+            </div>
+
+            <button type="submit" id="boton-imprimir" class="boton boton-negro">Imprimir portada →</button>
+
+            <ul class="ventajas">
+              <li>Noticias de la semana</li>
+              <li>Cada nota con su fuente</li>
+              <li>Lista para compartir</li>
+            </ul>
+            <button type="button" id="boton-imagenes" class="boton">⬇ Imágenes para redes de este país</button>
+            <p class="privacidad">Tu nombre no sale de este navegador.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="espera" class="pantalla pliego pliego-chico" role="status" hidden>
+      <div class="hoja">
+        <div class="rotativa" aria-hidden="true"><i></i></div>
+        <p class="espera-titulo">Ajustando tipos en la rotativa…</p>
+        <p>Reuniendo las noticias de inteligencia artificial de tu país</p>
+      </div>
+    </section>
+
+    <section id="portada" class="pantalla" aria-labelledby="titulo-portada" hidden>
+      <div class="barra">
+        <button type="button" id="boton-volver" class="boton">← Crear otra portada</button>
+        <div class="barra-derecha">
+          <button type="button" class="boton boton-rojo abrir-compartir">✦ Compartir en redes</button>
+          <button type="button" id="boton-pdf" class="boton">PDF / Imprimir</button>
+        </div>
+      </div>
+
+      <div id="prensa" class="pliego prensa">
+        <article class="hoja">
+          <header class="portada-cabecera">
+            <p class="franja franja-tres rotulo"><span>EDICIÓN ESPECIAL</span><span id="portada-edicion"></span><span id="portada-rango"></span></p>
+            <h2 id="titulo-portada" class="cabecera" tabindex="-1">La Gaceta Artificial</h2>
+            <p class="franja rotulo"><span id="portada-fecha"></span> ✦ NOTICIAS CON FUENTE ✦ EJEMPLAR DE <span id="portada-nombre"></span></p>
+          </header>
+
+          <div class="fila-cronica">
+            <div class="cronica">
+              <h2 id="cronica-titular"></h2>
+              <p id="cronica-bajada" class="bajada"></p>
+              <figure class="grabado"><div class="marco"><img src="img/robot.webp" alt="Grabado de un robot" width="900" height="600"></div></figure>
+              <div class="cuerpo">
+                <p id="cronica-uno" class="capitular"></p>
+                <p id="cronica-dos"></p>
+              </div>
+            </div>
+            <aside id="herramienta" class="herramienta"></aside>
+          </div>
+
+          <section id="numero-uno" class="numero-uno"></section>
+
+          <div class="columnas">
+            <section class="columna"><h2 class="seccion rotulo" id="seccion-nacional"></h2><div id="nacionales" class="notas"></div></section>
+            <section class="columna"><h2 class="seccion rotulo">LA IA EN EL MUNDO</h2><div id="mundo" class="notas"></div></section>
+            <section class="columna"><h2 class="seccion rotulo">MODELOS NUEVOS</h2><div id="modelos" class="notas"></div></section>
+          </div>
+
+          <section class="cifras">
+            <h2 class="seccion rotulo">LA IA EN CIFRAS</h2>
+            <ul id="cifras"></ul>
+          </section>
+
+          <footer class="portada-pie">
+            <p id="nota-pie">Títulos resumidos por la redacción; cada nota completa está en su medio.</p>
+            <button type="button" class="boton boton-rojo abrir-compartir">✦ Compartir en redes</button>
+            <p class="solo-impresion">© 2026 Derechos reservados · TuimagenStudios · COFREP · tuimagenstudios.com</p>
+          </footer>
+        </article>
+        <div class="rodillo" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="compartir" aria-labelledby="compartir-titulo">
+    <div class="compartir-caja">
+      <div class="compartir-encabezado">
+        <h2 id="compartir-titulo">Compartir en redes</h2>
+        <button type="button" id="cerrar-compartir" class="boton" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="pestanas" role="tablist" aria-label="Formato">
+        <button type="button" role="tab" id="tab-post" data-formato="post" aria-selected="true" aria-controls="vista-previa">Post cuadrado 1080×1080</button>
+        <button type="button" role="tab" id="tab-vertical" data-formato="vertical" aria-selected="false" aria-controls="vista-previa" tabindex="-1">Post vertical 1080×1350</button>
+        <button type="button" role="tab" id="tab-historia" data-formato="historia" aria-selected="false" aria-controls="vista-previa" tabindex="-1">Historia / Reel 1080×1920</button>
+      </div>
+
+      <label class="rotulo que-imagen" for="que-imagen">Qué imagen
+        <select id="que-imagen"></select>
+      </label>
+
+      <fieldset class="acabados">
+        <legend class="rotulo">Acabado</legend>
+        <label><input type="radio" name="acabado" value="sepia" checked> Papel Sepia</label>
+        <label><input type="radio" name="acabado" value="azul"> Tinta Azul</label>
+        <label><input type="radio" name="acabado" value="noche"> Edición Nocturna</label>
+      </fieldset>
+
+      <div id="vista-previa" class="vista-previa" role="tabpanel" aria-labelledby="tab-post"></div>
+
+      <div class="compartir-acciones">
+        <button type="button" id="boton-compartir-imagen" class="boton boton-rojo">Compartir imagen</button>
+        <button type="button" id="boton-descargar" class="boton boton-negro">Descargar esta</button>
+        <button type="button" id="boton-todas" class="boton boton-negro">Descargar todas</button>
+        <button type="button" id="boton-copiar" class="boton">Copiar texto</button>
+      </div>
+      <p id="compartir-aviso" class="compartir-aviso" role="status"></p>
+    </div>
+  </dialog>
+
+  <footer class="pie-sitio">
+    <a href="https://tuimagenstudios.com/">© 2026 Derechos reservados · <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJUdWltYWdlbnN0dWRpb3MiPg0KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzA1MDkxYSIvPg0KICA8cGF0aCBkPSJNMTUgMTdoMzF2OWgtOXYxM2MwIDgtNiAxNC0xNCAxNFM5IDQ3IDkgMzlWMjdoOXYxMmMwIDMgMiA2IDUgNnM1LTMgNS02VjI2SDE1eiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDBlMGZmIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjQzIiByPSI0LjgiIGZpbGw9IiMwMGUwZmYiLz4NCiAgPHBhdGggZD0iTTQzIDE4aDZ2NmgtNnptNyA5aDV2NWgtNXptLTEwIDdoNXY1aC01em04IDdoN3Y3aC03eiIgZmlsbD0iIzAwZTBmZiIvPg0KICA8cGF0aCBkPSJNMTUgMTdoMzF2OWgtOXYxM2MwIDgtNiAxNC0xNCAxNFM5IDQ3IDkgMzlWMjdoOXYxMmMwIDMgMiA2IDUgNnM1LTMgNS02VjI2SDE1eiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjRmMmZmIiBzdHJva2Utd2lkdGg9IjEiIG9wYWNpdHk9Ii44Ii8+DQo8L3N2Zz4NCg==" alt="" width="18" height="18" style="width:18px;height:18px;border-radius:4px;display:inline-block;vertical-align:middle;margin:0"> TuimagenStudios · COFREP</a>
+    <p class="pie-chico">Noticias encontradas con <a href="https://www.gdeltproject.org/">The GDELT Project</a>. Cada título pertenece a su medio. Selección automática: si ves un error, avisanos. <a href="../privacidad.html">Privacidad</a></p>
+  </footer>
+
+  <script src="gaceta.js" defer></script>
+</body>
+</html>

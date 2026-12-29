@@ -1,0 +1,46 @@
+{
+ "pais": "Uruguay",
+ "codigo": "UY",
+ "capital": "Montevideo",
+ "rango": "Noticias del 17 al 28 de diciembre de 2026",
+ "nacionales": [
+  {
+   "titulo": "«La IA podría hacer más de la mitad del trabajo de un diputado», dice Rodrigo Goñi",
+   "texto": "El presidente de Diputados defendió que los legisladores avisen cuando la usan.",
+   "medio": "El Observador",
+   "fecha": "23 de diciembre",
+   "url": "https://www.elobservador.com.uy/ciencia-y-tecnologia/rodrigo-goni-dijo-que-la-ia-podria-hacer-mas-la-mitad-del-trabajo-un-diputado-n6068092",
+   "img": "ley"
+  },
+  {
+   "titulo": "La uruguaya Roma AI multiplicó por seis sus ingresos mensuales en 2026",
+   "texto": "Crea agentes de IA para empresas. Más de 60 compañías de la región usan sus soluciones.",
+   "medio": "InfoNegocios",
+   "fecha": "22 de diciembre",
+   "url": "https://infonegocios.biz/amp/plus/roma-ai-multiplico-por-seis-sus-ingresos-en-2026-y-proyecta-superar-el-millon-de-dolares-anual-en-2027",
+   "img": "robot"
+  },
+  {
+   "titulo": "Ya funciona en Canelones el centro de datos de Google",
+   "texto": "Es el segundo de la empresa en América Latina, después del de Chile.",
+   "medio": "Google",
+   "fecha": "17 de diciembre",
+   "url": "https://blog.google/intl/es-419/actualizaciones-de-producto/en-la-nube/centro-de-datos-en-canelones-uruguay-operacional/",
+   "img": "chip"
+  }
+ ],
+ "cifras": [
+  {
+   "n": "6",
+   "t": "veces crecieron en el año los ingresos mensuales de Roma AI",
+   "medio": "InfoNegocios",
+   "url": "https://infonegocios.biz/amp/plus/roma-ai-multiplico-por-seis-sus-ingresos-en-2026-y-proyecta-superar-el-millon-de-dolares-anual-en-2027"
+  },
+  {
+   "n": "2.º",
+   "t": "centro de datos de Google en América Latina es el de Canelones",
+   "medio": "Google",
+   "url": "https://blog.google/intl/es-419/actualizaciones-de-producto/en-la-nube/centro-de-datos-en-canelones-uruguay-operacional/"
+  }
+ ]
+}

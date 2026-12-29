@@ -1,0 +1,45 @@
+{
+ "pais": "Argentina",
+ "codigo": "AR",
+ "capital": "Buenos Aires",
+ "nacionales": [
+  {
+   "titulo": "El Gobierno le pide explicaciones a Meta por las restricciones a otras IA en WhatsApp",
+   "texto": "La Autoridad Nacional de la Competencia le dio a la empresa 15 días hábiles para responder.",
+   "medio": "La Nación",
+   "fecha": "28 de diciembre",
+   "url": "https://www.lanacion.com.ar/economia/el-gobierno-le-pidio-explicaciones-a-meta-por-las-restricciones-a-otras-ia-en-whatsapp-nid28122026/",
+   "img": "telefono"
+  },
+  {
+   "titulo": "La Universidad de Quilmes regula la IA: ningún algoritmo podrá decidir solo una nota",
+   "texto": "Fija deberes para estudiantes, docentes e investigadores, y cuatro niveles de riesgo. Rige desde el 1.º de febrero de 2027.",
+   "medio": "El Argentino",
+   "fecha": "28 de diciembre",
+   "url": "https://elargentino.com.ar/actualidad/buenos-aires/28/12/2026/la-unq-regulo-la-ia-ningun-algoritmo-podra-decidir-solo-una-calificacion/",
+   "img": "escuela"
+  },
+  {
+   "titulo": "Un clúster argentino prepara un acuerdo de IA con dos universidades de Shanghái",
+   "texto": "El CITAC trabaja con la Universidad Jiao Tong de Shanghái y la East China Normal University.",
+   "medio": "Noticias Argentinas",
+   "fecha": "28 de diciembre",
+   "url": "https://noticiasargentinas.com/politica/un-cluster-argentino-avanza-en-un-memorando-con-universidades-chinas-para-cooperar-en-inteligencia-artificial_a6b32876ed32a7efb3f452734",
+   "img": "mundo"
+  }
+ ],
+ "cifras": [
+  {
+   "n": "15",
+   "t": "días hábiles tiene Meta para responderle a la Argentina",
+   "medio": "La Nación",
+   "url": "https://www.lanacion.com.ar/economia/el-gobierno-le-pidio-explicaciones-a-meta-por-las-restricciones-a-otras-ia-en-whatsapp-nid28122026/"
+  },
+  {
+   "n": "4",
+   "t": "niveles de riesgo fijó la Universidad de Quilmes para usar IA",
+   "medio": "El Argentino",
+   "url": "https://elargentino.com.ar/actualidad/buenos-aires/28/12/2026/la-unq-regulo-la-ia-ningun-algoritmo-podra-decidir-solo-una-calificacion/"
+  }
+ ]
+}

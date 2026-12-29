@@ -1,0 +1,47 @@
+{
+ "pais": "Guatemala",
+ "codigo": "GT",
+ "capital": "Ciudad de Guatemala",
+ "rango": "Noticias del 17 al 28 de diciembre de 2026",
+ "nacionales": [
+  {
+   "titulo": "La SAT tendrá un área a cargo de su política de inteligencia artificial",
+   "texto": "Será la nueva Intendencia de Recaudación e Innovación. Los cambios empiezan en 2027.",
+   "medio": "Prensa Libre",
+   "fecha": "21 de diciembre",
+   "url": "https://www.prensalibre.com/economia/sat-reorganiza-su-estructura-para-el-2027-que-cambiara-con-el-registro-fiscal-de-vehiculos/",
+   "img": "ley"
+  },
+  {
+   "titulo": "La guatemalteca Tecsify gana el primer lugar de América en un concurso mundial",
+   "texto": "El Global Education Challenge premió su propuesta de educación con IA.",
+   "medio": "Guatemala.com",
+   "fecha": "17 de diciembre",
+   "url": "https://www.guatemala.com/noticias/tecnologia/tecsify-gana-primer-lugar-america-global-education-challenge-2026",
+   "img": "escuela"
+  },
+  {
+   "titulo": "América Latina: la IA podría sumar 5,1 % a la economía regional",
+   "texto": "Es la estimación del BID para 13 países de la región.",
+   "medio": "El Tiempo",
+   "fecha": "27 de diciembre",
+   "url": "https://www.eltiempo.com/economia/la-inteligencia-artificial-puede-sumarle-5-1-al-pib-de-america-latina-el-papel-que-puede-tener-en-incremento-de-salarios-y-de-la-economia-regional-3611296",
+   "img": "globo",
+   "region": true
+  }
+ ],
+ "cifras": [
+  {
+   "n": "13",
+   "t": "ganadores en todo el mundo tuvo el concurso donde se destacó Tecsify",
+   "medio": "Guatemala.com",
+   "url": "https://www.guatemala.com/noticias/tecnologia/tecsify-gana-primer-lugar-america-global-education-challenge-2026"
+  },
+  {
+   "n": "5,1 %",
+   "t": "podría sumar la IA a la economía de América Latina, según el BID",
+   "medio": "El Tiempo",
+   "url": "https://www.eltiempo.com/economia/la-inteligencia-artificial-puede-sumarle-5-1-al-pib-de-america-latina-el-papel-que-puede-tener-en-incremento-de-salarios-y-de-la-economia-regional-3611296"
+  }
+ ]
+}
