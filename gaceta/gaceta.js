@@ -420,7 +420,7 @@ function llenarHerramienta() {
     datos.append(grupo);
   }
   porId('herramienta').replaceChildren(
-    crear('p', 'rotulo', 'LA HERRAMIENTA DE LA SEMANA'),
+    crear('p', 'rotulo', 'LA HERRAMIENTA RECOMENDADA'),
     crear('h3', '', herramienta.nombre),
     crear('p', 'bajada', herramienta.bajada),
     crearGrabado(herramienta.img),
