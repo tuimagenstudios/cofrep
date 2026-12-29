@@ -125,6 +125,18 @@ const publicReviewSources = new Map([
   ["google-maps", ["Google Maps", "Google Maps", "https://www.google.com/maps/place/Coffee+Republic/@48.478781,135.067409,17z/data=!4m8!3m7!1s0x5efaea21b3c38837:0xaa7355dea957936f!8m2!3d48.478781!4d135.0699839!9m1!1b1!16s%2Fg%2F11b75hskpx?entry=ttu&g_ep=EgoyMDI2MTIxNC4wIKXMDSoASAFQAw%3D%3D"]],
 ]);
 
+// A provider's 2xx only means it accepted the message. Acknowledge after display.
+async function showPush(alert, title, options) {
+  await self.registration.showNotification(title, options);
+  if (!/^[a-f0-9-]{36}$/.test(alert.receipt ?? "") || scope.origin !== "https://cofrep.com") return;
+  try {
+    await fetch("https://kqhbfyhixrnfvsvgekme.supabase.co/functions/v1/review-push/displayed", {
+      method: "POST", body: JSON.stringify({ receipt: alert.receipt }), credentials: "omit",
+      redirect: "error", signal: AbortSignal.timeout(6000),
+    });
+  } catch { /* Missing acknowledgement is inconclusive when offline. */ }
+}
+
 self.addEventListener("push", event => {
   let alert;
   try { alert = event.data?.json(); } catch { return; }
@@ -133,13 +145,13 @@ self.addEventListener("push", event => {
   const icon = new URL("./icons/icon-192.png", scope).href;
   if (alert.kind === "check") {
     const title = spanish ? "Avisos de Coffee Republic" : "Уведомления Coffee Republic";
-    event.waitUntil(self.registration.showNotification(title, { icon, tag: "coffee-check-" + alert.id, data: { kind: "check" } }));
+    event.waitUntil(showPush(alert, title, { icon, tag: "coffee-check-" + alert.id, data: { kind: "check" } }));
     return;
   }
   const source = publicReviewSources.get(alert?.platform);
   if (!source || !["test", "review"].includes(alert.kind)) return;
   if (alert.kind === "test" && alert.platform === "google-maps") {
-    event.waitUntil(self.registration.showNotification("Prueba · Google Maps", {
+    event.waitUntil(showPush(alert, spanish ? "Prueba · Google Maps" : "Проверка · Google Maps", {
       icon, tag: "coffee-test-google-maps", data: { kind: "check" },
       body: spanish ? "No hay una reseña nueva. Es una prueba del timbre." :
         "Нового отзыва нет. Это проверка уведомлений.",
@@ -148,7 +160,7 @@ self.addEventListener("push", event => {
   }
   const title = alert.kind === "test" ? (spanish ? "Aviso de prueba" : "Проверочное уведомление")
     : (spanish ? "Nueva reseña" : "Новый отзыв");
-  event.waitUntil(self.registration.showNotification(title + " · " + source[spanish ? 1 : 0], {
+  event.waitUntil(showPush(alert, title + " · " + source[spanish ? 1 : 0], {
     icon,
     tag: "coffee-review-" + alert.id,
     data: { platform: alert.platform },

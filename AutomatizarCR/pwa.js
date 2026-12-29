@@ -85,6 +85,7 @@ async function startPushControls(ready, api, remote) {
   const tokenKey = "coffee-republic-review-push-device";
   let token = null;
   let enabled = false;
+  let expired = false;
 
   function setText(element, key) {
     element.dataset.copy = key;
@@ -150,6 +151,7 @@ async function startPushControls(ready, api, remote) {
     } catch (error) {
       // A temporary failure must not discard an existing subscription or device link.
       if (error === 409 || error === 410) {
+        expired = error === 410;
         showState();
         toggle.disabled = false;
         setText(status, "pushRenew");
@@ -169,8 +171,7 @@ async function startPushControls(ready, api, remote) {
     setText(status, "pushWorking");
     try { await action(); } catch (error) {
       if (error === 410 || error === 409) {
-        if (subscription) await subscription.unsubscribe().catch(() => {});
-        subscription = null;
+        expired = error === 410;
         enabled = false;
         setText(status, "pushRenew");
       } else setText(status, error === 429 ? "pushRate" : "pushFailed");
@@ -193,10 +194,16 @@ async function startPushControls(ready, api, remote) {
       }
       const base64 = publicKey.replace(/-/g, "+").replace(/_/g, "/");
       const applicationServerKey = Uint8Array.from(atob(base64), char => char.charCodeAt(0));
+      if (expired && subscription) {
+        await subscription.unsubscribe();
+        subscription = null;
+      }
       subscription = subscription || await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
+      expired = false;
       await saveSubscription();
       enabled = true;
       setText(status, "pushReady");
+      if (remote) void refreshKrispy().catch(() => krispyText("phone-link-state", "linkUnknown"));
     }
   }));
 

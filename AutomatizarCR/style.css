@@ -53,8 +53,12 @@ h2 { font-size: 1.3rem; }
   background: transparent; border: 1px solid var(--line); border-radius: 9px;
   min-height: 44px; padding: 8px 12px;
 }
-#bell { display: flex; align-items: center; gap: 7px; color: var(--accent); }
-#bell svg { width: 20px; height: 20px; }
+#bell {
+  display: flex; align-items: center; gap: 7px; min-height: 48px;
+  background: var(--accent); color: var(--on-accent); border-color: var(--accent);
+}
+#bell svg { width: 24px; height: 24px; }
+#alert-count { font-weight: 700; }
 main { max-width: 1168px; margin: auto; padding: 30px 24px 48px; }
 .app-update { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding: 10px 14px; border: 1px solid var(--accent); border-radius: 12px; background: var(--raised); }
 .app-update[hidden], #install-open[hidden] { display: none; }
@@ -133,7 +137,9 @@ dialog::backdrop { background: var(--veil); }
 #push-controls { margin-top: 16px; }
 #push-status { margin-top: 8px; }
 @media (max-width: 630px) {
-  .masthead { padding: 8px 12px; gap: 8px; }
+  .masthead { padding: 8px 12px; gap: 8px; flex-wrap: wrap; }
+  .top-actions { display: contents; }
+  #team-app { order: 1; flex-basis: 100%; }
   .brand img { width: 112px; }
   .masthead nav {
     position: fixed; z-index: 1; bottom: 0; left: 0; right: 0; display: grid;

@@ -56,7 +56,7 @@ const copy = {
   pushWorking: ["Подключение к службе уведомлений…", "Conectando con el servicio de notificaciones…"],
   pushFailed: ["Не удалось настроить уведомления. Проверьте интернет и разрешение в браузере.", "No se pudo completar la operación. Revisá la conexión y el permiso en el navegador."],
   pushQueued: ["Проверочное уведомление поставлено в очередь.", "El aviso de prueba quedó en cola."],
-  pushSent: ["Уведомление отправлено на это устройство.", "El aviso se envió a este dispositivo."],
+  pushSent: ["Сервис принял тест. Проверьте уведомления телефона.", "El servicio aceptó la prueba. Revisá las notificaciones del celular."],
   pushRate: ["Подождите минуту и попробуйте снова.", "Esperá un minuto antes de volver a comprobar el aviso."],
   pushRenew: ["Нажмите «Включить уведомления», чтобы повторно подключить это устройство.", "Tocá Activar notificaciones para volver a conectar este dispositivo."],
   alertEmpty: ["Новых уведомлений пока нет. Они появятся после подключения проверок.", "Todavía no hay avisos. Aparecerán cuando se conecte la vigilancia."],
@@ -109,6 +109,8 @@ const copy = {
   krispyDuplicate: ["Уведомление об этом отзыве уже отправлено.", "Ya se envió un aviso por esta reseña."],
   krispyMarked: ["Krispy отметил", "Krispy marcó"],
   krispyPending: ["Отмечено · ожидает отправки", "Marcado · envío pendiente"],
+  krispyIncomplete: ["Не все отправки приняты. Повторите с тем же ID.", "Envío incompleto. Reintentá con el mismo identificador."],
+  krispyAcceptedCount: ["Принято сервисом", "Aceptados por el servicio"],
   krispyBadCode: ["Код недействителен или просрочен.", "El código no es válido o venció."],
   krispyFailed: ["Не удалось выполнить действие. Повторите попытку.", "No se pudo completar la acción. Volvé a intentarlo."],
 };

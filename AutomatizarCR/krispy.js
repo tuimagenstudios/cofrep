@@ -195,7 +195,10 @@ function decorateKrispyCard(card, actions, index) {
   if (mark && krispyLinked) { // Vista simple: el aviso de Krispy solo se ve en el navegador de Krispy.
     const date = dateLabel(new Date(mark.marked_at), { dateStyle: "short", timeStyle: "short" });
     const status = mark.sent_at ? "krispyMarked" : "krispyPending";
-    card.append(node("p", t(status) + " · " + date, "status"));
+    const outcome = Number.isInteger(mark.attempted)
+      ? t("krispyAcceptedCount") + " " + mark.accepted + "/" + mark.attempted
+      : t(status);
+    card.append(node("p", outcome + " · " + date, "status"));
   }
   if (!krispyLinked) return;
   if (!platform) {
@@ -247,7 +250,7 @@ if (krispyApi) {
       try {
         await krispySubmit(byId("krispy-input").value.trim());
       } catch (error) {
-        const key = error === 404 ? "krispyBadCode" : error === 409 || error === 502 ? "krispyPending"
+        const key = error === 404 ? "krispyBadCode" : error === 409 ? "krispyPending" : error === 502 ? "krispyIncomplete"
           : error === 429 ? "pushRate" : "krispyFailed";
         krispyText("krispy-status", key);
         if (error === 401) void refreshKrispy().catch(() => {});

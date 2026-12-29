@@ -44,7 +44,7 @@
       document.getElementById("gate")?.remove();
       // Instalada es una app aparte: el enlace a la app del equipo solo se muestra en el navegador.
       document.getElementById("team-app").hidden = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
-      // La puerta cerró esta ventana mientras comprobaba el permiso; es la única entrada a la configuración de avisos.
+      // Reabrir el acceso directo a los avisos si la verificación cerró el diálogo.
       void installBar(document.querySelector(".masthead"));
       const alerts = document.getElementById("alerts");
       if (new URLSearchParams(location.search).get("avisos") === "1" && !alerts.open) alerts.showModal();
