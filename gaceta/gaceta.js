@@ -44,7 +44,7 @@ const estado = {
   pedido: 0,
   historia: [],
   nombre: '',
-  formato: 'post',
+  formato: 'vertical',
   pieza: 'portada',
   acabado: 'sepia',
   lienzo: null,
@@ -639,7 +639,7 @@ function teñirGrabado(imagen, acabado) {
   return capa;
 }
 
-function dibujarGrabado(ctx, imagen, acabado, y, alto) {
+function dibujarGrabado(ctx, imagen, acabado, y, alto, corte = .5) {
   const color = ACABADOS[acabado];
   if (imagen) {
     const capa = teñirGrabado(imagen, acabado);
@@ -647,7 +647,7 @@ function dibujarGrabado(ctx, imagen, acabado, y, alto) {
     const escala = Math.max(968 / capa.width, alto / capa.height);
     const ancho = 968 / escala;
     const altoOrigen = alto / escala;
-    ctx.drawImage(capa, (capa.width - ancho) / 2, (capa.height - altoOrigen) * (altoOrigen < capa.height * .8 ? .16 : .5), ancho, altoOrigen, 56, y, 968, alto);
+    ctx.drawImage(capa, (capa.width - ancho) / 2, (capa.height - altoOrigen) * corte, ancho, altoOrigen, 56, y, 968, alto);
   }
   ctx.strokeStyle = color.tinta;
   ctx.lineWidth = 2;
@@ -658,7 +658,7 @@ function dibujarEncabezado(ctx, color, y) {
   raya(ctx, y, 6, color.tinta);
   raya(ctx, y + 10, 2, color.tinta);
   ctx.fillStyle = color.tinta;
-  escribirAjustado(ctx, 'La Gaceta Artificial', tam => letraTitulo(900, tam), 100, 968, 540, y + 20);
+  escribirAjustado(ctx, 'La Gaceta Artificial', tam => letraTitulo(900, tam), 98, 960, 540, y + 27);
   raya(ctx, y + 138, 2, color.tinta);
   ctx.fillStyle = color.suave;
   const franja = `${estado.edicion.fechaTexto} ✦ ${estado.edicion.pais}`.toUpperCase();
@@ -686,7 +686,7 @@ function dibujarFirma(ctx, color, y) {
   ctx.fillText('TuimagenStudios', 540, y + 16);
   ctx.fillStyle = color.rojo;
   ctx.font = letraMono(500, 26);
-  ctx.fillText('tuimagenstudios.com', 540, y + 56);
+  ctx.fillText('Hacé la tuya en cofrep.com/gaceta', 540, y + 56);
 }
 
 const ALTOS = { post: 1080, vertical: 1350, historia: 1920 };
@@ -731,7 +731,7 @@ async function dibujarNoticia(pieza, formato, acabado) {
   const inicio = dibujarEncabezado(ctx, color, historia ? 220 : 40);
   const firma = (historia ? 1660 : ALTOS[formato] - 36) - 92;
   const fuente = `Fuente: ${nota.medio} · ${nota.fecha}`;
-  const minimo = historia ? 420 : formato === 'vertical' ? 330 : 230;
+  const minimo = historia ? 420 : 330;
   let titulo, texto, alto;
   for (let escala = 1; escala >= .5; escala -= .04) {
     const tam = Math.round((historia ? 76 : 66) * escala);
@@ -775,13 +775,13 @@ async function dibujarImagen(nombre, formato = estado.formato, acabado = estado.
   const inicio = dibujarEncabezado(ctx, color, arriba);
   const firma = abajo - 92;
   const espacio = firma - inicio - 16;
-  const cuerpo = acomodarCuerpo(ctx, limpio, espacio, historia ? 380 : 250);
-  const altoGrabado = Math.max(0, Math.min(historia ? 640 : 440, espacio - cuerpo.alto));
+  const cuerpo = acomodarCuerpo(ctx, limpio, espacio, historia ? 380 : formato === 'vertical' ? 400 : 300);
+  const altoGrabado = Math.max(0, Math.min(historia ? 640 : 600, espacio - cuerpo.alto));
   const sobra = Math.max(0, espacio - cuerpo.alto - altoGrabado) / 2;
   let y = inicio + sobra;
   escribirBloque(ctx, cuerpo.titular, 540, y, color.tinta);
   y += cuerpo.titular.alto + 10;
-  if (altoGrabado) dibujarGrabado(ctx, grabado, ACABADOS[acabado] ? acabado : 'sepia', y, altoGrabado);
+  if (altoGrabado) dibujarGrabado(ctx, grabado, ACABADOS[acabado] ? acabado : 'sepia', y, altoGrabado, .08);
   dibujarNotas(ctx, cuerpo.notas, color, y + altoGrabado + 10);
   dibujarFirma(ctx, color, firma);
   return lienzo;
@@ -867,7 +867,8 @@ function teclaEnPestana(evento) {
 
 const obtenerPng = lienzo => new Promise(resolver => lienzo.toBlob(resolver, 'image/png'));
 
-const nombreArchivo = (pieza = estado.pieza) => `gaceta-${estado.edicion.fecha}-${estado.edicion.codigo.toLowerCase()}-${pieza}-${estado.formato}.png`;
+const NOMBRES_FORMATO = { vertical: 'post-instagram', historia: 'historia-instagram', post: 'cuadrada' };
+const nombreArchivo = (pieza = estado.pieza) => `gaceta-${estado.edicion.fecha}-${estado.edicion.codigo.toLowerCase()}-${pieza}-${NOMBRES_FORMATO[estado.formato]}.png`;
 
 function bajarArchivo(archivo) {
   const enlace = crear('a');

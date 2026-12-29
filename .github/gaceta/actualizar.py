@@ -257,7 +257,7 @@ def main():
     gd = dict(medio='GDELT', url='https://www.gdeltproject.org/')
     comun = dict(automatica=True, fecha=hoy.isoformat(), fechaTexto=f'{DIAS[hoy.weekday()]} {fecha_es(hoy)} de {hoy.year}', rango=rango(min(dw + dm), max(dw + dm)),
                  numeroUno=fw[0], mundo=fw[1:], modelos=fm, herramienta=viejo['herramienta'],
-                 cifras=[dict(n=str(len(recientes(7))), t='títulos sobre IA en español encontramos esta semana', **gd), dict(n=str(len(PAISES)), t='países tienen su propia edición', **gd)])
+                 cifras=[dict(n=str(len(recientes(7))), t='títulos sobre IA en español encontramos esta semana', **gd), dict(n=str(len(PAISES)), t='países tienen su propia edición', medio='La Gaceta Artificial', url='https://cofrep.com/gaceta/')])
     for sigla, e in listas.items(): guardar(carpeta / f'{sigla.lower()}.json', e)
     guardar(carpeta / 'comun.json', comun)
     guardar(ruta, archivo)
