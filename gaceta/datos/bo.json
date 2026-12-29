@@ -2,45 +2,48 @@
  "pais": "Bolivia",
  "codigo": "BO",
  "capital": "Sucre",
- "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "rango": "Noticias del 24 al 28 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "Desmienten un audio de Evo Morales sobre cocinar con leña: la voz se hizo con IA",
-   "texto": "El video salió de una cuenta de parodias de TikTok. La verificación confirmó que él no dijo eso.",
-   "medio": "Bolivia Verifica",
-   "fecha": "27 de diciembre",
-   "url": "https://boliviaverifica.bo/evo-morales-no-recomendo-cocinar-con-lena-el-audio-que-circula-en-redes-fue-generado-con-ia/",
-   "img": "lupa"
+   "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
+   "texto": "Tema: tecnología.",
+   "medio": "sipiapa.org",
+   "fecha": "28 de diciembre",
+   "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
+   "img": "globo",
+   "region": true
   },
   {
-   "titulo": "La informalidad y el atraso tecnológico frenan la llegada de la IA al trabajo",
-   "texto": "Lo advierte el especialista Christian Ballesteros: el 82,2 % de los ocupados trabaja en la informalidad.",
-   "medio": "Economy Bolivia",
-   "fecha": "23 de diciembre",
-   "url": "https://economy.com.bo/innovacion/bolivia-enfrenta-el-desafio-de-cerrar-la-brecha-en-inteligencia-artificial-y-empleo",
-   "img": "maquina"
+   "titulo": "Argentina encabeza el uso de IA Generativa en Latinoamérica",
+   "texto": "Tema: tecnología.",
+   "medio": "ebizlatam.com",
+   "fecha": "26 de diciembre",
+   "url": "https://ebizlatam.com/argentina-encabeza-el-uso-de-ia-generativa-en-latinoamerica/",
+   "img": "mundo",
+   "region": true
   },
   {
-   "titulo": "Estudiantes crean a Tim, un robot con IA para atender restaurantes",
-   "texto": "Lo hicieron alumnos de la Unifranz. Reconoce la voz, usa visión artificial y se mueve.",
-   "medio": "Red Uno",
-   "fecha": "22 de diciembre",
-   "url": "https://www.reduno.com.bo/educacion-e-innovacion/tim-estudiantes-desarrollan-un-robot-con-inteligencia-artificial-para-innovar-la-atencion-al-cliente-en-restaurantes-20261222121125",
-   "img": "robot"
+   "titulo": "México supera el promedio latinoamericano en capacitación en IA",
+   "texto": "Tema: educación.",
+   "medio": "El Sol de Nayarit",
+   "fecha": "24 de diciembre",
+   "url": "https://elsoldenayarit.mx/tecnologia/mexico-supera-el-promedio-latinoamericano-en-capacitacion-en-ia",
+   "img": "escuela",
+   "region": true
   }
  ],
  "cifras": [
   {
-   "n": "82,2 %",
-   "t": "de los ocupados en Bolivia trabaja en la informalidad",
-   "medio": "Economy Bolivia",
-   "url": "https://economy.com.bo/innovacion/bolivia-enfrenta-el-desafio-de-cerrar-la-brecha-en-inteligencia-artificial-y-empleo"
+   "n": "7",
+   "t": "títulos sobre IA de Bolivia encontramos en los últimos 7 días",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "408",
-   "t": "veces se compartió el video con la voz falsa de Evo Morales",
-   "medio": "Bolivia Verifica",
-   "url": "https://boliviaverifica.bo/evo-morales-no-recomendo-cocinar-con-lena-el-audio-que-circula-en-redes-fue-generado-con-ia/"
+   "n": "3",
+   "t": "medios distintos los publicaron",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   }
  ]
 }

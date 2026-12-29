@@ -2,45 +2,45 @@
  "pais": "España",
  "codigo": "ES",
  "capital": "Madrid",
- "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "rango": "Noticias del 27 al 29 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "Barcelona y el Banco de España crearán un polo de finanzas digitales e IA",
-   "texto": "Estará en el edificio del banco en la plaza de Catalunya y tendrá un espacio para hacer pruebas.",
-   "medio": "IT User",
-   "fecha": "28 de diciembre",
-   "url": "https://www.ituser.es/proyectos/2026/12/barcelona-y-el-banco-de-espana-crearan-un-polo-de-innovacion-especializado-en-fintech-e-ia",
+   "titulo": "La CEO de Afflelou España lo avisa: el coste de un agente de IA ya supera al de contratar a una persona",
+   "texto": "Tema: tecnología. También lo publicó xataka.com.",
+   "medio": "Qué!",
+   "fecha": "27 de diciembre",
+   "url": "https://www.que.es/2026/12/27/coste-agente-ia-supera-contratar-persona/",
+   "img": "globo"
+  },
+  {
+   "titulo": "Lo que el sector 'tech' español pide a PP y Vox: no es tanto la IA como lo que vendrá después",
+   "texto": "Tema: tecnología.",
+   "medio": "elconfidencial.com",
+   "fecha": "29 de diciembre",
+   "url": "https://www.elconfidencial.com/empresas/2026-12-29/mas-alla-ia-tecnologicas-computacion-cuantica-espacio_4494901/",
    "img": "mundo"
   },
   {
-   "titulo": "Murcia es la región que más usa la IA para estudiar",
-   "texto": "La usa casi el 19,5 % de la población vinculada a los estudios. La media española es del 16,9 %.",
-   "medio": "La Opinión de Murcia",
-   "fecha": "25 de diciembre",
-   "url": "https://www.laopiniondemurcia.es/comunidad/2026/12/25/region-murcia-lidera-inteligencia-artificial-137829017.html",
-   "img": "escuela"
-  },
-  {
-   "titulo": "UGT publica una guía para negociar el uso de la IA en las empresas",
-   "texto": "Una de cada tres empresas ya la usa y el 52 % de los trabajadores dice que no fue informado.",
-   "medio": "UGT",
-   "fecha": "21 de diciembre",
-   "url": "https://www.ugt.es/ugt-publica-su-informe-guia-sindical-ia-y-llama-gobernar-la-inteligencia-artificial-desde-la",
-   "img": "maquina"
+   "titulo": "La IA ya detecta fracturas en Galicia en 180 segundos: «Nunca podrá prescindir del médico»",
+   "texto": "Tema: salud.",
+   "medio": "La Voz de Galicia",
+   "fecha": "29 de diciembre",
+   "url": "https://www.lavozdegalicia.es:443/noticia/lavozdelasalud/botiquin/2026/12/28/ia-detecta-fracturas-galicia-180-segundos-nunca-podra-prescindir-medico/00031798479018756303389.htm",
+   "img": "salud"
   }
  ],
  "cifras": [
   {
-   "n": "1 de 3",
-   "t": "empresas en España usa IA",
-   "medio": "UGT",
-   "url": "https://www.ugt.es/ugt-publica-su-informe-guia-sindical-ia-y-llama-gobernar-la-inteligencia-artificial-desde-la"
+   "n": "352",
+   "t": "títulos sobre IA de España encontramos en los últimos 7 días",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "19,5 %",
-   "t": "de la población murciana vinculada a los estudios usa IA",
-   "medio": "La Opinión de Murcia",
-   "url": "https://www.laopiniondemurcia.es/comunidad/2026/12/25/region-murcia-lidera-inteligencia-artificial-137829017.html"
+   "n": "66",
+   "t": "medios distintos los publicaron",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   }
  ]
 }

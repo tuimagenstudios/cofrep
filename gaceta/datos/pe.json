@@ -2,45 +2,45 @@
  "pais": "Perú",
  "codigo": "PE",
  "capital": "Lima",
- "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "rango": "Noticias del 23 al 28 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "Interbank revela que apagó sus canales por una amenaza potenciada con IA",
-   "texto": "Fue el domingo 20 de diciembre. El banco dijo que el caso fue excepcional y pidió disculpas.",
-   "medio": "Altavoz",
+   "titulo": "Banco peruano tuvo que apagar canales digitales dos días por ciberataque con IA",
+   "texto": "Tema: seguridad. También lo publicaron GlobalMedia y planoinformativo.com.",
+   "medio": "El Universo",
    "fecha": "23 de diciembre",
-   "url": "https://altavoz.pe/economia/interbank-admite-ciberataque-con-ia-apagon-del-20-de-diciembre-no-fue-por-trabajos-preventivos/",
+   "url": "https://www.eluniverso.com/internacional/latinoamerica/banco-peruano-tuvo-que-apagar-canales-digitales-dos-dias-por-ciberataque-con-ia-nota/",
    "img": "escudo"
   },
   {
-   "titulo": "Advierten que Perú no tiene una autoridad que exija protegerse de ciberataques",
-   "texto": "El especialista Erick Iriarte dice que también están expuestos la electricidad, los puertos y los aeropuertos.",
-   "medio": "La República",
-   "fecha": "23 de diciembre",
-   "url": "https://larepublica.pe/economia/2026/12/21/ciberataques-con-inteligencia-artificial-que-tan-preparado-esta-peru-para-enfrentar-estas-amenazas-hnews-1977087",
-   "img": "ojo"
+   "titulo": "Una televisión peruana modifica 'El Grinch' y otras películas para introducir anuncios de mayonesa hechos con inteligencia artificial",
+   "texto": "Tema: tecnología.",
+   "medio": "20minutos.es",
+   "fecha": "28 de diciembre",
+   "url": "https://www.20minutos.es/television/una-television-peruana-modifica-grinch-otras-peliculas-para-introducir-anuncios-mayonesa-hechos-con-inteligencia-artificial_7078339_0.html",
+   "img": "globo"
   },
   {
-   "titulo": "¿Está listo Perú para los centros de datos que pide la IA?",
-   "texto": "La revista de la Cámara de Comercio de Lima ve una oportunidad, con desafíos de inversión.",
-   "medio": "La Cámara",
-   "fecha": "21 de diciembre",
-   "url": "https://lacamara.pe/centros-de-datos-en-el-peru-estamos-preparados-para-la-creciente-demanda-de-inteligencia-artificial-y-conectividad/",
-   "img": "chip"
+   "titulo": "Un estudio de tres universidades comprueba que médicos validan datos con fallos de la IA",
+   "texto": "Tema: salud.",
+   "medio": "cronicaviva.com.pe",
+   "fecha": "23 de diciembre",
+   "url": "https://www.cronicaviva.com.pe/estudio-ugr-pais-vasco-deusto-medicos-validan-fallos-ia/",
+   "img": "salud"
   }
  ],
  "cifras": [
   {
-   "n": "16,3 %",
-   "t": "de los peruanos usa herramientas de IA",
-   "medio": "La Cámara",
-   "url": "https://lacamara.pe/centros-de-datos-en-el-peru-estamos-preparados-para-la-creciente-demanda-de-inteligencia-artificial-y-conectividad/"
+   "n": "52",
+   "t": "títulos sobre IA de Perú encontramos en los últimos 7 días",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "23 %",
-   "t": "es ese uso en Lima",
-   "medio": "La Cámara",
-   "url": "https://lacamara.pe/centros-de-datos-en-el-peru-estamos-preparados-para-la-creciente-demanda-de-inteligencia-artificial-y-conectividad/"
+   "n": "18",
+   "t": "medios distintos los publicaron",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   }
  ]
 }

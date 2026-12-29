@@ -2,44 +2,45 @@
  "pais": "Argentina",
  "codigo": "AR",
  "capital": "Buenos Aires",
+ "rango": "Noticias del 28 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "El Gobierno le pide explicaciones a Meta por las restricciones a otras IA en WhatsApp",
-   "texto": "La Autoridad Nacional de la Competencia le dio a la empresa 15 días hábiles para responder.",
-   "medio": "La Nación",
+   "titulo": "La Provincia lanzó un nuevo chatbot de WhatsApp: cómo funciona y qué trámites permite realizar",
+   "texto": "Tema: celulares y aplicaciones. También lo publicó Diario Cuatro Vientos.",
+   "medio": "El Eco",
    "fecha": "28 de diciembre",
-   "url": "https://www.lanacion.com.ar/economia/el-gobierno-le-pidio-explicaciones-a-meta-por-las-restricciones-a-otras-ia-en-whatsapp-nid28122026/",
+   "url": "https://www.eleco.com.ar/provincia/la-provincia-lanzo-un-nuevo-chatbot-de-whatsapp-como-funciona-y-que-tramites-permite-realizar",
    "img": "telefono"
   },
   {
-   "titulo": "La Universidad de Quilmes regula la IA: ningún algoritmo podrá decidir solo una nota",
-   "texto": "Fija deberes para estudiantes, docentes e investigadores, y cuatro niveles de riesgo. Rige desde el 1.º de febrero de 2027.",
-   "medio": "El Argentino",
+   "titulo": "La Universidad de Quilmes le puso límites a la Inteligencia Artificial",
+   "texto": "Tema: educación.",
+   "medio": "cronica.com.ar",
    "fecha": "28 de diciembre",
-   "url": "https://elargentino.com.ar/actualidad/buenos-aires/28/12/2026/la-unq-regulo-la-ia-ningun-algoritmo-podra-decidir-solo-una-calificacion/",
+   "url": "https://www.cronica.com.ar/fmq/noticias-locales/la-universidad-de-quilmes-le-puso-limites-a-la-inteligencia-artificial/",
    "img": "escuela"
   },
   {
-   "titulo": "Un clúster argentino prepara un acuerdo de IA con dos universidades de Shanghái",
-   "texto": "El CITAC trabaja con la Universidad Jiao Tong de Shanghái y la East China Normal University.",
-   "medio": "Noticias Argentinas",
+   "titulo": "Inteligencia artificial contra los errores de pago en las empresas argentinas",
+   "texto": "Tema: trabajo y empresas.",
+   "medio": "iProfesional",
    "fecha": "28 de diciembre",
-   "url": "https://noticiasargentinas.com/politica/un-cluster-argentino-avanza-en-un-memorando-con-universidades-chinas-para-cooperar-en-inteligencia-artificial_a6b32876ed32a7efb3f452734",
-   "img": "mundo"
+   "url": "https://www.iprofesional.com/tecnologia/473458-agentes-de-ia-en-finanzas-la-herramienta-que-revisa-cada-factura-antes-del-pago",
+   "img": "maquina"
   }
  ],
  "cifras": [
   {
-   "n": "15",
-   "t": "días hábiles tiene Meta para responderle a la Argentina",
-   "medio": "La Nación",
-   "url": "https://www.lanacion.com.ar/economia/el-gobierno-le-pidio-explicaciones-a-meta-por-las-restricciones-a-otras-ia-en-whatsapp-nid28122026/"
+   "n": "136",
+   "t": "títulos sobre IA de Argentina encontramos en los últimos 7 días",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "4",
-   "t": "niveles de riesgo fijó la Universidad de Quilmes para usar IA",
-   "medio": "El Argentino",
-   "url": "https://elargentino.com.ar/actualidad/buenos-aires/28/12/2026/la-unq-regulo-la-ia-ningun-algoritmo-podra-decidir-solo-una-calificacion/"
+   "n": "45",
+   "t": "medios distintos los publicaron",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   }
  ]
 }

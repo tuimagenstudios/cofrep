@@ -2,45 +2,45 @@
  "pais": "República Dominicana",
  "codigo": "DO",
  "capital": "Santo Domingo",
- "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "rango": "Noticias del 19 al 20 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "El 22,6 % de las empresas dominicanas usa IA, pero falta gente preparada",
-   "texto": "Empresarios y académicos señalan debilidades en la formación técnica y poca inversión en investigación.",
-   "medio": "Acento",
-   "fecha": "28 de diciembre",
-   "url": "https://acento.com.do/economia/republica-dominicana-usa-inteligencia-artificial-pero-esta-preparada-para-trabajar-con-ella-9811849.html",
+   "titulo": "La mayoría de empresas que usan IA en RD se dedican a la enseñanza",
+   "texto": "Tema: trabajo y empresas. También lo publicó listindiario.com.",
+   "medio": "Dominican Republic Post",
+   "fecha": "20 de diciembre",
+   "url": "https://dominicanrepublicpost.com/la-mayoria-de-empresas-que-usan-ia-en-rd-se-dedican-a-la-ensenanza/",
    "img": "maquina"
   },
   {
-   "titulo": "La Superintendencia de Bancos vigilará más de cerca la IA de los bancos",
-   "texto": "Quiere que las entidades puedan explicar las decisiones que toman estas herramientas.",
-   "medio": "elDinero",
-   "fecha": "23 de diciembre",
-   "url": "https://eldinero.com.do/392698/sb-reforzara-supervision-de-modelos-e-inteligencia-artificial-en-la-banca-dominicana/",
-   "img": "escudo"
+   "titulo": "Las empresas más grandes de RD duplican el uso de IA de las que tienen de 30 a 49 empleados",
+   "texto": "Tema: trabajo y empresas.",
+   "medio": "Ensegundos.do",
+   "fecha": "20 de diciembre",
+   "url": "https://ensegundos.do/2026/12/20/las-empresas-mas-grandes-de-rd-duplican-el-uso-de-ia-de-las-que-tienen-de-30-a-49-empleados/",
+   "img": "globo"
   },
   {
-   "titulo": "Jóvenes científicos usan IA para buscar terapias contra el alzhéimer",
-   "texto": "Son 32, con 24 años de edad promedio, y hacen gran parte del trabajo en el país.",
-   "medio": "Hoy",
-   "fecha": "21 de diciembre",
-   "url": "https://hoy.com.do/el-pais/paliza-respalda-investigacion-inteligencia-artificial-desarrollar-terapias-alzheimer_1112482.html",
-   "img": "salud"
+   "titulo": "De cada 100 empleos en RD, 37 están expuestos a la IA y cuatro tienen potencial de automatización",
+   "texto": "Tema: trabajo y empresas.",
+   "medio": "Ensegundos.do",
+   "fecha": "19 de diciembre",
+   "url": "https://ensegundos.do/2026/12/19/de-cada-100-empleos-en-rd-37-estan-expuestos-a-la-ia-y-cuatro-tienen-potencial-de-automatizacion/",
+   "img": "mundo"
   }
  ],
  "cifras": [
   {
-   "n": "22,6 %",
-   "t": "de las empresas dominicanas usa IA",
-   "medio": "Acento",
-   "url": "https://acento.com.do/economia/republica-dominicana-usa-inteligencia-artificial-pero-esta-preparada-para-trabajar-con-ella-9811849.html"
+   "n": "21",
+   "t": "títulos sobre IA de República Dominicana encontramos en los últimos 7 días",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "60 %",
-   "t": "de las entidades financieras dominicanas ya la usa",
-   "medio": "elDinero",
-   "url": "https://eldinero.com.do/392698/sb-reforzara-supervision-de-modelos-e-inteligencia-artificial-en-la-banca-dominicana/"
+   "n": "8",
+   "t": "medios distintos los publicaron",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   }
  ]
 }

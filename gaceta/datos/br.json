@@ -5,42 +5,42 @@
  "rango": "Noticias del 21 al 28 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "Diputados deja para febrero de 2027 la votación de la ley de IA",
-   "texto": "La decidirá la nueva composición del Congreso, con los legisladores elegidos en 2026.",
-   "medio": "G1",
+   "titulo": "El Centro Tecnológico del Ejército Brasileño realiza pruebas de ingeniería del robot terrestre PUMA-F",
+   "texto": "Tema: robots.",
+   "medio": "Infodefensa",
+   "fecha": "28 de diciembre",
+   "url": "https://www.infodefensa.com/texto-diario/mostrar/6144393/centro-tecnologico-ejercito-brasileno-realiza-pruebas-ingenieria-ugv-puma-f",
+   "img": "robot"
+  },
+  {
+   "titulo": "Brasil anuncia la creación de Instituto Nacional de Inteligencia Artificial",
+   "texto": "Tema: tecnología.",
+   "medio": "Cedar News",
    "fecha": "21 de diciembre",
-   "url": "https://g1.globo.com/politica/noticia/2026/12/21/regulamentacao-da-ia-votacao-na-camara-e-adiada-para-fevereiro-de-2027.ghtml",
+   "url": "https://cedarnews.net/ultima-hora/1318698/brasil-anuncia-creacion-instituto-nacional-inteligencia-artificial/",
+   "img": "globo"
+  },
+  {
+   "titulo": "Brasil prorrogó hasta 2027 el tratamiento de su nueva regulación de inteligencia artificial",
+   "texto": "Tema: leyes y justicia.",
+   "medio": "telesemana.com",
+   "fecha": "21 de diciembre",
+   "url": "https://www.telesemana.com/blog/2026/12/21/brasil-prorrogo-hasta-2027-el-tratamiento-de-su-nueva-regulacion-de-inteligencia-artificial/",
    "img": "ley"
-  },
-  {
-   "titulo": "El plan brasileño de IA prevé invertir 23.030 millones de reales hasta 2028",
-   "texto": "Incluye una supercomputadora, modelos en portugués, datos guardados en el país y formación.",
-   "medio": "Âncora 1",
-   "fecha": "27 de diciembre",
-   "url": "https://ancora1.com/noticias/brasil-prev-investir-r-23-bilhes-em-inteligncia-artificial-e-desenvolver-tecnologias-prprias-at-2028",
-   "img": "chip"
-  },
-  {
-   "titulo": "Brasil usa IA en el trabajo más seguido que Estados Unidos y China",
-   "texto": "El 48 % de los trabajadores encuestados la usa a menudo o siempre, según un estudio en 26 países.",
-   "medio": "CNN Brasil",
-   "fecha": "21 de diciembre",
-   "url": "https://www.cnnbrasil.com.br/economia/money/inteligencia-artificial/brasil-supera-eua-e-china-no-uso-frequente-de-ia-no-trabalho-aponta-estudo/",
-   "img": "mundo"
   }
  ],
  "cifras": [
   {
-   "n": "48 %",
-   "t": "de los trabajadores brasileños encuestados usa IA con frecuencia",
-   "medio": "CNN Brasil",
-   "url": "https://www.cnnbrasil.com.br/economia/money/inteligencia-artificial/brasil-supera-eua-e-china-no-uso-frequente-de-ia-no-trabalho-aponta-estudo/"
+   "n": "8",
+   "t": "títulos sobre IA nombran a América Latina esta semana",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "54",
-   "t": "acciones tiene el plan brasileño de inteligencia artificial",
-   "medio": "Âncora 1",
-   "url": "https://ancora1.com/noticias/brasil-prev-investir-r-23-bilhes-em-inteligncia-artificial-e-desenvolver-tecnologias-prprias-at-2028"
+   "n": "432",
+   "t": "medios en español publicaron sobre IA esta semana",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   }
  ]
 }

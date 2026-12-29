@@ -2,45 +2,47 @@
  "pais": "Puerto Rico",
  "codigo": "PR",
  "capital": "San Juan",
- "rango": "Noticias del 10 al 28 de diciembre de 2026",
+ "rango": "Noticias del 21 al 28 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "Lanzan una plataforma para enseñar IA y ciberseguridad a empleados públicos",
-   "texto": "PRITS Academy empieza con 14 cursos en línea que cada uno hace a su ritmo.",
-   "medio": "El Vocero",
-   "fecha": "26 de diciembre",
-   "url": "https://www.elvocero.com/actualidad/lanzan-plataforma-para-capacitar-a-empleados-p-blicos-en-ciberseguridad-e-inteligencia-artificial/article_c7b253d2-2cb9-495f-a229-b2a3205ce682.html",
-   "img": "escuela"
-  },
-  {
-   "titulo": "Cómo puede ayudar la IA a las pymes de Puerto Rico a decidir mejor",
-   "texto": "Analiza ventas y gastos para ver tendencias y anticipar necesidades de dinero.",
+   "titulo": "Cómo la inteligencia artificial puede ayudar a las pymes de Puerto Rico en la toma de mejores decisiones y crecer",
+   "texto": "Tema: trabajo y empresas.",
    "medio": "Metro Puerto Rico",
    "fecha": "21 de diciembre",
    "url": "https://www.metro.pr/negocios/2026/12/21/como-la-inteligencia-artificial-puede-ayudar-a-las-pymes-de-puerto-rico-en-la-toma-de-mejores-decisiones-y-crecer",
-   "img": "lupa"
+   "img": "maquina"
   },
   {
-   "titulo": "Nueve de cada diez empresas medianas y grandes ya usan IA",
-   "texto": "La consultora V2A aclara que todavía es un uso básico: correos, chat y reportes.",
-   "medio": "El Nuevo Día",
-   "fecha": "10 de diciembre",
-   "url": "https://www.elnuevodia.com/tecnologia/otros/notas/nueve-de-cada-10-empresas-en-puerto-rico-ya-utilizan-inteligencia-artificial-segun-encuesta/",
-   "img": "maquina"
+   "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
+   "texto": "Tema: tecnología.",
+   "medio": "sipiapa.org",
+   "fecha": "28 de diciembre",
+   "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
+   "img": "globo",
+   "region": true
+  },
+  {
+   "titulo": "Argentina encabeza el uso de IA Generativa en Latinoamérica",
+   "texto": "Tema: tecnología.",
+   "medio": "ebizlatam.com",
+   "fecha": "26 de diciembre",
+   "url": "https://ebizlatam.com/argentina-encabeza-el-uso-de-ia-generativa-en-latinoamerica/",
+   "img": "mundo",
+   "region": true
   }
  ],
  "cifras": [
   {
-   "n": "14",
-   "t": "cursos en línea ofrece la nueva academia pública de Puerto Rico",
-   "medio": "El Vocero",
-   "url": "https://www.elvocero.com/actualidad/lanzan-plataforma-para-capacitar-a-empleados-p-blicos-en-ciberseguridad-e-inteligencia-artificial/article_c7b253d2-2cb9-495f-a229-b2a3205ce682.html"
+   "n": "8",
+   "t": "títulos sobre IA nombran a América Latina esta semana",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "9 de 10",
-   "t": "empresas medianas y grandes de Puerto Rico usan IA",
-   "medio": "El Nuevo Día",
-   "url": "https://www.elnuevodia.com/tecnologia/otros/notas/nueve-de-cada-10-empresas-en-puerto-rico-ya-utilizan-inteligencia-artificial-segun-encuesta/"
+   "n": "432",
+   "t": "medios en español publicaron sobre IA esta semana",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   }
  ]
 }

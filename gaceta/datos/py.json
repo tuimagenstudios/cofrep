@@ -2,45 +2,47 @@
  "pais": "Paraguay",
  "codigo": "PY",
  "capital": "Asunción",
- "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "rango": "Noticias del 26 al 28 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "Datos de 25 años e IA para saber dónde están los insectos que enferman",
-   "texto": "Reúne 20.619 registros de todo el país y permitirá anticipar zonas de riesgo.",
-   "medio": "La Nación",
-   "fecha": "27 de diciembre",
-   "url": "https://www.lanacion.com.py/pais_edicion_impresa/2026/12/27/datos-historicos-e-inteligencia-artificial-mapean-vectores/",
-   "img": "salud"
-  },
-  {
-   "titulo": "El 37 % del empleo financiero paraguayo está muy expuesto a la IA",
-   "texto": "Otro 47 % tiene una exposición media, según un estudio de la OIT.",
-   "medio": "5Días",
+   "titulo": "El 37% del empleo en el sector financiero paraguayo presenta una alta exposición a la IA",
+   "texto": "Tema: trabajo y empresas.",
+   "medio": "5dias.com.py",
    "fecha": "27 de diciembre",
    "url": "https://5dias.com.py/article/el-37-del-empleo-en-el-sector-financiero-paraguayo-presenta-una-alta-exposicin-a-la-ia",
    "img": "maquina"
   },
   {
-   "titulo": "MillonAI, la empresa paraguaya que ordena los gastos por WhatsApp",
-   "texto": "Usa IA para anotar ingresos, gastos y deudas. Se acerca a los 1.000 usuarios.",
-   "medio": "5Días",
-   "fecha": "24 de diciembre",
-   "url": "https://5dias.com.py/article/millonai-apuesta-a-la-inteligencia-artificial-para-transformar-el-control-de-las-finanzas-personales",
-   "img": "telefono"
+   "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
+   "texto": "Tema: tecnología.",
+   "medio": "sipiapa.org",
+   "fecha": "28 de diciembre",
+   "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
+   "img": "globo",
+   "region": true
+  },
+  {
+   "titulo": "Argentina encabeza el uso de IA Generativa en Latinoamérica",
+   "texto": "Tema: tecnología.",
+   "medio": "ebizlatam.com",
+   "fecha": "26 de diciembre",
+   "url": "https://ebizlatam.com/argentina-encabeza-el-uso-de-ia-generativa-en-latinoamerica/",
+   "img": "mundo",
+   "region": true
   }
  ],
  "cifras": [
   {
-   "n": "37 %",
-   "t": "del empleo financiero de Paraguay está muy expuesto a la IA",
-   "medio": "5Días",
-   "url": "https://5dias.com.py/article/el-37-del-empleo-en-el-sector-financiero-paraguayo-presenta-una-alta-exposicin-a-la-ia"
+   "n": "25",
+   "t": "títulos sobre IA de Paraguay encontramos en los últimos 7 días",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "20.619",
-   "t": "registros de insectos reúne la base de datos paraguaya",
-   "medio": "La Nación",
-   "url": "https://www.lanacion.com.py/pais_edicion_impresa/2026/12/27/datos-historicos-e-inteligencia-artificial-mapean-vectores/"
+   "n": "4",
+   "t": "medios distintos los publicaron",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   }
  ]
 }

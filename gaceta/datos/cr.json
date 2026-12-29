@@ -5,43 +5,44 @@
  "rango": "Noticias del 20 al 28 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "Las empresas costarricenses usan IA, pero todavía para tareas de apoyo",
-   "texto": "El 53 % de las encuestadas ya tiene alguna herramienta. Lo que falta es conocimiento, más que dinero.",
-   "medio": "La República",
-   "fecha": "22 de diciembre",
-   "url": "https://www.larepublica.net/costa-rica-y-la-inteligencia-artificial-del-uso-extendido-a-la-adopcion-productiva/",
-   "img": "maquina"
-  },
-  {
-   "titulo": "Salud presenta una agenda nacional para usar IA en los hospitales",
-   "texto": "Podría priorizar radiografías, apoyar diagnósticos y ayudar a reducir las listas de espera.",
+   "titulo": "Inteligencia artificial busca reducir listas de espera y mejorar la atención de pacientes en Costa Rica",
+   "texto": "Tema: salud.",
    "medio": "La República",
    "fecha": "20 de diciembre",
    "url": "https://www.larepublica.net/inteligencia-artificial-busca-reducir-listas-de-espera-y-mejorar-la-atencion-de-pacientes-en-costa-rica/",
    "img": "salud"
   },
   {
-   "titulo": "Casi nueve de cada diez universidades de la región ya usan IA",
-   "texto": "Pero solo el 26 % tiene una estrategia formal, según una encuesta a 200 instituciones de 19 países.",
-   "medio": "El Universo",
+   "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
+   "texto": "Tema: tecnología.",
+   "medio": "sipiapa.org",
    "fecha": "28 de diciembre",
-   "url": "https://www.eluniverso.com/estados-unidos/servicio/casi-nueve-de-cada-diez-universidades-de-america-latina-y-el-caribe-usan-inteligencia-artificial-nota/",
-   "img": "escuela",
+   "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
+   "img": "globo",
+   "region": true
+  },
+  {
+   "titulo": "Argentina encabeza el uso de IA Generativa en Latinoamérica",
+   "texto": "Tema: tecnología.",
+   "medio": "ebizlatam.com",
+   "fecha": "26 de diciembre",
+   "url": "https://ebizlatam.com/argentina-encabeza-el-uso-de-ia-generativa-en-latinoamerica/",
+   "img": "mundo",
    "region": true
   }
  ],
  "cifras": [
   {
-   "n": "53 %",
-   "t": "de las empresas costarricenses encuestadas usa IA",
-   "medio": "La República",
-   "url": "https://www.larepublica.net/costa-rica-y-la-inteligencia-artificial-del-uso-extendido-a-la-adopcion-productiva/"
+   "n": "5",
+   "t": "títulos sobre IA de Costa Rica encontramos en los últimos 7 días",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "63 %",
-   "t": "de las que no la usan dice que le falta conocimiento",
-   "medio": "La República",
-   "url": "https://www.larepublica.net/costa-rica-y-la-inteligencia-artificial-del-uso-extendido-a-la-adopcion-productiva/"
+   "n": "1",
+   "t": "medios distintos los publicaron",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   }
  ]
 }

@@ -2,45 +2,46 @@
  "pais": "Uruguay",
  "codigo": "UY",
  "capital": "Montevideo",
- "rango": "Noticias del 17 al 28 de diciembre de 2026",
+ "rango": "Noticias del 22 al 28 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "«La IA podría hacer más de la mitad del trabajo de un diputado», dice Rodrigo Goñi",
-   "texto": "El presidente de Diputados defendió que los legisladores avisen cuando la usan.",
-   "medio": "El Observador",
-   "fecha": "23 de diciembre",
-   "url": "https://www.elobservador.com.uy/ciencia-y-tecnologia/rodrigo-goni-dijo-que-la-ia-podria-hacer-mas-la-mitad-del-trabajo-un-diputado-n6068092",
-   "img": "ley"
+   "titulo": "De la psicología a la inteligencia artificial: una uruguaya creó dos empresas tecnológicas en Suiza",
+   "texto": "Tema: trabajo y empresas.",
+   "medio": "la diaria",
+   "fecha": "24 de diciembre",
+   "url": "https://ladiaria.com.uy/futuro/articulo/2026/12/de-la-psicologia-a-la-inteligencia-artificial-una-uruguaya-creo-dos-empresas-tecnologicas-en-suiza/",
+   "img": "maquina"
   },
   {
-   "titulo": "La uruguaya Roma AI multiplicó por seis sus ingresos mensuales en 2026",
-   "texto": "Crea agentes de IA para empresas. Más de 60 compañías de la región usan sus soluciones.",
-   "medio": "InfoNegocios",
+   "titulo": "Empresa uruguaya trabaja con una universidad de EEUU en una IA que planifica neurocirugías para reducir el daño cerebral",
+   "texto": "Tema: educación.",
+   "medio": "la diaria",
    "fecha": "22 de diciembre",
-   "url": "https://infonegocios.biz/amp/plus/roma-ai-multiplico-por-seis-sus-ingresos-en-2026-y-proyecta-superar-el-millon-de-dolares-anual-en-2027",
-   "img": "robot"
+   "url": "https://ladiaria.com.uy/salud/articulo/2026/12/empresa-uruguaya-trabaja-con-una-universidad-de-eeuu-en-una-ia-que-planifica-neurocirugias-para-reducir-el-dano-cerebral/",
+   "img": "escuela"
   },
   {
-   "titulo": "Ya funciona en Canelones el centro de datos de Google",
-   "texto": "Es el segundo de la empresa en América Latina, después del de Chile.",
-   "medio": "Google",
-   "fecha": "17 de diciembre",
-   "url": "https://blog.google/intl/es-419/actualizaciones-de-producto/en-la-nube/centro-de-datos-en-canelones-uruguay-operacional/",
-   "img": "chip"
+   "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
+   "texto": "Tema: tecnología.",
+   "medio": "sipiapa.org",
+   "fecha": "28 de diciembre",
+   "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
+   "img": "globo",
+   "region": true
   }
  ],
  "cifras": [
   {
-   "n": "6",
-   "t": "veces crecieron en el año los ingresos mensuales de Roma AI",
-   "medio": "InfoNegocios",
-   "url": "https://infonegocios.biz/amp/plus/roma-ai-multiplico-por-seis-sus-ingresos-en-2026-y-proyecta-superar-el-millon-de-dolares-anual-en-2027"
+   "n": "14",
+   "t": "títulos sobre IA de Uruguay encontramos en los últimos 7 días",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "2.º",
-   "t": "centro de datos de Google en América Latina es el de Canelones",
-   "medio": "Google",
-   "url": "https://blog.google/intl/es-419/actualizaciones-de-producto/en-la-nube/centro-de-datos-en-canelones-uruguay-operacional/"
+   "n": "4",
+   "t": "medios distintos los publicaron",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   }
  ]
 }

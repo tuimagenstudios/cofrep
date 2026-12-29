@@ -2,45 +2,45 @@
  "pais": "México",
  "codigo": "MX",
  "capital": "Ciudad de México",
- "rango": "Noticias del 20 al 28 de diciembre de 2026",
+ "rango": "Noticias del 28 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "Proponen una Ley General de IA, pero antes hay que cambiar la Constitución",
-   "texto": "La iniciativa se presentó en el Senado con apoyo de cinco de los seis grupos de la comisión de IA.",
+   "titulo": "Investigadores mexicanos prueban IA para analizar 10,000 mastografías en una computadora portátil",
+   "texto": "Tema: investigación. También lo publicó Novedades de Tabasco.",
    "medio": "El Economista",
-   "fecha": "20 de diciembre",
-   "url": "https://www.eleconomista.com.mx/politica/legisladores-proponen-ley-general-ia-20261220-849998.html",
-   "img": "ley"
+   "fecha": "28 de diciembre",
+   "url": "https://www.eleconomista.com.mx/tecnologia/investigadores-mexicanos-prueban-ia-analizar-10-000-mastografias-computadora-portatil-20261228-850842.html",
+   "img": "ojo"
   },
   {
-   "titulo": "México supera a Taiwán en ventas de servidores a Estados Unidos",
-   "texto": "Ocurrió en agosto, según el Instituto Baker. Esos equipos se usan, entre otras cosas, para la IA.",
-   "medio": "Julio Astillero",
-   "fecha": "27 de diciembre",
-   "url": "https://julioastillero.com/mexico-supera-taiwan-exportacion-servidores-estados-unidos-inteligencia-artificial/",
-   "img": "chip"
+   "titulo": "Delegar el pensamiento a la IA puede debilitar habilidades cognitivas: Académica UNAM",
+   "texto": "Tema: tecnología.",
+   "medio": "Excélsior",
+   "fecha": "28 de diciembre",
+   "url": "https://www.excelsior.com.mx/nacional/delegar-pensamiento-ia-debilita-habilidades-cognitivas-unam",
+   "img": "globo"
   },
   {
-   "titulo": "Un asistente con IA responde preguntas sobre delitos por estado y municipio",
-   "texto": "Es una iniciativa ciudadana que usa las estadísticas oficiales de diez delitos.",
-   "medio": "Publimetro",
-   "fecha": "23 de diciembre",
-   "url": "https://www.publimetro.com.mx/nacional/2026/12/23/inteligencia-artificial-consulta-delitos-mexico/",
-   "img": "lupa"
+   "titulo": "De Sheinbaum a la BBC, la IA fabrica una realidad paralela sobre Cuba",
+   "texto": "Tema: tecnología.",
+   "medio": "Expansión",
+   "fecha": "28 de diciembre",
+   "url": "https://expansion.mx/tecnologia/2026/12/28/inteligencia-artificial-deepfakes-noticias-falsas-cuba",
+   "img": "mundo"
   }
  ],
  "cifras": [
   {
-   "n": "48,36 %",
-   "t": "de las unidades de procesamiento que importó Estados Unidos entre enero y agosto llegó de México",
-   "medio": "Julio Astillero",
-   "url": "https://julioastillero.com/mexico-supera-taiwan-exportacion-servidores-estados-unidos-inteligencia-artificial/"
+   "n": "193",
+   "t": "títulos sobre IA de México encontramos en los últimos 7 días",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "10",
-   "t": "delitos se pueden consultar con el nuevo asistente mexicano",
-   "medio": "Publimetro",
-   "url": "https://www.publimetro.com.mx/nacional/2026/12/23/inteligencia-artificial-consulta-delitos-mexico/"
+   "n": "60",
+   "t": "medios distintos los publicaron",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   }
  ]
 }

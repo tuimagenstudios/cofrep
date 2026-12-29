@@ -2,46 +2,48 @@
  "pais": "Guatemala",
  "codigo": "GT",
  "capital": "Ciudad de Guatemala",
- "rango": "Noticias del 17 al 28 de diciembre de 2026",
+ "rango": "Noticias del 24 al 28 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "La SAT tendrá un área a cargo de su política de inteligencia artificial",
-   "texto": "Será la nueva Intendencia de Recaudación e Innovación. Los cambios empiezan en 2027.",
-   "medio": "Prensa Libre",
-   "fecha": "21 de diciembre",
-   "url": "https://www.prensalibre.com/economia/sat-reorganiza-su-estructura-para-el-2027-que-cambiara-con-el-registro-fiscal-de-vehiculos/",
-   "img": "ley"
-  },
-  {
-   "titulo": "La guatemalteca Tecsify gana el primer lugar de América en un concurso mundial",
-   "texto": "El Global Education Challenge premió su propuesta de educación con IA.",
-   "medio": "Guatemala.com",
-   "fecha": "17 de diciembre",
-   "url": "https://www.guatemala.com/noticias/tecnologia/tecsify-gana-primer-lugar-america-global-education-challenge-2026",
-   "img": "escuela"
-  },
-  {
-   "titulo": "América Latina: la IA podría sumar 5,1 % a la economía regional",
-   "texto": "Es la estimación del BID para 13 países de la región.",
-   "medio": "El Tiempo",
-   "fecha": "27 de diciembre",
-   "url": "https://www.eltiempo.com/economia/la-inteligencia-artificial-puede-sumarle-5-1-al-pib-de-america-latina-el-papel-que-puede-tener-en-incremento-de-salarios-y-de-la-economia-regional-3611296",
+   "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
+   "texto": "Tema: tecnología.",
+   "medio": "sipiapa.org",
+   "fecha": "28 de diciembre",
+   "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
    "img": "globo",
+   "region": true
+  },
+  {
+   "titulo": "Argentina encabeza el uso de IA Generativa en Latinoamérica",
+   "texto": "Tema: tecnología.",
+   "medio": "ebizlatam.com",
+   "fecha": "26 de diciembre",
+   "url": "https://ebizlatam.com/argentina-encabeza-el-uso-de-ia-generativa-en-latinoamerica/",
+   "img": "mundo",
+   "region": true
+  },
+  {
+   "titulo": "México supera el promedio latinoamericano en capacitación en IA",
+   "texto": "Tema: educación.",
+   "medio": "El Sol de Nayarit",
+   "fecha": "24 de diciembre",
+   "url": "https://elsoldenayarit.mx/tecnologia/mexico-supera-el-promedio-latinoamericano-en-capacitacion-en-ia",
+   "img": "escuela",
    "region": true
   }
  ],
  "cifras": [
   {
-   "n": "13",
-   "t": "ganadores en todo el mundo tuvo el concurso donde se destacó Tecsify",
-   "medio": "Guatemala.com",
-   "url": "https://www.guatemala.com/noticias/tecnologia/tecsify-gana-primer-lugar-america-global-education-challenge-2026"
+   "n": "8",
+   "t": "títulos sobre IA nombran a América Latina esta semana",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "5,1 %",
-   "t": "podría sumar la IA a la economía de América Latina, según el BID",
-   "medio": "El Tiempo",
-   "url": "https://www.eltiempo.com/economia/la-inteligencia-artificial-puede-sumarle-5-1-al-pib-de-america-latina-el-papel-que-puede-tener-en-incremento-de-salarios-y-de-la-economia-regional-3611296"
+   "n": "432",
+   "t": "medios en español publicaron sobre IA esta semana",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   }
  ]
 }

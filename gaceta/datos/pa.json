@@ -2,45 +2,47 @@
  "pais": "Panamá",
  "codigo": "PA",
  "capital": "Ciudad de Panamá",
- "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "rango": "Noticias del 26 al 28 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "Un tomógrafo con IA llega al Complejo Hospitalario de la Caja de Seguro Social",
-   "texto": "Da imágenes más nítidas con menos radiación y pone primero los estudios urgentes.",
-   "medio": "TVN",
+   "titulo": "Inteligencia artificial y robótica: las carreras que tendrán futuro en Panamá",
+   "texto": "Tema: tecnología.",
+   "medio": "Critica",
    "fecha": "26 de diciembre",
-   "url": "https://www.tvn-2.com/nacionales/nuevo-tomografo-ia-busca-agilizar-estudios-complejo-hospitalario-caja-de-seguro-social_1_2276979.html",
-   "img": "salud"
+   "url": "https://www.critica.com.pa/nacional/inteligencia-artificial-y-robotica-las-carreras-que-tendran-futuro-en-panama-522393",
+   "img": "globo"
   },
   {
-   "titulo": "El 44 % de los trabajadores panameños ya usa IA en sus tareas",
-   "texto": "Son cuatro puntos más que en 2025, según un estudio de Konzerta.",
-   "medio": "El Siglo",
-   "fecha": "26 de diciembre",
-   "url": "https://elsiglo.com.pa/panama/nacionales/crece-uso-de-inteligencia-artificial-en-el-trabajo-en-panama-JG21276861",
-   "img": "maquina"
+   "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
+   "texto": "Tema: tecnología.",
+   "medio": "sipiapa.org",
+   "fecha": "28 de diciembre",
+   "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
+   "img": "mundo",
+   "region": true
   },
   {
-   "titulo": "Amazon instalará en Panamá equipos para guardar y procesar datos",
-   "texto": "Está previsto para marzo de 2027 y se vincula con la nueva nube del Gobierno.",
-   "medio": "La Prensa",
-   "fecha": "23 de diciembre",
-   "url": "https://www.prensa.com/economia/que-hara-amazon-web-services-en-panama/",
-   "img": "chip"
+   "titulo": "Argentina encabeza el uso de IA Generativa en Latinoamérica",
+   "texto": "Tema: tecnología.",
+   "medio": "ebizlatam.com",
+   "fecha": "26 de diciembre",
+   "url": "https://ebizlatam.com/argentina-encabeza-el-uso-de-ia-generativa-en-latinoamerica/",
+   "img": "robot",
+   "region": true
   }
  ],
  "cifras": [
   {
-   "n": "44 %",
-   "t": "de los trabajadores panameños usa IA en sus tareas",
-   "medio": "El Siglo",
-   "url": "https://elsiglo.com.pa/panama/nacionales/crece-uso-de-inteligencia-artificial-en-el-trabajo-en-panama-JG21276861"
+   "n": "8",
+   "t": "títulos sobre IA de Panamá encontramos en los últimos 7 días",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "4",
-   "t": "tomógrafos tiene ahora el Complejo Hospitalario",
-   "medio": "TVN",
-   "url": "https://www.tvn-2.com/nacionales/nuevo-tomografo-ia-busca-agilizar-estudios-complejo-hospitalario-caja-de-seguro-social_1_2276979.html"
+   "n": "2",
+   "t": "medios distintos los publicaron",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   }
  ]
 }

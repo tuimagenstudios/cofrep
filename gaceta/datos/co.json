@@ -2,45 +2,45 @@
  "pais": "Colombia",
  "codigo": "CO",
  "capital": "Bogotá",
- "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "rango": "Noticias del 26 al 28 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "Más de 130.000 empresas colombianas adoptaron IA en un año",
-   "texto": "El 42 % de las compañías ya la usa, según un estudio que presentó AWS.",
-   "medio": "Blu Radio",
-   "fecha": "22 de diciembre",
-   "url": "https://www.bluradio.com/tecnologia/mas-de-130-000-empresas-en-colombia-adoptaron-inteligencia-artificial-en-un-ano-el-reto-para-2027-so35",
-   "img": "maquina"
+   "titulo": "Barranquilla y el Atlántico apuntan a convertirse en polo de infraestructura para la inteligencia artificial",
+   "texto": "Tema: tecnología.",
+   "medio": "ELHERALDO.CO",
+   "fecha": "28 de diciembre",
+   "url": "https://www.elheraldo.co/atlantico/2026/12/28/barranquilla-y-el-atlantico-apuntan-a-convertirse-en-polo-de-infraestructura-para-la-inteligencia-artificial/",
+   "img": "globo"
   },
   {
-   "titulo": "Caras robadas: detectan cerca de 78.000 publicaciones de fraude con videos falsos",
-   "texto": "Usan la imagen de empresarios y figuras públicas. El conteo es de la firma Revelum.",
-   "medio": "Forbes Colombia",
-   "fecha": "27 de diciembre",
-   "url": "https://forbes.co/2026/12/27/tecnologia/el-negocio-de-robar-rostros-radiografia-del-fraude-con-ia-en-colombia/",
-   "img": "ojo"
+   "titulo": "De la IA a las ciudades inteligentes: los 10 temas de tecnología que marcaron 2026 en Colombia y el mundo",
+   "texto": "Tema: tecnología.",
+   "medio": "La FM",
+   "fecha": "28 de diciembre",
+   "url": "https://www.lafm.com.co/sociedad/de-la-ia-a-las-ciudades-inteligentes-los-10-temas-de-tecnologia-que-marcaron-2026-en-colombia-y-el-mundo-421495",
+   "img": "mundo"
   },
   {
-   "titulo": "La ley de IA tiene hasta junio para pasar su primer debate",
-   "texto": "El Proyecto 025 prohíbe algunos usos, da derechos frente a decisiones automáticas y fija multas.",
-   "medio": "enter.co",
-   "fecha": "27 de diciembre",
-   "url": "https://www.enter.co/especiales/dev/inteligencia-artificial/colombia-la-ley-de-ia-debe-pasar-su-primer-debate-antes-de-junio/",
-   "img": "ley"
+   "titulo": "Barranquilla, el próximo puerto de la inteligencia artificial",
+   "texto": "Tema: tecnología.",
+   "medio": "ELHERALDO.CO",
+   "fecha": "26 de diciembre",
+   "url": "https://www.elheraldo.co/columnas-de-opinion/2026/12/26/barranquilla-el-proximo-puerto-de-la-inteligencia-artificial/",
+   "img": "robot"
   }
  ],
  "cifras": [
   {
-   "n": "42 %",
-   "t": "de las empresas de Colombia ya usa IA",
-   "medio": "Blu Radio",
-   "url": "https://www.bluradio.com/tecnologia/mas-de-130-000-empresas-en-colombia-adoptaron-inteligencia-artificial-en-un-ano-el-reto-para-2027-so35"
+   "n": "40",
+   "t": "títulos sobre IA de Colombia encontramos en los últimos 7 días",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "78.000",
-   "t": "publicaciones de fraude con videos falsos, aproximadamente, en 2026",
-   "medio": "Forbes Colombia",
-   "url": "https://forbes.co/2026/12/27/tecnologia/el-negocio-de-robar-rostros-radiografia-del-fraude-con-ia-en-colombia/"
+   "n": "13",
+   "t": "medios distintos los publicaron",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   }
  ]
 }

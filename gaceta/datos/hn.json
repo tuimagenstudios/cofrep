@@ -2,47 +2,47 @@
  "pais": "Honduras",
  "codigo": "HN",
  "capital": "Tegucigalpa",
- "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "rango": "Noticias del 26 al 28 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "No nevó en Tegucigalpa: las fotos navideñas que circulan se hicieron con IA",
-   "texto": "Muestran cubiertos de nieve el Cristo de El Picacho y el bulevar Centroamérica.",
-   "medio": "El Heraldo",
-   "fecha": "27 de diciembre",
-   "url": "https://www.elheraldo.hn/elheraldoplus/factchecking/analisis/nieve-falsa-tegucigalpa-imagenes-inteligencia-artificial-navidad-diciembre-2026-honduras-HD33032885",
-   "img": "lupa"
+   "titulo": "Gobierno de Honduras y Oracle University lanzan 20 mil becas gratuitas en inteligencia artificial y tecnología",
+   "texto": "Tema: educación.",
+   "medio": "ABRIENDO BRECHA",
+   "fecha": "28 de diciembre",
+   "url": "https://abriendobrecha.tv/educacion/gobierno-de-honduras-y-oracle-university-lanzan-20-mil-becas-gratuitas-en-inteligencia-artificial-y-tecnologia/",
+   "img": "escuela"
   },
   {
-   "titulo": "América Latina: la IA podría sumar 5,1 % a la economía regional",
-   "texto": "Es la estimación del BID para 13 países de la región.",
-   "medio": "El Tiempo",
-   "fecha": "27 de diciembre",
-   "url": "https://www.eltiempo.com/economia/la-inteligencia-artificial-puede-sumarle-5-1-al-pib-de-america-latina-el-papel-que-puede-tener-en-incremento-de-salarios-y-de-la-economia-regional-3611296",
+   "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
+   "texto": "Tema: tecnología.",
+   "medio": "sipiapa.org",
+   "fecha": "28 de diciembre",
+   "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
    "img": "globo",
    "region": true
   },
   {
-   "titulo": "Casi nueve de cada diez universidades de la región ya usan IA",
-   "texto": "Pero solo el 26 % tiene una estrategia formal, según una encuesta a 200 instituciones de 19 países.",
-   "medio": "El Universo",
-   "fecha": "28 de diciembre",
-   "url": "https://www.eluniverso.com/estados-unidos/servicio/casi-nueve-de-cada-diez-universidades-de-america-latina-y-el-caribe-usan-inteligencia-artificial-nota/",
-   "img": "escuela",
+   "titulo": "Argentina encabeza el uso de IA Generativa en Latinoamérica",
+   "texto": "Tema: tecnología.",
+   "medio": "ebizlatam.com",
+   "fecha": "26 de diciembre",
+   "url": "https://ebizlatam.com/argentina-encabeza-el-uso-de-ia-generativa-en-latinoamerica/",
+   "img": "mundo",
    "region": true
   }
  ],
  "cifras": [
   {
-   "n": "5,1 %",
-   "t": "podría sumar la IA a la economía de América Latina, según el BID",
-   "medio": "El Tiempo",
-   "url": "https://www.eltiempo.com/economia/la-inteligencia-artificial-puede-sumarle-5-1-al-pib-de-america-latina-el-papel-que-puede-tener-en-incremento-de-salarios-y-de-la-economia-regional-3611296"
+   "n": "8",
+   "t": "títulos sobre IA nombran a América Latina esta semana",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "26 %",
-   "t": "de las universidades de la región tiene una estrategia formal de IA",
-   "medio": "El Universo",
-   "url": "https://www.eluniverso.com/estados-unidos/servicio/casi-nueve-de-cada-diez-universidades-de-america-latina-y-el-caribe-usan-inteligencia-artificial-nota/"
+   "n": "432",
+   "t": "medios en español publicaron sobre IA esta semana",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   }
  ]
 }

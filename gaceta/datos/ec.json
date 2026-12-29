@@ -2,45 +2,46 @@
  "pais": "Ecuador",
  "codigo": "EC",
  "capital": "Quito",
- "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "rango": "Noticias del 26 al 28 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "Nace un consejo de IA y pide actualizar con urgencia las carreras universitarias",
-   "texto": "Lo impulsan Hunter & Hunter, Microsoft y SmartPulse para acelerar su uso en las empresas.",
-   "medio": "Primicias",
-   "fecha": "24 de diciembre",
-   "url": "https://www.primicias.ec/ciencia-tecnologia/consejo-inteligencia-artificial-ecuador-cambios-urgentes-adopcion-138668/",
-   "img": "escuela"
-  },
-  {
-   "titulo": "La IA ya aparece en juicios y sentencias, aunque nadie la reguló",
-   "texto": "En varios casos las partes la objetaron. Especialistas piden reglas para la justicia.",
+   "titulo": "Inteligencia artificial: herramienta que se usa cada vez más en procesos y sentencias judiciales en Ecuador aunque no está regulada",
+   "texto": "Tema: leyes y justicia.",
    "medio": "El Universo",
    "fecha": "27 de diciembre",
    "url": "https://www.eluniverso.com/politica/seguridad/inteligencia-artificial-herramienta-que-se-usa-cada-vez-mas-en-procesos-y-sentencias-judiciales-en-ecuador-aunque-no-esta-regulada-nota/",
    "img": "ley"
   },
   {
-   "titulo": "Siete de cada diez encuestados usaron la IA como apoyo emocional",
-   "texto": "Es el doble del promedio mundial, según un estudio de la Universidad San Francisco de Quito.",
+   "titulo": "Siete de cada diez ecuatorianos usan IA como apoyo emocional, según estudio",
+   "texto": "Tema: investigación.",
    "medio": "Teleamazonas",
    "fecha": "26 de diciembre",
    "url": "https://www.teleamazonas.com/tendencias/salud-mental/ia-apoyo-emocional-ecuador-usfq-radar-136857/",
-   "img": "telefono"
+   "img": "ojo"
+  },
+  {
+   "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
+   "texto": "Tema: tecnología.",
+   "medio": "sipiapa.org",
+   "fecha": "28 de diciembre",
+   "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
+   "img": "globo",
+   "region": true
   }
  ],
  "cifras": [
   {
-   "n": "7 de 10",
-   "t": "ecuatorianos encuestados buscaron apoyo emocional en la IA",
-   "medio": "Teleamazonas",
-   "url": "https://www.teleamazonas.com/tendencias/salud-mental/ia-apoyo-emocional-ecuador-usfq-radar-136857/"
+   "n": "6",
+   "t": "títulos sobre IA de Ecuador encontramos en los últimos 7 días",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "70 %",
-   "t": "de los estudiantes ecuatorianos usa IA para aprender al menos una vez al mes",
-   "medio": "El Universo",
-   "url": "https://www.eluniverso.com/noticias/ecuador/70-de-estudiantes-ecuatorianos-usa-ia-para-aprender-segun-pisa-el-reto-ya-no-es-solo-ensenar-sino-adaptar-el-aprendizaje-a-cada-estudiante-nota/"
+   "n": "4",
+   "t": "medios distintos los publicaron",
+   "medio": "GDELT",
+   "url": "https://www.gdeltproject.org/"
   }
  ]
 }
