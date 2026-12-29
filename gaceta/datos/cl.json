@@ -2,8 +2,16 @@
  "pais": "Chile",
  "codigo": "CL",
  "capital": "Santiago",
- "rango": "Noticias del 21 al 23 de diciembre de 2026",
+ "rango": "Noticias del 21 al 29 de diciembre de 2026",
  "nacionales": [
+  {
+   "titulo": "Kauel, tecnológica chilena que vigila oleoductos con IA, cierra ronda para crecer en Estados Unidos",
+   "texto": "Tema: el mundo.",
+   "medio": "df.cl",
+   "fecha": "29 de diciembre",
+   "url": "https://www.df.cl/df-lab/tech-empresas/kauel-tecnologica-chilena-que-vigila-oleoductos-con-ia-cierra-ronda-para",
+   "img": "mundo"
+  },
   {
    "titulo": "Chile aprobó en el Senado su ley de IA, pero sin niveles de riesgo, usos prohibidos ni multas propias",
    "texto": "Tema: leyes y justicia.",
@@ -19,25 +27,17 @@
    "fecha": "21 de diciembre",
    "url": "https://www.latercera.com/pulso/noticia/los-planes-en-chile-de-wonderful-startup-ligada-al-uso-de-ia-en-las-empresas-y-valorada-en-us5000-millones/",
    "img": "maquina"
-  },
-  {
-   "titulo": "Chile busca su próximo equipo para Brandstorm: jóvenes competirán con IA por un viaje a París",
-   "texto": "Tema: tecnología.",
-   "medio": "Home",
-   "fecha": "22 de diciembre",
-   "url": "https://www.radioagricultura.cl/tendencias/chile-busca-su-proximo-equipo-para-brandstorm-jovenes-competiran-con-ia-por-un-viaje-a-paris_20261222/",
-   "img": "globo"
   }
  ],
  "cifras": [
   {
-   "n": "45",
+   "n": "43",
    "t": "títulos sobre IA de Chile encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "14",
+   "n": "15",
    "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

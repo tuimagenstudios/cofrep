@@ -2,7 +2,7 @@
  "automatica": true,
  "fecha": "2026-12-29",
  "fechaTexto": "Martes 29 de diciembre de 2026",
- "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "rango": "Noticias del 22 al 29 de diciembre de 2026",
  "numeroUno": {
   "titulo": "Trump no firmará la ley de chips de IA a China, pero la dejará avanzar",
   "texto": "Tema: leyes y justicia. También lo publicaron SinEmbargo MX y AlMomento.net.",
@@ -13,27 +13,27 @@
  },
  "mundo": [
   {
-   "titulo": "Ataques informáticos con IA afectan a más de 50 empresas de servicios de pago en China",
-   "texto": "Tema: seguridad. También lo publicaron Periódico Síntesis de México y NTN24.",
-   "medio": "El Universo",
-   "fecha": "27 de diciembre",
-   "url": "https://www.eluniverso.com/internacional/asia/ataques-informaticos-con-ia-afectan-a-mas-de-50-empresas-de-servicios-de-pago-en-china-nota/",
+   "titulo": "Google reconoce haber sido víctima de un ciberataque que robó código de sus principales modelos de IA",
+   "texto": "Tema: seguridad. También lo publicaron El Economista y EXPANSION.",
+   "medio": "El Mundo",
+   "fecha": "29 de diciembre",
+   "url": "https://www.elmundo.es/economia/empresas/2026/12/29/6b33e27efdddff8d2a8b4597.html",
    "img": "escudo"
   },
   {
-   "titulo": "Google frena a Gemini para no reventar el cifrado",
-   "texto": "Tema: tecnología. También lo publicó Teknófilo.",
-   "medio": "xataka.com",
-   "fecha": "28 de diciembre",
-   "url": "https://www.xataka.com/robotica-e-ia/google-frena-a-gemini-para-no-reventar-cifrado",
+   "titulo": "Anthropic retira el módulo oculto de Claude para ordenador tras las acusaciones de software espía",
+   "texto": "Tema: tecnología. También lo publicaron El Mundo y WWWhat's new.",
+   "medio": "Diario ABC",
+   "fecha": "29 de diciembre",
+   "url": "https://www.abc.es/tecnologia/anthropic-retira-modulo-oculto-claude-ordenador-tras-20261229120311-nt.html",
    "img": "globo"
   },
   {
-   "titulo": "Anthropic retira de Claude un módulo oculto que examinaba el ordenador de algunos usuarios",
-   "texto": "Tema: tecnología. También lo publicó La Razón.",
-   "medio": "Teknófilo",
+   "titulo": "Google frena a Gemini para no reventar el cifrado",
+   "texto": "Tema: tecnología. También lo publicaron Teknófilo y Gizmodo en Español.",
+   "medio": "xataka.com",
    "fecha": "28 de diciembre",
-   "url": "https://www.teknofilo.com/claude-desktop-umber-finch-privacidad-actualizacion/",
+   "url": "https://www.xataka.com/robotica-e-ia/google-frena-a-gemini-para-no-reventar-cifrado",
    "img": "mundo"
   }
  ],
@@ -55,12 +55,12 @@
    "img": "globo"
   },
   {
-   "titulo": "Google anuncia Gemini Helium, su nuevo modelo de IA con mejoras para cargas intensas de trabajo y subagentes",
-   "texto": "Tema: trabajo y empresas. También lo publicaron TECNOPASIÓN.com y europapress.es.",
-   "medio": "El Mundo",
-   "fecha": "21 de diciembre",
-   "url": "https://www.elmundo.es/tecnologia/innovacion/2026/12/21/6b290475e4d4d811358b4583.html",
-   "img": "maquina"
+   "titulo": "OpenAI lanza GPT-6.2 Cyber con mejoras para detectar exploits, corregir errores y evaluar parches",
+   "texto": "Tema: tecnología. También lo publicó europapress.es.",
+   "medio": "notimerica.com",
+   "fecha": "22 de diciembre",
+   "url": "https://www.notimerica.com/ciencia-tecnologia/noticia-openai-lanza-gpt-62-cyber-mejoras-detectar-exploits-corregir-errores-evaluar-parches-20261222115008.html",
+   "img": "mundo"
   }
  ],
  "herramienta": {
@@ -88,7 +88,7 @@
  },
  "cifras": [
   {
-   "n": "1896",
+   "n": "1820",
    "t": "títulos sobre IA en español encontramos esta semana",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

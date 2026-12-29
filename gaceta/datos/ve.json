@@ -2,8 +2,16 @@
  "pais": "Venezuela",
  "codigo": "VE",
  "capital": "Caracas",
- "rango": "Noticias del 22 al 28 de diciembre de 2026",
+ "rango": "Noticias del 22 al 29 de diciembre de 2026",
  "nacionales": [
+  {
+   "titulo": "José Ignacio Guarino: Venezuela debe «montarse en la ola» de la inteligencia artificial",
+   "texto": "Tema: tecnología.",
+   "medio": "Finanzas Digital",
+   "fecha": "29 de diciembre",
+   "url": "https://finanzasdigital.com/jose-ignacio-guarino-venezuela-debe-montarse-en-la-ola-de-la-inteligencia-artificial/",
+   "img": "globo"
+  },
   {
    "titulo": "Venezolanos buscan construir el futuro financiero del país con IA",
    "texto": "Tema: trabajo y empresas.",
@@ -18,28 +26,19 @@
    "medio": "sipiapa.org",
    "fecha": "28 de diciembre",
    "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
-   "img": "globo",
-   "region": true
-  },
-  {
-   "titulo": "Argentina encabeza el uso de IA Generativa en Latinoamérica",
-   "texto": "Tema: tecnología.",
-   "medio": "ebizlatam.com",
-   "fecha": "26 de diciembre",
-   "url": "https://ebizlatam.com/argentina-encabeza-el-uso-de-ia-generativa-en-latinoamerica/",
    "img": "mundo",
    "region": true
   }
  ],
  "cifras": [
   {
-   "n": "15",
+   "n": "12",
    "t": "títulos sobre IA de Venezuela encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "7",
+   "n": "6",
    "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

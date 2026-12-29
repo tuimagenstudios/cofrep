@@ -5,39 +5,39 @@
  "rango": "Noticias del 27 al 29 de diciembre de 2026",
  "nacionales": [
   {
+   "titulo": "Protección de Datos admite que no puede prohibir en España la venta de las gafas con inteligencia artificial y cámaras",
+   "texto": "Tema: tecnología. También lo publicaron El Diario Vasco y Hoy.",
+   "medio": "El Comercio: Diario de Asturias",
+   "fecha": "29 de diciembre",
+   "url": "https://www.elcomercio.es/tecnologia/proteccion-datos-admite-puede-prohibir-espana-venta-20261229122625-ntrc.html",
+   "img": "globo"
+  },
+  {
    "titulo": "La CEO de Afflelou España lo avisa: el coste de un agente de IA ya supera al de contratar a una persona",
    "texto": "Tema: tecnología. También lo publicó xataka.com.",
    "medio": "Qué!",
    "fecha": "27 de diciembre",
    "url": "https://www.que.es/2026/12/27/coste-agente-ia-supera-contratar-persona/",
-   "img": "globo"
-  },
-  {
-   "titulo": "Lo que el sector 'tech' español pide a PP y Vox: no es tanto la IA como lo que vendrá después",
-   "texto": "Tema: tecnología.",
-   "medio": "elconfidencial.com",
-   "fecha": "29 de diciembre",
-   "url": "https://www.elconfidencial.com/empresas/2026-12-29/mas-alla-ia-tecnologicas-computacion-cuantica-espacio_4494901/",
    "img": "mundo"
   },
   {
-   "titulo": "La IA ya detecta fracturas en Galicia en 180 segundos: «Nunca podrá prescindir del médico»",
-   "texto": "Tema: salud.",
-   "medio": "La Voz de Galicia",
+   "titulo": "Madrid tiene un plan de 878 millones de euros para digitalizar su Administración: más IA, menos papeleo y un escudo contra ciberataques",
+   "texto": "Tema: seguridad.",
+   "medio": "xataka.com",
    "fecha": "29 de diciembre",
-   "url": "https://www.lavozdegalicia.es:443/noticia/lavozdelasalud/botiquin/2026/12/28/ia-detecta-fracturas-galicia-180-segundos-nunca-podra-prescindir-medico/00031798479018756303389.htm",
-   "img": "salud"
+   "url": "https://www.xataka.com/seguridad/madrid-tiene-plan-878-millones-euros-para-digitalizar-su-administracion-ia-papeleo-escudo-ciberataques",
+   "img": "escudo"
   }
  ],
  "cifras": [
   {
-   "n": "352",
+   "n": "332",
    "t": "títulos sobre IA de España encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "66",
+   "n": "63",
    "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

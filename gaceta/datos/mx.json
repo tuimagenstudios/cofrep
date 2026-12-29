@@ -2,7 +2,7 @@
  "pais": "México",
  "codigo": "MX",
  "capital": "Ciudad de México",
- "rango": "Noticias del 28 de diciembre de 2026",
+ "rango": "Noticias del 28 al 29 de diciembre de 2026",
  "nacionales": [
   {
    "titulo": "Investigadores mexicanos prueban IA para analizar 10,000 mastografías en una computadora portátil",
@@ -13,25 +13,25 @@
    "img": "ojo"
   },
   {
+   "titulo": "IA en las empresas mexicanas: falta capacitación para aprovecharla",
+   "texto": "Tema: educación.",
+   "medio": "El Financiero",
+   "fecha": "29 de diciembre",
+   "url": "https://www.elfinanciero.com.mx/opinion/eugenio-gomez/2026/12/29/ia-en-las-empresas-mexicanas-falta-capacitacion-para-aprovecharla/",
+   "img": "escuela"
+  },
+  {
    "titulo": "Delegar el pensamiento a la IA puede debilitar habilidades cognitivas: Académica UNAM",
    "texto": "Tema: tecnología.",
    "medio": "Excélsior",
    "fecha": "28 de diciembre",
    "url": "https://www.excelsior.com.mx/nacional/delegar-pensamiento-ia-debilita-habilidades-cognitivas-unam",
    "img": "globo"
-  },
-  {
-   "titulo": "De Sheinbaum a la BBC, la IA fabrica una realidad paralela sobre Cuba",
-   "texto": "Tema: tecnología.",
-   "medio": "Expansión",
-   "fecha": "28 de diciembre",
-   "url": "https://expansion.mx/tecnologia/2026/12/28/inteligencia-artificial-deepfakes-noticias-falsas-cuba",
-   "img": "mundo"
   }
  ],
  "cifras": [
   {
-   "n": "193",
+   "n": "194",
    "t": "títulos sobre IA de México encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

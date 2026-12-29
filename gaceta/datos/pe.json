@@ -2,36 +2,36 @@
  "pais": "Perú",
  "codigo": "PE",
  "capital": "Lima",
- "rango": "Noticias del 23 al 28 de diciembre de 2026",
+ "rango": "Noticias del 29 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "Banco peruano tuvo que apagar canales digitales dos días por ciberataque con IA",
-   "texto": "Tema: seguridad. También lo publicaron GlobalMedia y planoinformativo.com.",
-   "medio": "El Universo",
-   "fecha": "23 de diciembre",
-   "url": "https://www.eluniverso.com/internacional/latinoamerica/banco-peruano-tuvo-que-apagar-canales-digitales-dos-dias-por-ciberataque-con-ia-nota/",
-   "img": "escudo"
+   "titulo": "Cómo utilizar inteligencia artificial para crear un negocio por Internet en Perú",
+   "texto": "Tema: trabajo y empresas.",
+   "medio": "Inteligencia artificial",
+   "fecha": "29 de diciembre",
+   "url": "https://radionacional.com.pe/como-utilizar-inteligencia-artificial-para-crear-un-negocio-por-internet-en-peru/",
+   "img": "maquina"
   },
   {
-   "titulo": "Una televisión peruana modifica 'El Grinch' y otras películas para introducir anuncios de mayonesa hechos con inteligencia artificial",
+   "titulo": "Cómo ganar dinero con inteligencia artificial desde casa en Perú",
    "texto": "Tema: tecnología.",
-   "medio": "20minutos.es",
-   "fecha": "28 de diciembre",
-   "url": "https://www.20minutos.es/television/una-television-peruana-modifica-grinch-otras-peliculas-para-introducir-anuncios-mayonesa-hechos-con-inteligencia-artificial_7078339_0.html",
+   "medio": "Inteligencia artificial",
+   "fecha": "29 de diciembre",
+   "url": "https://radionacional.com.pe/como-ganar-dinero-con-inteligencia-artificial-desde-casa-en-peru/",
    "img": "globo"
   },
   {
-   "titulo": "Un estudio de tres universidades comprueba que médicos validan datos con fallos de la IA",
-   "texto": "Tema: salud.",
-   "medio": "cronicaviva.com.pe",
-   "fecha": "23 de diciembre",
-   "url": "https://www.cronicaviva.com.pe/estudio-ugr-pais-vasco-deusto-medicos-validan-fallos-ia/",
-   "img": "salud"
+   "titulo": "Profesiones relacionadas con inteligencia artificial que tendrán mayor demanda en Perú",
+   "texto": "Tema: leyes y justicia.",
+   "medio": "Inteligencia artificial",
+   "fecha": "29 de diciembre",
+   "url": "https://radionacional.com.pe/profesiones-relacionadas-con-inteligencia-artificial-que-tendran-mayor-demanda-en-peru/",
+   "img": "ley"
   }
  ],
  "cifras": [
   {
-   "n": "52",
+   "n": "61",
    "t": "títulos sobre IA de Perú encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
