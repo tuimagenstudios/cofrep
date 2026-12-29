@@ -22,7 +22,7 @@
 
   <title>La Gaceta Artificial · Noticias de IA de tu país</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23efe6d2'/%3E%3Ctext x='32' y='47' font-family='Georgia,serif' font-size='46' font-weight='900' text-anchor='middle' fill='%237a1f16'%3EG%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="estilos.css?v=5cbf0380">
 </head>
 <body>
   <div id="fondo" class="fondo" aria-hidden="true"></div>
@@ -190,7 +190,14 @@
   </dialog>
 
   <audio id="musica" src="musica-1906.mp3" loop preload="none"></audio>
-  <button type="button" id="boton-musica" class="boton-musica" aria-pressed="false"><span aria-hidden="true">♪</span> <span id="musica-texto">Poner música</span></button>
+  <div id="caja-musica" class="caja-musica" role="group" aria-label="Música">
+    <div id="musica-volumen" class="musica-volumen" hidden>
+      <button type="button" id="musica-bajar" class="boton-musica" aria-label="Bajar el volumen">−</button>
+      <span id="musica-nivel" class="musica-nivel" role="status"></span>
+      <button type="button" id="musica-subir" class="boton-musica" aria-label="Subir el volumen">+</button>
+    </div>
+    <button type="button" id="boton-musica" class="boton-musica" aria-pressed="false"><span aria-hidden="true">♪</span> <span id="musica-texto">Poner música</span></button>
+  </div>
 
   <footer class="pie-sitio">
     <a href="https://tuimagenstudios.com/">© 2026 Derechos reservados · <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJUdWltYWdlbnN0dWRpb3MiPg0KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMiIgZmlsbD0iIzA1MDkxYSIvPg0KICA8cGF0aCBkPSJNMTUgMTdoMzF2OWgtOXYxM2MwIDgtNiAxNC0xNCAxNFM5IDQ3IDkgMzlWMjdoOXYxMmMwIDMgMiA2IDUgNnM1LTMgNS02VjI2SDE1eiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDBlMGZmIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPg0KICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjQzIiByPSI0LjgiIGZpbGw9IiMwMGUwZmYiLz4NCiAgPHBhdGggZD0iTTQzIDE4aDZ2NmgtNnptNyA5aDV2NWgtNXptLTEwIDdoNXY1aC01em04IDdoN3Y3aC03eiIgZmlsbD0iIzAwZTBmZiIvPg0KICA8cGF0aCBkPSJNMTUgMTdoMzF2OWgtOXYxM2MwIDgtNiAxNC0xNCAxNFM5IDQ3IDkgMzlWMjdoOXYxMmMwIDMgMiA2IDUgNnM1LTMgNS02VjI2SDE1eiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjRmMmZmIiBzdHJva2Utd2lkdGg9IjEiIG9wYWNpdHk9Ii44Ii8+DQo8L3N2Zz4NCg==" alt="" width="18" height="18" style="width:18px;height:18px;border-radius:4px;display:inline-block;vertical-align:middle;margin:0"> TuimagenStudios · COFREP</a>
@@ -199,6 +206,6 @@
     <p class="pie-chico">Música: «Maple Leaf Rag», de Scott Joplin, por la United States Marine Band. <a href="https://commons.wikimedia.org/wiki/File:1906_-_Scott_Joplin%27s_Maple_Leaf_Rag_(1899)_played_by_the_United_States_Marine_Band.ogg" target="_blank" rel="noopener">Grabación de 1906</a>, dominio público.</p>
   </footer>
 
-  <script src="gaceta.js" defer></script>
+  <script src="gaceta.js?v=71eaf986" defer></script>
 </body>
 </html>

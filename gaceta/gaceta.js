@@ -993,16 +993,53 @@ function conectarBotones() {
 function iniciarMusica() {
   const audio = porId('musica');
   const boton = porId('boton-musica');
+  const caja = porId('caja-musica') || boton;
   let quiere = true;
   try { quiere = localStorage.getItem('gaceta-musica') !== 'no'; } catch { /* sin memoria: arranca con música */ }
-  audio.volume = .4;
+
+  /* Volumen de 1 a 10. El iPhone no deja cambiar audio.volume: ahí se baja con Web Audio. */
+  const TOPE = 10;
+  let nivel = 4;
+  try { const n = Number(localStorage.getItem('gaceta-volumen')); if (n >= 1 && n <= TOPE) nivel = Math.round(n); } catch { /* queda el de fábrica */ }
+  audio.volume = .5;
+  const esIphone = audio.volume !== .5 || /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let contexto = null, ganancia = null;
+  const aplicarVolumen = () => {
+    const fuerza = (nivel / TOPE) ** 2;
+    if (ganancia) ganancia.gain.value = fuerza; else audio.volume = fuerza;
+    if (!porId('musica-nivel')) return;
+    porId('musica-nivel').textContent = `${nivel}/${TOPE}`;
+    porId('musica-bajar').setAttribute('aria-disabled', String(nivel === 1));
+    porId('musica-subir').setAttribute('aria-disabled', String(nivel === TOPE));
+  };
+  const prepararIphone = () => {
+    const Contexto = window.AudioContext || window.webkitAudioContext;
+    if (!esIphone || !Contexto) return;
+    if (!contexto) {
+      contexto = new Contexto();
+      ganancia = contexto.createGain();
+      contexto.createMediaElementSource(audio).connect(ganancia).connect(contexto.destination);
+      audio.volume = 1;
+      aplicarVolumen();
+    }
+    contexto.resume().catch(() => {});
+  };
+  const mover = paso => {
+    nivel = Math.min(TOPE, Math.max(1, nivel + paso));
+    aplicarVolumen();
+    try { localStorage.setItem('gaceta-volumen', String(nivel)); } catch { /* no se recuerda */ }
+  };
+  porId('musica-bajar')?.addEventListener('click', () => mover(-1));
+  porId('musica-subir')?.addEventListener('click', () => mover(1));
+  aplicarVolumen();
 
   const pintar = () => {
     boton.setAttribute('aria-pressed', String(!audio.paused));
-    porId('musica-texto').textContent = audio.paused ? 'Poner música' : 'Quitar música';
+    porId('musica-texto').innerHTML = `${audio.paused ? 'Poner' : 'Quitar'}<span class="musica-palabra"> música</span>`;
+    if (porId('musica-volumen')) porId('musica-volumen').hidden = audio.paused;
   };
-  const sonar = () => audio.play().then(soltar).catch(() => {});
-  const primerToque = evento => { if (!boton.contains(evento.target)) sonar(); };
+  const sonar = () => { prepararIphone(); return audio.play().then(soltar).catch(() => {}); };
+  const primerToque = evento => { if (!caja.contains(evento.target)) sonar(); };
   function soltar() {
     document.removeEventListener('click', primerToque, true);
     document.removeEventListener('keydown', primerToque, true);
@@ -1025,7 +1062,7 @@ function iniciarMusica() {
   if (!quiere) return;
   document.addEventListener('click', primerToque, true);
   document.addEventListener('keydown', primerToque, true);
-  sonar();
+  if (!esIphone) sonar(); /* el iPhone exige un toque antes */
 }
 
 async function iniciar() {
