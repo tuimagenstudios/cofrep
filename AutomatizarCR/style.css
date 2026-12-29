@@ -123,6 +123,12 @@ h1 { margin: 6px 0 9px; font-size: clamp(2rem,4.6vw,3.8rem); line-height: 1.06; 
 #visits li { border-top: 1px solid var(--line); padding: 8px 0; display: flex; justify-content: space-between; gap: 10px; }
 dialog { color: var(--ink); width: min(460px,calc(100% - 28px)); }
 dialog::backdrop { background: var(--veil); }
+#push-controls button { flex: 1 1 130px; }
+#push-controls #push-toggle[data-copy="pushEnable"] {
+  background: var(--accent); color: var(--on-accent); font-weight: 700;
+}
+#push-status, #phone-link-state, #alert-empty { margin: 10px 0; }
+#push-status[data-copy="pushRenew"] { font-weight: 700; color: var(--ink); }
 #krispy-form input, #krispy-code-output {
   display: block; width: 100%; margin: 8px 0; padding: 10px;
   background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px;
@@ -135,7 +141,6 @@ dialog::backdrop { background: var(--veil); }
 .alert-list time { display: block; font-size: .85rem; margin-bottom: 4px; }
 .alert-list .button { margin: 8px 8px 0 0; }
 #push-controls { margin-top: 16px; }
-#push-status { margin-top: 8px; }
 @media (max-width: 630px) {
   .masthead { padding: 8px 12px; gap: 8px; flex-wrap: wrap; }
   .top-actions { display: contents; }

@@ -85,7 +85,7 @@ async function startPushControls(ready, api, remote) {
   const tokenKey = "coffee-republic-review-push-device";
   let token = null;
   let enabled = false;
-  let expired = false;
+  let renewOnActivation = false;
 
   function setText(element, key) {
     element.dataset.copy = key;
@@ -142,6 +142,7 @@ async function startPushControls(ready, api, remote) {
       if (remote) token = localStorage.getItem(tokenKey);
       if ((!remote || token) && subscription && Notification.permission === "granted") {
         await saveSubscription();
+        renewOnActivation = false;
         enabled = true;
       }
       showState();
@@ -151,7 +152,7 @@ async function startPushControls(ready, api, remote) {
     } catch (error) {
       // A temporary failure must not discard an existing subscription or device link.
       if (error === 409 || error === 410) {
-        expired = error === 410;
+        renewOnActivation = true;
         showState();
         toggle.disabled = false;
         setText(status, "pushRenew");
@@ -171,7 +172,7 @@ async function startPushControls(ready, api, remote) {
     setText(status, "pushWorking");
     try { await action(); } catch (error) {
       if (error === 410 || error === 409) {
-        expired = error === 410;
+        renewOnActivation = true;
         enabled = false;
         setText(status, "pushRenew");
       } else setText(status, error === 429 ? "pushRate" : "pushFailed");
@@ -194,12 +195,12 @@ async function startPushControls(ready, api, remote) {
       }
       const base64 = publicKey.replace(/-/g, "+").replace(/_/g, "/");
       const applicationServerKey = Uint8Array.from(atob(base64), char => char.charCodeAt(0));
-      if (expired && subscription) {
+      if (renewOnActivation && subscription) {
         await subscription.unsubscribe();
         subscription = null;
       }
       subscription = subscription || await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
-      expired = false;
+      renewOnActivation = false;
       await saveSubscription();
       enabled = true;
       setText(status, "pushReady");
