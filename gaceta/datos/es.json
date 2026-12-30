@@ -2,42 +2,42 @@
  "pais": "España",
  "codigo": "ES",
  "capital": "Madrid",
- "rango": "Noticias del 27 al 29 de diciembre de 2026",
+ "rango": "Noticias del 29 al 30 de diciembre de 2026",
  "nacionales": [
+  {
+   "titulo": "España oficializa su candidatura para acoger la gigafactoría de IA",
+   "texto": "Tema: tecnología. También lo publicaron Diari de Tarragona y 20minutos.es.",
+   "medio": "El Observador",
+   "fecha": "30 de diciembre",
+   "url": "https://www.elobservador.com.uy/espana/empresas-y-negocios/espana-oficializa-su-candidatura-acoger-la-gigafactoria-ia-n6068684",
+   "img": "globo"
+  },
   {
    "titulo": "Protección de Datos admite que no puede prohibir en España la venta de las gafas con inteligencia artificial y cámaras",
    "texto": "Tema: tecnología. También lo publicaron El Diario Vasco y Hoy.",
    "medio": "El Comercio: Diario de Asturias",
    "fecha": "29 de diciembre",
    "url": "https://www.elcomercio.es/tecnologia/proteccion-datos-admite-puede-prohibir-espana-venta-20261229122625-ntrc.html",
-   "img": "globo"
-  },
-  {
-   "titulo": "La CEO de Afflelou España lo avisa: el coste de un agente de IA ya supera al de contratar a una persona",
-   "texto": "Tema: tecnología. También lo publicó xataka.com.",
-   "medio": "Qué!",
-   "fecha": "27 de diciembre",
-   "url": "https://www.que.es/2026/12/27/coste-agente-ia-supera-contratar-persona/",
    "img": "mundo"
   },
   {
-   "titulo": "Madrid tiene un plan de 878 millones de euros para digitalizar su Administración: más IA, menos papeleo y un escudo contra ciberataques",
-   "texto": "Tema: seguridad.",
-   "medio": "xataka.com",
-   "fecha": "29 de diciembre",
-   "url": "https://www.xataka.com/seguridad/madrid-tiene-plan-878-millones-euros-para-digitalizar-su-administracion-ia-papeleo-escudo-ciberataques",
-   "img": "escudo"
+   "titulo": "Móra la Nova aspira a convertirse en el gran centro de IA de España",
+   "texto": "Tema: tecnología. También lo publicaron Diario de Jerez y Diario de Sevilla.",
+   "medio": "Huelva Información",
+   "fecha": "30 de diciembre",
+   "url": "https://www.huelvainformacion.es/tecnologia/mora-nova-aspira-convertirse-gran_0_2008845938.html",
+   "img": "robot"
   }
  ],
  "cifras": [
   {
-   "n": "332",
+   "n": "385",
    "t": "títulos sobre IA de España encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "63",
+   "n": "68",
    "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

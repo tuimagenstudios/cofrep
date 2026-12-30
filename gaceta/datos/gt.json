@@ -2,15 +2,23 @@
  "pais": "Guatemala",
  "codigo": "GT",
  "capital": "Ciudad de Guatemala",
- "rango": "Noticias del 24 al 28 de diciembre de 2026",
+ "rango": "Noticias del 26 al 29 de diciembre de 2026",
  "nacionales": [
+  {
+   "titulo": "La IA recomienda tres destinos de Guatemala para viajar en fin de año",
+   "texto": "Tema: tecnología.",
+   "medio": "Emisoras Unidas",
+   "fecha": "29 de diciembre",
+   "url": "https://emisorasunidas.com/nacional/2026/12/29/la-ia-recomienda-tres-destinos-de-guatemala-para-viajar-en-fin-de-ano/",
+   "img": "globo"
+  },
   {
    "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
    "texto": "Tema: tecnología.",
    "medio": "sipiapa.org",
    "fecha": "28 de diciembre",
    "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
-   "img": "globo",
+   "img": "mundo",
    "region": true
   },
   {
@@ -19,29 +27,20 @@
    "medio": "ebizlatam.com",
    "fecha": "26 de diciembre",
    "url": "https://ebizlatam.com/argentina-encabeza-el-uso-de-ia-generativa-en-latinoamerica/",
-   "img": "mundo",
-   "region": true
-  },
-  {
-   "titulo": "México supera el promedio latinoamericano en capacitación en IA",
-   "texto": "Tema: educación.",
-   "medio": "El Sol de Nayarit",
-   "fecha": "24 de diciembre",
-   "url": "https://elsoldenayarit.mx/tecnologia/mexico-supera-el-promedio-latinoamericano-en-capacitacion-en-ia",
-   "img": "escuela",
+   "img": "robot",
    "region": true
   }
  ],
  "cifras": [
   {
    "n": "6",
-   "t": "títulos sobre IA nombran a América Latina esta semana",
+   "t": "títulos sobre IA de Guatemala encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "427",
-   "t": "medios en español publicaron sobre IA esta semana",
+   "n": "3",
+   "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   }

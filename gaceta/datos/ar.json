@@ -2,15 +2,23 @@
  "pais": "Argentina",
  "codigo": "AR",
  "capital": "Buenos Aires",
- "rango": "Noticias del 28 al 29 de diciembre de 2026",
+ "rango": "Noticias del 29 al 30 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "La Provincia lanzó un nuevo chatbot de WhatsApp: cómo funciona y qué trámites permite realizar",
-   "texto": "Tema: celulares y aplicaciones. También lo publicó Diario Cuatro Vientos.",
-   "medio": "El Eco",
-   "fecha": "28 de diciembre",
-   "url": "https://www.eleco.com.ar/provincia/la-provincia-lanzo-un-nuevo-chatbot-de-whatsapp-como-funciona-y-que-tramites-permite-realizar",
+   "titulo": "La Provincia de Buenos Aires lanzó BONA, un chatbot que reúne 12 áreas del Estado en WhatsApp",
+   "texto": "Tema: celulares y aplicaciones. También lo publicaron Diario Cuatro Vientos y El Eco.",
+   "medio": "Canal-AR",
+   "fecha": "29 de diciembre",
+   "url": "https://www.canal-ar.com.ar/34785-La-Provincia-de-Buenos-Aires-lanzo-BONA-un-chatbot-que-reune-12-areas-del-Estado-en-WhatsApp.html",
    "img": "telefono"
+  },
+  {
+   "titulo": "Argentina y los millones por la IA",
+   "texto": "Tema: tecnología. También lo publicó ebizlatam.com.",
+   "medio": "perfil.com",
+   "fecha": "30 de diciembre",
+   "url": "https://www.perfil.com/ciencia-y-tecnologia/argentina-y-los-millones-por-la-ia-a1T6X1d5cv5y",
+   "img": "globo"
   },
   {
    "titulo": "Papelón de Javier Milei: compartió una canción hecha con IA y lo fulminaron",
@@ -18,26 +26,18 @@
    "medio": "Urgente24",
    "fecha": "29 de diciembre",
    "url": "https://urgente24.com/medios/papelon-javier-milei-compartio-una-cancion-hecha-ia-y-lo-fulminaron-n639393",
-   "img": "globo"
-  },
-  {
-   "titulo": "Clúster argentino avanza en un memorando con universidades chinas para trabajar con inteligencia artificial",
-   "texto": "Tema: educación.",
-   "medio": "perfil.com",
-   "fecha": "29 de diciembre",
-   "url": "https://www.perfil.com/politica/cluster-argentino-avanza-en-un-memorando-con-universidades-chinas-para-trabajar-con-inteligencia-artificial-a50-aU1k05d2bWCW",
-   "img": "escuela"
+   "img": "mundo"
   }
  ],
  "cifras": [
   {
-   "n": "138",
+   "n": "153",
    "t": "títulos sobre IA de Argentina encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "47",
+   "n": "46",
    "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

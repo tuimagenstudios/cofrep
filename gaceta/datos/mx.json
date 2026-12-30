@@ -13,31 +13,31 @@
    "img": "ojo"
   },
   {
+   "titulo": "No hay motivo para entrar en pánico: AI sobre mexicanos en Cuba",
+   "texto": "Tema: tecnología.",
+   "medio": "Pulso Diario San Luis",
+   "fecha": "29 de diciembre",
+   "url": "https://pulsoslp.com.mx/slp/alerta-de-amnistia-internacional-mexico-por-conflicto-en-cuba/2123720",
+   "img": "globo"
+  },
+  {
    "titulo": "IA en las empresas mexicanas: falta capacitación para aprovecharla",
    "texto": "Tema: educación.",
    "medio": "El Financiero",
    "fecha": "29 de diciembre",
    "url": "https://www.elfinanciero.com.mx/opinion/eugenio-gomez/2026/12/29/ia-en-las-empresas-mexicanas-falta-capacitacion-para-aprovecharla/",
    "img": "escuela"
-  },
-  {
-   "titulo": "Delegar el pensamiento a la IA puede debilitar habilidades cognitivas: Académica UNAM",
-   "texto": "Tema: tecnología.",
-   "medio": "Excélsior",
-   "fecha": "28 de diciembre",
-   "url": "https://www.excelsior.com.mx/nacional/delegar-pensamiento-ia-debilita-habilidades-cognitivas-unam",
-   "img": "globo"
   }
  ],
  "cifras": [
   {
-   "n": "194",
+   "n": "214",
    "t": "títulos sobre IA de México encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "60",
+   "n": "59",
    "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

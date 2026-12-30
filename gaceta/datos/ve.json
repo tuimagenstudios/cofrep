@@ -5,6 +5,14 @@
  "rango": "Noticias del 22 al 29 de diciembre de 2026",
  "nacionales": [
   {
+   "titulo": "Desinformación en Venezuela 2026: IA, política y captura de Maduro",
+   "texto": "Tema: educación.",
+   "medio": "EntornoInteligente.com",
+   "fecha": "29 de diciembre",
+   "url": "https://www.entornointeligente.com/desinformacion-en-venezuela-2026-ia-politica-y-captura-de-maduro/",
+   "img": "escuela"
+  },
+  {
    "titulo": "José Ignacio Guarino: Venezuela debe «montarse en la ola» de la inteligencia artificial",
    "texto": "Tema: tecnología.",
    "medio": "Finanzas Digital",
@@ -19,26 +27,17 @@
    "fecha": "22 de diciembre",
    "url": "https://inversorlatam.com/venezolanos-buscan-construir-el-futuro-financiero-del-pais-con-ia/",
    "img": "maquina"
-  },
-  {
-   "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
-   "texto": "Tema: tecnología.",
-   "medio": "sipiapa.org",
-   "fecha": "28 de diciembre",
-   "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
-   "img": "mundo",
-   "region": true
   }
  ],
  "cifras": [
   {
-   "n": "12",
+   "n": "17",
    "t": "títulos sobre IA de Venezuela encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "6",
+   "n": "7",
    "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

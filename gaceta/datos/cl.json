@@ -2,8 +2,16 @@
  "pais": "Chile",
  "codigo": "CL",
  "capital": "Santiago",
- "rango": "Noticias del 21 al 29 de diciembre de 2026",
+ "rango": "Noticias del 23 al 29 de diciembre de 2026",
  "nacionales": [
+  {
+   "titulo": "IA estimó la fecha de parto con menos error que el método clínico en estudio chileno",
+   "texto": "Tema: salud.",
+   "medio": "Ensegundos.do",
+   "fecha": "29 de diciembre",
+   "url": "https://ensegundos.do/2026/12/29/ia-estimo-la-fecha-de-parto-con-menos-error-que-el-metodo-clinico-en-estudio-chileno-cf1f6dbbe6a68f04/",
+   "img": "salud"
+  },
   {
    "titulo": "Kauel, tecnológica chilena que vigila oleoductos con IA, cierra ronda para crecer en Estados Unidos",
    "texto": "Tema: el mundo.",
@@ -19,25 +27,17 @@
    "fecha": "23 de diciembre",
    "url": "https://www.infobae.com/tecno/2026/12/23/chile-aprobo-en-el-senado-su-ley-de-ia-pero-sin-niveles-de-riesgo-usos-prohibidos-ni-multas-propias/",
    "img": "ley"
-  },
-  {
-   "titulo": "Los planes en Chile de Wonderful, startup ligada al uso de IA en las empresas y valorada en US$5.000 millones",
-   "texto": "Tema: trabajo y empresas.",
-   "medio": "La Tercera",
-   "fecha": "21 de diciembre",
-   "url": "https://www.latercera.com/pulso/noticia/los-planes-en-chile-de-wonderful-startup-ligada-al-uso-de-ia-en-las-empresas-y-valorada-en-us5000-millones/",
-   "img": "maquina"
   }
  ],
  "cifras": [
   {
-   "n": "43",
+   "n": "58",
    "t": "títulos sobre IA de Chile encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "15",
+   "n": "17",
    "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

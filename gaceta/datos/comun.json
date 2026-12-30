@@ -1,24 +1,32 @@
 {
  "automatica": true,
- "fecha": "2026-12-29",
- "fechaTexto": "Martes 29 de diciembre de 2026",
- "rango": "Noticias del 22 al 29 de diciembre de 2026",
+ "fecha": "2026-12-30",
+ "fechaTexto": "Miércoles 30 de diciembre de 2026",
+ "rango": "Noticias del 22 al 30 de diciembre de 2026",
  "numeroUno": {
-  "titulo": "Trump no firmará la ley de chips de IA a China, pero la dejará avanzar",
-  "texto": "Tema: leyes y justicia. También lo publicaron SinEmbargo MX y AlMomento.net.",
-  "medio": "El Tiempo Latino",
-  "fecha": "28 de diciembre",
-  "url": "https://eltiempolatino.com/2026/12/28/tecnologia/trump-no-firmara-ley-chips-ia-china-export-controls-modernization-act/",
-  "img": "ley"
+  "titulo": "Google asegura que un hacker ha robado código de dos modelos Gemini de IA",
+  "texto": "Tema: seguridad. También lo publicaron El Economista y EXPANSION.",
+  "medio": "euronews",
+  "fecha": "30 de diciembre",
+  "url": "https://es.euronews.com/2026/12/30/google-asegura-que-un-hacker-ha-robado-codigo-de-dos-modelos-gemini-de-ia",
+  "img": "escudo"
  },
  "mundo": [
   {
-   "titulo": "Google reconoce haber sido víctima de un ciberataque que robó código de sus principales modelos de IA",
-   "texto": "Tema: seguridad. También lo publicaron El Economista y EXPANSION.",
-   "medio": "El Mundo",
+   "titulo": "De Musk a Zuckerberg: quiénes son los CEO citados por el Congreso de EE. UU. debido a la seguridad de la IA",
+   "texto": "Tema: leyes y justicia. También lo publicaron larepublica.pe y Vozpopuli.",
+   "medio": "infobae",
    "fecha": "29 de diciembre",
-   "url": "https://www.elmundo.es/economia/empresas/2026/12/29/6b33e27efdddff8d2a8b4597.html",
-   "img": "escudo"
+   "url": "https://www.infobae.com/tecno/2026/12/29/de-musk-a-zuckerberg-quienes-son-los-ceo-citados-por-el-congreso-de-ee-uu-debido-a-la-seguridad-de-la-ia/",
+   "img": "ley"
+  },
+  {
+   "titulo": "El máximo responsable de IA en Meta llama «retrasados» y «estúpidos» a los humanos",
+   "texto": "Tema: tecnología. También lo publicaron El Diario y BioBioChile.",
+   "medio": "Diario ABC",
+   "fecha": "30 de diciembre",
+   "url": "https://www.abc.es/tecnologia/maximo-responsable-ia-meta-llama-retrasados-estupidos-20261230103157-nt.html",
+   "img": "globo"
   },
   {
    "titulo": "Anthropic retira el módulo oculto de Claude para ordenador tras las acusaciones de software espía",
@@ -26,26 +34,10 @@
    "medio": "Diario ABC",
    "fecha": "29 de diciembre",
    "url": "https://www.abc.es/tecnologia/anthropic-retira-modulo-oculto-claude-ordenador-tras-20261229120311-nt.html",
-   "img": "globo"
-  },
-  {
-   "titulo": "Google frena a Gemini para no reventar el cifrado",
-   "texto": "Tema: tecnología. También lo publicaron Teknófilo y Gizmodo en Español.",
-   "medio": "xataka.com",
-   "fecha": "28 de diciembre",
-   "url": "https://www.xataka.com/robotica-e-ia/google-frena-a-gemini-para-no-reventar-cifrado",
    "img": "mundo"
   }
  ],
  "modelos": [
-  {
-   "titulo": "Anthropic lanza Claude Opus 5.6 y Sonnet 5.6 con nuevas restricciones de seguridad",
-   "texto": "Tema: seguridad. También lo publicaron La Razón y Últimas Noticias.",
-   "medio": "infobae",
-   "fecha": "22 de diciembre",
-   "url": "https://www.infobae.com/tecno/2026/12/22/anthropic-lanza-claude-opus-56-y-sonnet-56-con-nuevas-restricciones-de-seguridad/",
-   "img": "escudo"
-  },
   {
    "titulo": "Meta lanza Muse Network: los agentes de IA de varias personas ya pueden hablar entre sí para organizar planes",
    "texto": "Tema: tecnología. También lo publicaron notimerica.com y europapress.es.",
@@ -55,11 +47,19 @@
    "img": "globo"
   },
   {
-   "titulo": "OpenAI lanza GPT-6.2 Cyber con mejoras para detectar exploits, corregir errores y evaluar parches",
-   "texto": "Tema: tecnología. También lo publicó europapress.es.",
-   "medio": "notimerica.com",
+   "titulo": "Anthropic lanza Claude Opus 5.6 y Sonnet 5.6 con nuevas restricciones de seguridad",
+   "texto": "Tema: seguridad. También lo publicó Diario ABC.",
+   "medio": "infobae",
    "fecha": "22 de diciembre",
-   "url": "https://www.notimerica.com/ciencia-tecnologia/noticia-openai-lanza-gpt-62-cyber-mejoras-detectar-exploits-corregir-errores-evaluar-parches-20261222115008.html",
+   "url": "https://www.infobae.com/tecno/2026/12/22/anthropic-lanza-claude-opus-56-y-sonnet-56-con-nuevas-restricciones-de-seguridad/",
+   "img": "escudo"
+  },
+  {
+   "titulo": "OpenAI presenta GPT-6.2 Cyber, un modelo que encuentra fallos de seguridad y los parchea incluso sin tener el código fuente",
+   "texto": "Tema: seguridad.",
+   "medio": "WWWhat's new",
+   "fecha": "23 de diciembre",
+   "url": "https://wwwhatsnew.com/2026/12/23/openai-gpt-6-2-cyber-parchea-binarios-sin-codigo-fuente-daybreak/",
    "img": "mundo"
   }
  ],
@@ -88,7 +88,7 @@
  },
  "cifras": [
   {
-   "n": "1820",
+   "n": "1958",
    "t": "títulos sobre IA en español encontramos esta semana",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

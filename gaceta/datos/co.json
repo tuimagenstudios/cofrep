@@ -2,15 +2,23 @@
  "pais": "Colombia",
  "codigo": "CO",
  "capital": "Bogotá",
- "rango": "Noticias del 26 al 28 de diciembre de 2026",
+ "rango": "Noticias del 28 al 29 de diciembre de 2026",
  "nacionales": [
+  {
+   "titulo": "David Vélez lidera el ranking de los diez principales referentes de inteligencia artificial en Colombia en 2026",
+   "texto": "Tema: tecnología.",
+   "medio": "Portafolio.co",
+   "fecha": "29 de diciembre",
+   "url": "https://www.portafolio.co/economia/david-velez-lidera-el-ranking-de-los-diez-principales-referentes-de-inteligencia-artificial-en-colombia-en-509229",
+   "img": "globo"
+  },
   {
    "titulo": "Barranquilla y el Atlántico apuntan a convertirse en polo de infraestructura para la inteligencia artificial",
    "texto": "Tema: tecnología.",
    "medio": "ELHERALDO.CO",
    "fecha": "28 de diciembre",
    "url": "https://www.elheraldo.co/atlantico/2026/12/28/barranquilla-y-el-atlantico-apuntan-a-convertirse-en-polo-de-infraestructura-para-la-inteligencia-artificial/",
-   "img": "globo"
+   "img": "mundo"
   },
   {
    "titulo": "De la IA a las ciudades inteligentes: los 10 temas de tecnología que marcaron 2026 en Colombia y el mundo",
@@ -18,26 +26,18 @@
    "medio": "La FM",
    "fecha": "28 de diciembre",
    "url": "https://www.lafm.com.co/sociedad/de-la-ia-a-las-ciudades-inteligentes-los-10-temas-de-tecnologia-que-marcaron-2026-en-colombia-y-el-mundo-421495",
-   "img": "mundo"
-  },
-  {
-   "titulo": "Barranquilla, el próximo puerto de la inteligencia artificial",
-   "texto": "Tema: tecnología.",
-   "medio": "ELHERALDO.CO",
-   "fecha": "26 de diciembre",
-   "url": "https://www.elheraldo.co/columnas-de-opinion/2026/12/26/barranquilla-el-proximo-puerto-de-la-inteligencia-artificial/",
    "img": "robot"
   }
  ],
  "cifras": [
   {
-   "n": "35",
+   "n": "42",
    "t": "títulos sobre IA de Colombia encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "13",
+   "n": "14",
    "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
