@@ -2,14 +2,22 @@
  "pais": "Chile",
  "codigo": "CL",
  "capital": "Santiago",
- "rango": "Noticias del 23 al 29 de diciembre de 2026",
+ "rango": "Noticias del 29 al 30 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "IA estimó la fecha de parto con menos error que el método clínico en estudio chileno",
+   "titulo": "Mientras Chile y Ecuador avanzan, RD mantiene un desafío pendiente frente a la IA",
+   "texto": "Tema: tecnología.",
+   "medio": "listindiario.com",
+   "fecha": "30 de diciembre",
+   "url": "https://listindiario.com/economia/20261230/chile-ecuador-avanzan-rd-mantiene-desafio-pendiente-frente-ia_935527.html",
+   "img": "globo"
+  },
+  {
+   "titulo": "Hospital de Quilpué reduce 71% las suspensiones de cirugías usando inteligencia artificial",
    "texto": "Tema: salud.",
-   "medio": "Ensegundos.do",
-   "fecha": "29 de diciembre",
-   "url": "https://ensegundos.do/2026/12/29/ia-estimo-la-fecha-de-parto-con-menos-error-que-el-metodo-clinico-en-estudio-chileno-cf1f6dbbe6a68f04/",
+   "medio": "24horas.cl",
+   "fecha": "30 de diciembre",
+   "url": "https://www.24horas.cl/regiones/zona-centro/valparaiso/hospital-de-quilpue-reduce--suspensiones-de-cirugias-",
    "img": "salud"
   },
   {
@@ -19,25 +27,17 @@
    "fecha": "29 de diciembre",
    "url": "https://www.df.cl/df-lab/tech-empresas/kauel-tecnologica-chilena-que-vigila-oleoductos-con-ia-cierra-ronda-para",
    "img": "mundo"
-  },
-  {
-   "titulo": "Chile aprobó en el Senado su ley de IA, pero sin niveles de riesgo, usos prohibidos ni multas propias",
-   "texto": "Tema: leyes y justicia.",
-   "medio": "infobae",
-   "fecha": "23 de diciembre",
-   "url": "https://www.infobae.com/tecno/2026/12/23/chile-aprobo-en-el-senado-su-ley-de-ia-pero-sin-niveles-de-riesgo-usos-prohibidos-ni-multas-propias/",
-   "img": "ley"
   }
  ],
  "cifras": [
   {
-   "n": "58",
+   "n": "60",
    "t": "títulos sobre IA de Chile encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "17",
+   "n": "18",
    "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

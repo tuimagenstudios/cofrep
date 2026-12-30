@@ -4,28 +4,28 @@
  "fechaTexto": "Miércoles 30 de diciembre de 2026",
  "rango": "Noticias del 22 al 30 de diciembre de 2026",
  "numeroUno": {
-  "titulo": "Google asegura que un hacker ha robado código de dos modelos Gemini de IA",
-  "texto": "Tema: seguridad. También lo publicaron El Economista y EXPANSION.",
-  "medio": "euronews",
-  "fecha": "30 de diciembre",
-  "url": "https://es.euronews.com/2026/12/30/google-asegura-que-un-hacker-ha-robado-codigo-de-dos-modelos-gemini-de-ia",
-  "img": "escudo"
+  "titulo": "De Musk a Zuckerberg: quiénes son los CEO citados por el Congreso de EE. UU. debido a la seguridad de la IA",
+  "texto": "Tema: leyes y justicia. También lo publicaron larepublica.pe y Vozpopuli.",
+  "medio": "infobae",
+  "fecha": "29 de diciembre",
+  "url": "https://www.infobae.com/tecno/2026/12/29/de-musk-a-zuckerberg-quienes-son-los-ceo-citados-por-el-congreso-de-ee-uu-debido-a-la-seguridad-de-la-ia/",
+  "img": "ley"
  },
  "mundo": [
   {
-   "titulo": "De Musk a Zuckerberg: quiénes son los CEO citados por el Congreso de EE. UU. debido a la seguridad de la IA",
-   "texto": "Tema: leyes y justicia. También lo publicaron larepublica.pe y Vozpopuli.",
-   "medio": "infobae",
-   "fecha": "29 de diciembre",
-   "url": "https://www.infobae.com/tecno/2026/12/29/de-musk-a-zuckerberg-quienes-son-los-ceo-citados-por-el-congreso-de-ee-uu-debido-a-la-seguridad-de-la-ia/",
-   "img": "ley"
+   "titulo": "Google asegura que un hacker ha robado código de dos modelos Gemini de IA",
+   "texto": "Tema: seguridad. También lo publicaron El Economista y EXPANSION.",
+   "medio": "euronews",
+   "fecha": "30 de diciembre",
+   "url": "https://es.euronews.com/2026/12/30/google-asegura-que-un-hacker-ha-robado-codigo-de-dos-modelos-gemini-de-ia",
+   "img": "escudo"
   },
   {
-   "titulo": "El máximo responsable de IA en Meta llama «retrasados» y «estúpidos» a los humanos",
+   "titulo": "El jefe de IA de Meta tildó de “retrasados” a los humanos y vaticinó que la tecnología los reemplazará",
    "texto": "Tema: tecnología. También lo publicaron El Diario y BioBioChile.",
-   "medio": "Diario ABC",
+   "medio": "LA NACION",
    "fecha": "30 de diciembre",
-   "url": "https://www.abc.es/tecnologia/maximo-responsable-ia-meta-llama-retrasados-estupidos-20261230103157-nt.html",
+   "url": "https://www.lanacion.com.ar/el-mundo/el-jefe-de-ia-de-meta-tildo-de-retrasados-a-los-humanos-y-vaticino-que-la-tecnologia-los-reemplazara-nid30122026/",
    "img": "globo"
   },
   {
@@ -39,20 +39,20 @@
  ],
  "modelos": [
   {
-   "titulo": "Meta lanza Muse Network: los agentes de IA de varias personas ya pueden hablar entre sí para organizar planes",
-   "texto": "Tema: tecnología. También lo publicaron notimerica.com y europapress.es.",
-   "medio": "WWWhat's new",
-   "fecha": "23 de diciembre",
-   "url": "https://wwwhatsnew.com/2026/12/23/meta-muse-network-agentes-ia-coordinan-planes-privacidad/",
-   "img": "globo"
-  },
-  {
    "titulo": "Anthropic lanza Claude Opus 5.6 y Sonnet 5.6 con nuevas restricciones de seguridad",
    "texto": "Tema: seguridad. También lo publicó Diario ABC.",
    "medio": "infobae",
    "fecha": "22 de diciembre",
    "url": "https://www.infobae.com/tecno/2026/12/22/anthropic-lanza-claude-opus-56-y-sonnet-56-con-nuevas-restricciones-de-seguridad/",
    "img": "escudo"
+  },
+  {
+   "titulo": "Meta lanza Muse Network: los agentes de IA de varias personas ya pueden hablar entre sí para organizar planes",
+   "texto": "Tema: tecnología. También lo publicó Cadena 3 Argentina.",
+   "medio": "WWWhat's new",
+   "fecha": "23 de diciembre",
+   "url": "https://wwwhatsnew.com/2026/12/23/meta-muse-network-agentes-ia-coordinan-planes-privacidad/",
+   "img": "globo"
   },
   {
    "titulo": "OpenAI presenta GPT-6.2 Cyber, un modelo que encuentra fallos de seguridad y los parchea incluso sin tener el código fuente",
@@ -88,7 +88,7 @@
  },
  "cifras": [
   {
-   "n": "1958",
+   "n": "1955",
    "t": "títulos sobre IA en español encontramos esta semana",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

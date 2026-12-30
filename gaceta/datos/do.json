@@ -2,8 +2,16 @@
  "pais": "República Dominicana",
  "codigo": "DO",
  "capital": "Santo Domingo",
- "rango": "Noticias del 19 al 20 de diciembre de 2026",
+ "rango": "Noticias del 20 al 30 de diciembre de 2026",
  "nacionales": [
+  {
+   "titulo": "Mientras Chile y Ecuador avanzan, RD mantiene un desafío pendiente frente a la IA",
+   "texto": "Tema: tecnología.",
+   "medio": "listindiario.com",
+   "fecha": "30 de diciembre",
+   "url": "https://listindiario.com/economia/20261230/chile-ecuador-avanzan-rd-mantiene-desafio-pendiente-frente-ia_935527.html",
+   "img": "globo"
+  },
   {
    "titulo": "La mayoría de empresas que usan IA en RD se dedican a la enseñanza",
    "texto": "Tema: trabajo y empresas. También lo publicó listindiario.com.",
@@ -18,26 +26,18 @@
    "medio": "Ensegundos.do",
    "fecha": "20 de diciembre",
    "url": "https://ensegundos.do/2026/12/20/las-empresas-mas-grandes-de-rd-duplican-el-uso-de-ia-de-las-que-tienen-de-30-a-49-empleados/",
-   "img": "globo"
-  },
-  {
-   "titulo": "De cada 100 empleos en RD, 37 están expuestos a la IA y cuatro tienen potencial de automatización",
-   "texto": "Tema: trabajo y empresas.",
-   "medio": "Ensegundos.do",
-   "fecha": "19 de diciembre",
-   "url": "https://ensegundos.do/2026/12/19/de-cada-100-empleos-en-rd-37-estan-expuestos-a-la-ia-y-cuatro-tienen-potencial-de-automatizacion/",
    "img": "mundo"
   }
  ],
  "cifras": [
   {
-   "n": "26",
+   "n": "27",
    "t": "títulos sobre IA de República Dominicana encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "8",
+   "n": "9",
    "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

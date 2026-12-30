@@ -2,8 +2,16 @@
  "pais": "Ecuador",
  "codigo": "EC",
  "capital": "Quito",
- "rango": "Noticias del 26 al 28 de diciembre de 2026",
+ "rango": "Noticias del 26 al 30 de diciembre de 2026",
  "nacionales": [
+  {
+   "titulo": "Mientras Chile y Ecuador avanzan, RD mantiene un desafío pendiente frente a la IA",
+   "texto": "Tema: tecnología.",
+   "medio": "listindiario.com",
+   "fecha": "30 de diciembre",
+   "url": "https://listindiario.com/economia/20261230/chile-ecuador-avanzan-rd-mantiene-desafio-pendiente-frente-ia_935527.html",
+   "img": "globo"
+  },
   {
    "titulo": "Inteligencia artificial: herramienta que se usa cada vez más en procesos y sentencias judiciales en Ecuador aunque no está regulada",
    "texto": "Tema: leyes y justicia.",
@@ -19,15 +27,6 @@
    "fecha": "26 de diciembre",
    "url": "https://www.teleamazonas.com/tendencias/salud-mental/ia-apoyo-emocional-ecuador-usfq-radar-136857/",
    "img": "ojo"
-  },
-  {
-   "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
-   "texto": "Tema: tecnología.",
-   "medio": "sipiapa.org",
-   "fecha": "28 de diciembre",
-   "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
-   "img": "globo",
-   "region": true
   }
  ],
  "cifras": [
@@ -38,7 +37,7 @@
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "4",
+   "n": "5",
    "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
