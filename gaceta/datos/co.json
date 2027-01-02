@@ -31,15 +31,15 @@
  ],
  "cifras": [
   {
-   "n": "46",
+   "n": "52",
    "t": "títulos sobre IA de Colombia encontramos en los últimos 7 días",
-   "medio": "GDELT",
+   "medio": "GDELT y RSS",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "11",
+   "n": "12",
    "t": "medios distintos los publicaron",
-   "medio": "GDELT",
+   "medio": "GDELT y RSS",
    "url": "https://www.gdeltproject.org/"
   }
  ]

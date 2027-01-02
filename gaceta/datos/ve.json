@@ -33,13 +33,13 @@
   {
    "n": "16",
    "t": "títulos sobre IA de Venezuela encontramos en los últimos 7 días",
-   "medio": "GDELT",
+   "medio": "GDELT y RSS",
    "url": "https://www.gdeltproject.org/"
   },
   {
    "n": "6",
    "t": "medios distintos los publicaron",
-   "medio": "GDELT",
+   "medio": "GDELT y RSS",
    "url": "https://www.gdeltproject.org/"
   }
  ]

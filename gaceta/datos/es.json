@@ -31,15 +31,15 @@
  ],
  "cifras": [
   {
-   "n": "425",
+   "n": "430",
    "t": "títulos sobre IA de España encontramos en los últimos 7 días",
-   "medio": "GDELT",
+   "medio": "GDELT y RSS",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "71",
+   "n": "73",
    "t": "medios distintos los publicaron",
-   "medio": "GDELT",
+   "medio": "GDELT y RSS",
    "url": "https://www.gdeltproject.org/"
   }
  ]

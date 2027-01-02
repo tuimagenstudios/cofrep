@@ -31,15 +31,15 @@
  ],
  "cifras": [
   {
-   "n": "67",
+   "n": "69",
    "t": "títulos sobre IA de Chile encontramos en los últimos 7 días",
-   "medio": "GDELT",
+   "medio": "GDELT y RSS",
    "url": "https://www.gdeltproject.org/"
   },
   {
    "n": "18",
    "t": "medios distintos los publicaron",
-   "medio": "GDELT",
+   "medio": "GDELT y RSS",
    "url": "https://www.gdeltproject.org/"
   }
  ]

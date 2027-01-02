@@ -34,13 +34,13 @@
   {
    "n": "10",
    "t": "títulos sobre IA de Uruguay encontramos en los últimos 7 días",
-   "medio": "GDELT",
+   "medio": "GDELT y RSS",
    "url": "https://www.gdeltproject.org/"
   },
   {
    "n": "3",
    "t": "medios distintos los publicaron",
-   "medio": "GDELT",
+   "medio": "GDELT y RSS",
    "url": "https://www.gdeltproject.org/"
   }
  ]

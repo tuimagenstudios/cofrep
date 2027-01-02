@@ -31,15 +31,15 @@
  ],
  "cifras": [
   {
-   "n": "215",
+   "n": "217",
    "t": "títulos sobre IA de México encontramos en los últimos 7 días",
-   "medio": "GDELT",
+   "medio": "GDELT y RSS",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "58",
+   "n": "59",
    "t": "medios distintos los publicaron",
-   "medio": "GDELT",
+   "medio": "GDELT y RSS",
    "url": "https://www.gdeltproject.org/"
   }
  ]

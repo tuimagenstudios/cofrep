@@ -2,35 +2,35 @@
  "automatica": true,
  "fecha": "2027-01-02",
  "fechaTexto": "Sábado 2 de enero de 2027",
- "rango": "Noticias del 21 de diciembre de 2026 al 1 de enero de 2027",
+ "rango": "Noticias del 1 de enero de 2027",
  "numeroUno": {
-  "titulo": "EE.UU. pide renovar sistemas de cifrado ante los avances de la inteligencia artificial",
-  "texto": "Tema: el mundo. También lo publicaron López-Dóriga Digital y Plaza de Armas.",
-  "medio": "ABC",
-  "fecha": "31 de diciembre",
-  "url": "https://www.abc.com.py/tecnologia/2026/12/31/eeuu-pide-renovar-sistemas-de-cifrado-ante-los-avances-de-la-inteligencia-artificial/",
-  "img": "mundo"
+  "titulo": "EE UU pide acelerar remplazo de algunos sistemas de cifrado ante avances de la IA",
+  "texto": "Tema: tecnología. También lo publicó EL NACIONAL.",
+  "medio": "Correo del Caroní",
+  "fecha": "1 de enero",
+  "url": "https://correodelcaroni.com/mundo/ee-uu-pide-acelerar-remplazo-de-algunos-sistemas-de-cifrado-ante-avances-de-la-ia/",
+  "img": "globo"
  },
  "mundo": [
   {
-   "titulo": "Alexandr Wang, jefe de IA de Meta: \"La IA va a ser, sin duda, mejor que los humanos creando empresas\"",
-   "texto": "Tema: trabajo y empresas. También lo publicaron Qué! y MUNDIARIO.",
-   "medio": "xataka.com",
-   "fecha": "30 de diciembre",
-   "url": "https://www.xataka.com/robotica-e-ia/alexandr-wang-jefe-ia-meta-ia-va-a-ser-duda-mejor-que-humanos-creando-empresas",
-   "img": "maquina"
+   "titulo": "Elon Musk usó la IA de Anthropic para entrenar a su chatbot. Y fue descubierto",
+   "texto": "Tema: celulares y aplicaciones. También lo publicó El Diario.",
+   "medio": "El Diario de Chihuahua",
+   "fecha": "1 de enero",
+   "url": "https://www.eldiariodechihuahua.mx/estados-unidos/2027/jan/01/elon-musk-uso-la-ia-de-anthropic-para-entrenar-a-su-chatbot-y-fue-descubierto-870174.html",
+   "img": "telefono"
   },
   {
-   "titulo": "Ingenieros de SpaceX habrían utilizado en secreto Claude, de Anthropic, para entrenar a Grok",
-   "texto": "Tema: tecnología. También lo publicaron El Economista y elDiario.es.",
-   "medio": "Forbes México",
-   "fecha": "30 de diciembre",
-   "url": "https://forbes.com.mx/ingenieros-de-spacex-habrian-utilizado-en-secreto-claude-de-anthropic-para-entrenar-a-grok/",
-   "img": "globo"
+   "titulo": "Cómo convertir tus chats de ChatGPT y Claude en documentos resumidos",
+   "texto": "Tema: tecnología.",
+   "medio": "El Diario",
+   "fecha": "1 de enero",
+   "url": "https://www.eldiario.ec/vida/como-convertir-tus-chats-de-chatgpt-y-claude-en-documentos-resumidos-01012027/",
+   "img": "mundo"
   },
   {
    "titulo": "Las predicciones de un ejecutivo de Microsoft para el 2027: “Llegará una inteligencia artificial alienígena”",
-   "texto": "Tema: tecnología. También lo publicaron SinEmbargo MX y xataka.com.",
+   "texto": "Tema: tecnología.",
    "medio": "Todo Noticias",
    "fecha": "1 de enero",
    "url": "https://tn.com.ar/tecno/novedades/2027/01/01/las-predicciones-de-un-ejecutivo-de-microsoft-para-el-2027-llegara-una-inteligencia-artificial-alienigena/",
@@ -39,28 +39,28 @@
  ],
  "modelos": [
   {
-   "titulo": "Anthropic lanza Claude Opus 5.6 y Sonnet 5.6 con nuevas restricciones de seguridad",
-   "texto": "Tema: seguridad. También lo publicaron La Razón y Últimas Noticias.",
-   "medio": "infobae",
-   "fecha": "22 de diciembre",
-   "url": "https://www.infobae.com/tecno/2026/12/22/anthropic-lanza-claude-opus-56-y-sonnet-56-con-nuevas-restricciones-de-seguridad/",
-   "img": "escudo"
-  },
-  {
-   "titulo": "Meta lanza Muse Network: los agentes de IA de varias personas ya pueden hablar entre sí para organizar planes",
-   "texto": "Tema: tecnología. También lo publicaron notimerica.com y europapress.es.",
-   "medio": "WWWhat's new",
-   "fecha": "23 de diciembre",
-   "url": "https://wwwhatsnew.com/2026/12/23/meta-muse-network-agentes-ia-coordinan-planes-privacidad/",
+   "titulo": "Google crea un agente de IA que funciona como un mayordomo al estilo Supersónicos",
+   "texto": "Tema: tecnología.",
+   "medio": "Infobae",
+   "fecha": "1 de enero",
+   "url": "https://www.infobae.com/tecno/2027/01/01/google-crea-un-agente-de-ia-que-funciona-como-un-mayordomo-al-estilo-supersonicos/",
    "img": "globo"
   },
   {
-   "titulo": "Google anuncia Gemini Helium, su nuevo modelo de IA con mejoras para cargas intensas de trabajo y subagentes",
-   "texto": "Tema: trabajo y empresas. También lo publicaron La Verdad y europapress.es.",
-   "medio": "El Mundo",
-   "fecha": "21 de diciembre",
-   "url": "https://www.elmundo.es/tecnologia/innovacion/2026/12/21/6b290475e4d4d811358b4583.html",
-   "img": "maquina"
+   "titulo": "El robo del código de los modelos Gemini no permite replicarlos, pero sí obtener información de su diseño",
+   "texto": "Tema: educación.",
+   "medio": "LA NACION",
+   "fecha": "1 de enero",
+   "url": "https://www.lanacion.com.ar/tecnologia/el-robo-del-codigo-de-los-modelos-gemini-no-permite-replicarlos-pero-si-obtener-informacion-de-su-nid01012027/",
+   "img": "escuela"
+  },
+  {
+   "titulo": "Un robot humanoide aprende solo a encestar una bola en un vaso en menos de 24 horas, según la startup Vesoma",
+   "texto": "Tema: robots.",
+   "medio": "WWWhat's new",
+   "fecha": "1 de enero",
+   "url": "https://wwwhatsnew.com/2027/01/01/vesoma-robot-humanoide-aprende-solo-encestar-bola-vaso-24-horas/",
+   "img": "robot"
   }
  ],
  "herramienta": {
@@ -88,9 +88,9 @@
  },
  "cifras": [
   {
-   "n": "1948",
+   "n": "1989",
    "t": "títulos sobre IA en español encontramos esta semana",
-   "medio": "GDELT",
+   "medio": "GDELT y RSS",
    "url": "https://www.gdeltproject.org/"
   },
   {
