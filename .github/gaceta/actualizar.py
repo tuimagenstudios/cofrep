@@ -232,6 +232,24 @@ def pais_edicion(sigla, regionales):
                   dict(n=str(len(set(n['sitio'] for n in semana))), t='medios en español publicaron sobre IA esta semana', **fuente)]
     return dict(pais=pais, codigo=sigla, capital=capital, rango=rango(min(fechas), max(fechas)), nacionales=fichas, cifras=cifras)
 
+def fecha_de_texto(t, hoy):
+    """'22 de diciembre' -> fecha; si caería en el futuro, es del año pasado."""
+    d, mes = re.match(r'(\d+) de (\w+)', t).groups()
+    f = dt.date(hoy.year, MESES.index(mes) + 1, int(d))
+    return f if f <= hoy else f.replace(year=hoy.year - 1)
+
+def modelos_nuevos(lanzamientos, anteriores, hoy):
+    """Tres lanzamientos: de 8 días; si no alcanzan, de 14; y si no, siguen los de la edición anterior con su fecha.
+    Una semana sin modelos nuevos (las fiestas, por ejemplo) no tiene que frenar todo el diario."""
+    for dias in (8, 14):
+        fichas, fechas = elegir(agrupar(lanzamientos(dias)), 3, set())
+        if len(fichas) == 3: return fichas, fechas
+    for v in anteriores:
+        if len(fichas) == 3: break
+        if any(parecidas(v['titulo'], f['titulo'], True) for f in fichas): continue
+        fichas.append(v); fechas.append(fecha_de_texto(v['fecha'], hoy))
+    return fichas, fechas
+
 def main():
     p = argparse.ArgumentParser(); p.add_argument('carpeta'); p.add_argument('archivo'); p.add_argument('--paises', default=','.join(PAISES))
     a = p.parse_args(); carpeta, ruta = pathlib.Path(a.carpeta), pathlib.Path(a.archivo)
@@ -243,9 +261,9 @@ def main():
     # Primero lo común: si esto falla, no se toca nada
     de_un_pais = re.compile(r'\b(?:' + '|'.join(v[3] for v in PAISES.values()) + ')', re.I)
     mundo = [n for n in recientes(3) if sirve(n) and MUNDO.search(n['titulo']) and not de_un_pais.search(n['titulo'])]
-    modelos = [n for n in recientes(8) if sirve(n) and ES_MODELO.search(n['titulo']) and ES_LANZAMIENTO.search(n['titulo'])]
+    def lanzamientos(dias): return [n for n in recientes(dias) if sirve(n) and ES_MODELO.search(n['titulo']) and ES_LANZAMIENTO.search(n['titulo'])]
     regionales = agrupar([n for n in recientes(8) if sirve(n) and re.search(REGION_PALABRAS, n['titulo'], re.I)])
-    fm, dm = elegir(agrupar(modelos), 3, set())
+    fm, dm = modelos_nuevos(lanzamientos, viejo.get('modelos', []), hoy)
     fw, dw = elegir(agrupar(mundo), 4, set(), [f['titulo'] for f in fm])
     if len(fw) < 4 or len(fm) < 3: sys.exit(f'No alcanzan las noticias generales ({len(fw)} de 4 y {len(fm)} de 3). No se cambió nada.')
 
