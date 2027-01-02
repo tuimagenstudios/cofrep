@@ -715,7 +715,7 @@ function piezas() {
     { id: 'numero-uno', rotulo: 'LA NÚMERO UNO', nota: edicion.numeroUno },
     ...de('nacionales', `EN ${edicion.pais.toUpperCase()}`),
     ...de('mundo', 'EN EL MUNDO'),
-    ...de('modelos', 'MODELOS NUEVOS')
+    ...de('modelos', 'MODELOS Y AVANCES')
   ];
 }
 
