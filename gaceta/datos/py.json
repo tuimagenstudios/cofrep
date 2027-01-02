@@ -2,8 +2,16 @@
  "pais": "Paraguay",
  "codigo": "PY",
  "capital": "Asunción",
- "rango": "Noticias del 26 al 28 de diciembre de 2026",
+ "rango": "Noticias del 27 al 31 de diciembre de 2026",
  "nacionales": [
+  {
+   "titulo": "Mucha IA y nula autocrítica de diputados colorados oficialistas en mensajes de fin de año",
+   "texto": "Tema: leyes y justicia.",
+   "medio": "ABC",
+   "fecha": "31 de diciembre",
+   "url": "https://www.abc.com.py/politica/2026/12/31/mucha-ia-y-nula-autocritica-de-diputados-colorados-oficialistas-en-mensajes-de-fin-de-ano/",
+   "img": "ley"
+  },
   {
    "titulo": "El 37% del empleo en el sector financiero paraguayo presenta una alta exposición a la IA",
    "texto": "Tema: trabajo y empresas.",
@@ -13,33 +21,24 @@
    "img": "maquina"
   },
   {
-   "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
+   "titulo": "DipDig y SoundHound AI presentan alianza para impulsar la inteligencia artificial conversacional en Latinoamérica",
    "texto": "Tema: tecnología.",
-   "medio": "sipiapa.org",
-   "fecha": "28 de diciembre",
-   "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
+   "medio": "Semana",
+   "fecha": "31 de diciembre",
+   "url": "https://www.semana.com/tecnologia/articulo/dipdig-y-soundhound-ai-presentan-alianza-para-impulsar-la-inteligencia-artificial-conversacional-en-latinoamerica/202630/",
    "img": "globo",
-   "region": true
-  },
-  {
-   "titulo": "Argentina encabeza el uso de IA Generativa en Latinoamérica",
-   "texto": "Tema: tecnología.",
-   "medio": "ebizlatam.com",
-   "fecha": "26 de diciembre",
-   "url": "https://ebizlatam.com/argentina-encabeza-el-uso-de-ia-generativa-en-latinoamerica/",
-   "img": "mundo",
    "region": true
   }
  ],
  "cifras": [
   {
-   "n": "29",
+   "n": "26",
    "t": "títulos sobre IA de Paraguay encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "4",
+   "n": "3",
    "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

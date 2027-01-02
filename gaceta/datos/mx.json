@@ -2,15 +2,15 @@
  "pais": "México",
  "codigo": "MX",
  "capital": "Ciudad de México",
- "rango": "Noticias del 28 al 29 de diciembre de 2026",
+ "rango": "Noticias del 29 al 30 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "Investigadores mexicanos prueban IA para analizar 10,000 mastografías en una computadora portátil",
-   "texto": "Tema: investigación. También lo publicó Novedades de Tabasco.",
-   "medio": "El Economista",
-   "fecha": "28 de diciembre",
-   "url": "https://www.eleconomista.com.mx/tecnologia/investigadores-mexicanos-prueban-ia-analizar-10-000-mastografias-computadora-portatil-20261228-850842.html",
-   "img": "ojo"
+   "titulo": "Integra BUAP alianza nacional de supercómputo e inteligencia artificial para impulsar la soberanía tecnológica de México",
+   "texto": "Tema: tecnología.",
+   "medio": "La Jornada de Oriente",
+   "fecha": "30 de diciembre",
+   "url": "https://www.lajornadadeoriente.com.mx/puebla/buap-supercomputo-inteligencia-artificial-soberania-tecnologica-mexico/",
+   "img": "globo"
   },
   {
    "titulo": "No hay motivo para entrar en pánico: AI sobre mexicanos en Cuba",
@@ -18,7 +18,7 @@
    "medio": "Pulso Diario San Luis",
    "fecha": "29 de diciembre",
    "url": "https://pulsoslp.com.mx/slp/alerta-de-amnistia-internacional-mexico-por-conflicto-en-cuba/2123720",
-   "img": "globo"
+   "img": "mundo"
   },
   {
    "titulo": "IA en las empresas mexicanas: falta capacitación para aprovecharla",
@@ -31,13 +31,13 @@
  ],
  "cifras": [
   {
-   "n": "212",
+   "n": "215",
    "t": "títulos sobre IA de México encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "59",
+   "n": "58",
    "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

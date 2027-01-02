@@ -2,8 +2,16 @@
  "pais": "Panamá",
  "codigo": "PA",
  "capital": "Ciudad de Panamá",
- "rango": "Noticias del 26 al 28 de diciembre de 2026",
+ "rango": "Noticias del 26 al 31 de diciembre de 2026",
  "nacionales": [
+  {
+   "titulo": "Panamá busca incorporar inteligencia artificial para detectar el cáncer cervicouterino",
+   "texto": "Tema: salud.",
+   "medio": "Panamá América",
+   "fecha": "30 de diciembre",
+   "url": "https://www.panamaamerica.com.pa/sociedad/panama-busca-incorporar-inteligencia-artificial-para-detectar-el-cancer-cervicouterino-1284086",
+   "img": "salud"
+  },
   {
    "titulo": "Inteligencia artificial y robótica: las carreras que tendrán futuro en Panamá",
    "texto": "Tema: tecnología.",
@@ -13,21 +21,12 @@
    "img": "globo"
   },
   {
-   "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
+   "titulo": "DipDig y SoundHound AI presentan alianza para impulsar la inteligencia artificial conversacional en Latinoamérica",
    "texto": "Tema: tecnología.",
-   "medio": "sipiapa.org",
-   "fecha": "28 de diciembre",
-   "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
+   "medio": "Semana",
+   "fecha": "31 de diciembre",
+   "url": "https://www.semana.com/tecnologia/articulo/dipdig-y-soundhound-ai-presentan-alianza-para-impulsar-la-inteligencia-artificial-conversacional-en-latinoamerica/202630/",
    "img": "mundo",
-   "region": true
-  },
-  {
-   "titulo": "Argentina encabeza el uso de IA Generativa en Latinoamérica",
-   "texto": "Tema: tecnología.",
-   "medio": "ebizlatam.com",
-   "fecha": "26 de diciembre",
-   "url": "https://ebizlatam.com/argentina-encabeza-el-uso-de-ia-generativa-en-latinoamerica/",
-   "img": "robot",
    "region": true
   }
  ],

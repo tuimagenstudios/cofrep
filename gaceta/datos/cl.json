@@ -2,8 +2,16 @@
  "pais": "Chile",
  "codigo": "CL",
  "capital": "Santiago",
- "rango": "Noticias del 29 al 30 de diciembre de 2026",
+ "rango": "Noticias del 30 al 31 de diciembre de 2026",
  "nacionales": [
+  {
+   "titulo": "El Ejército de Chile desarrolla un software de IA para analizar informes de auditoría en minutos",
+   "texto": "Tema: investigación.",
+   "medio": "Infodefensa",
+   "fecha": "31 de diciembre",
+   "url": "https://www.infodefensa.com/texto-diario/mostrar/6077840/ejercito-chile-desarrolla-software-ia-analizar-informes-auditoria-minutos",
+   "img": "ojo"
+  },
   {
    "titulo": "Mientras Chile y Ecuador avanzan, RD mantiene un desafío pendiente frente a la IA",
    "texto": "Tema: tecnología.",
@@ -19,19 +27,11 @@
    "fecha": "30 de diciembre",
    "url": "https://www.24horas.cl/regiones/zona-centro/valparaiso/hospital-de-quilpue-reduce--suspensiones-de-cirugias-",
    "img": "salud"
-  },
-  {
-   "titulo": "Kauel, tecnológica chilena que vigila oleoductos con IA, cierra ronda para crecer en Estados Unidos",
-   "texto": "Tema: el mundo.",
-   "medio": "df.cl",
-   "fecha": "29 de diciembre",
-   "url": "https://www.df.cl/df-lab/tech-empresas/kauel-tecnologica-chilena-que-vigila-oleoductos-con-ia-cierra-ronda-para",
-   "img": "mundo"
   }
  ],
  "cifras": [
   {
-   "n": "60",
+   "n": "67",
    "t": "títulos sobre IA de Chile encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

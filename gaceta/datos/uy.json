@@ -2,7 +2,7 @@
  "pais": "Uruguay",
  "codigo": "UY",
  "capital": "Montevideo",
- "rango": "Noticias del 22 al 28 de diciembre de 2026",
+ "rango": "Noticias del 22 al 31 de diciembre de 2026",
  "nacionales": [
   {
    "titulo": "De la psicología a la inteligencia artificial: una uruguaya creó dos empresas tecnológicas en Suiza",
@@ -21,18 +21,18 @@
    "img": "escuela"
   },
   {
-   "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
+   "titulo": "DipDig y SoundHound AI presentan alianza para impulsar la inteligencia artificial conversacional en Latinoamérica",
    "texto": "Tema: tecnología.",
-   "medio": "sipiapa.org",
-   "fecha": "28 de diciembre",
-   "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
+   "medio": "Semana",
+   "fecha": "31 de diciembre",
+   "url": "https://www.semana.com/tecnologia/articulo/dipdig-y-soundhound-ai-presentan-alianza-para-impulsar-la-inteligencia-artificial-conversacional-en-latinoamerica/202630/",
    "img": "globo",
    "region": true
   }
  ],
  "cifras": [
   {
-   "n": "15",
+   "n": "10",
    "t": "títulos sobre IA de Uruguay encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

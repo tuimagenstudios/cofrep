@@ -1,46 +1,46 @@
 {
  "automatica": true,
- "fecha": "2026-12-30",
- "fechaTexto": "Miércoles 30 de diciembre de 2026",
- "rango": "Noticias del 22 al 30 de diciembre de 2026",
+ "fecha": "2027-01-02",
+ "fechaTexto": "Sábado 2 de enero de 2027",
+ "rango": "Noticias del 21 de diciembre de 2026 al 1 de enero de 2027",
  "numeroUno": {
-  "titulo": "De Musk a Zuckerberg: quiénes son los CEO citados por el Congreso de EE. UU. debido a la seguridad de la IA",
-  "texto": "Tema: leyes y justicia. También lo publicaron larepublica.pe y Vozpopuli.",
-  "medio": "infobae",
-  "fecha": "29 de diciembre",
-  "url": "https://www.infobae.com/tecno/2026/12/29/de-musk-a-zuckerberg-quienes-son-los-ceo-citados-por-el-congreso-de-ee-uu-debido-a-la-seguridad-de-la-ia/",
-  "img": "ley"
+  "titulo": "EE.UU. pide renovar sistemas de cifrado ante los avances de la inteligencia artificial",
+  "texto": "Tema: el mundo. También lo publicaron López-Dóriga Digital y Plaza de Armas.",
+  "medio": "ABC",
+  "fecha": "31 de diciembre",
+  "url": "https://www.abc.com.py/tecnologia/2026/12/31/eeuu-pide-renovar-sistemas-de-cifrado-ante-los-avances-de-la-inteligencia-artificial/",
+  "img": "mundo"
  },
  "mundo": [
   {
-   "titulo": "Google asegura que un hacker ha robado código de dos modelos Gemini de IA",
-   "texto": "Tema: seguridad. También lo publicaron El Economista y EXPANSION.",
-   "medio": "euronews",
+   "titulo": "Alexandr Wang, jefe de IA de Meta: \"La IA va a ser, sin duda, mejor que los humanos creando empresas\"",
+   "texto": "Tema: trabajo y empresas. También lo publicaron Qué! y MUNDIARIO.",
+   "medio": "xataka.com",
    "fecha": "30 de diciembre",
-   "url": "https://es.euronews.com/2026/12/30/google-asegura-que-un-hacker-ha-robado-codigo-de-dos-modelos-gemini-de-ia",
-   "img": "escudo"
+   "url": "https://www.xataka.com/robotica-e-ia/alexandr-wang-jefe-ia-meta-ia-va-a-ser-duda-mejor-que-humanos-creando-empresas",
+   "img": "maquina"
   },
   {
-   "titulo": "El jefe de IA de Meta tildó de “retrasados” a los humanos y vaticinó que la tecnología los reemplazará",
-   "texto": "Tema: tecnología. También lo publicaron El Diario y BioBioChile.",
-   "medio": "LA NACION",
+   "titulo": "Ingenieros de SpaceX habrían utilizado en secreto Claude, de Anthropic, para entrenar a Grok",
+   "texto": "Tema: tecnología. También lo publicaron El Economista y elDiario.es.",
+   "medio": "Forbes México",
    "fecha": "30 de diciembre",
-   "url": "https://www.lanacion.com.ar/el-mundo/el-jefe-de-ia-de-meta-tildo-de-retrasados-a-los-humanos-y-vaticino-que-la-tecnologia-los-reemplazara-nid30122026/",
+   "url": "https://forbes.com.mx/ingenieros-de-spacex-habrian-utilizado-en-secreto-claude-de-anthropic-para-entrenar-a-grok/",
    "img": "globo"
   },
   {
-   "titulo": "Anthropic retira el módulo oculto de Claude para ordenador tras las acusaciones de software espía",
-   "texto": "Tema: tecnología. También lo publicaron El Mundo y WWWhat's new.",
-   "medio": "Diario ABC",
-   "fecha": "29 de diciembre",
-   "url": "https://www.abc.es/tecnologia/anthropic-retira-modulo-oculto-claude-ordenador-tras-20261229120311-nt.html",
-   "img": "mundo"
+   "titulo": "Las predicciones de un ejecutivo de Microsoft para el 2027: “Llegará una inteligencia artificial alienígena”",
+   "texto": "Tema: tecnología. También lo publicaron SinEmbargo MX y xataka.com.",
+   "medio": "Todo Noticias",
+   "fecha": "1 de enero",
+   "url": "https://tn.com.ar/tecno/novedades/2027/01/01/las-predicciones-de-un-ejecutivo-de-microsoft-para-el-2027-llegara-una-inteligencia-artificial-alienigena/",
+   "img": "robot"
   }
  ],
  "modelos": [
   {
    "titulo": "Anthropic lanza Claude Opus 5.6 y Sonnet 5.6 con nuevas restricciones de seguridad",
-   "texto": "Tema: seguridad. También lo publicó Diario ABC.",
+   "texto": "Tema: seguridad. También lo publicaron La Razón y Últimas Noticias.",
    "medio": "infobae",
    "fecha": "22 de diciembre",
    "url": "https://www.infobae.com/tecno/2026/12/22/anthropic-lanza-claude-opus-56-y-sonnet-56-con-nuevas-restricciones-de-seguridad/",
@@ -48,19 +48,19 @@
   },
   {
    "titulo": "Meta lanza Muse Network: los agentes de IA de varias personas ya pueden hablar entre sí para organizar planes",
-   "texto": "Tema: tecnología. También lo publicó Cadena 3 Argentina.",
+   "texto": "Tema: tecnología. También lo publicaron notimerica.com y europapress.es.",
    "medio": "WWWhat's new",
    "fecha": "23 de diciembre",
    "url": "https://wwwhatsnew.com/2026/12/23/meta-muse-network-agentes-ia-coordinan-planes-privacidad/",
    "img": "globo"
   },
   {
-   "titulo": "OpenAI presenta GPT-6.2 Cyber, un modelo que encuentra fallos de seguridad y los parchea incluso sin tener el código fuente",
-   "texto": "Tema: seguridad.",
-   "medio": "WWWhat's new",
-   "fecha": "23 de diciembre",
-   "url": "https://wwwhatsnew.com/2026/12/23/openai-gpt-6-2-cyber-parchea-binarios-sin-codigo-fuente-daybreak/",
-   "img": "mundo"
+   "titulo": "Google anuncia Gemini Helium, su nuevo modelo de IA con mejoras para cargas intensas de trabajo y subagentes",
+   "texto": "Tema: trabajo y empresas. También lo publicaron La Verdad y europapress.es.",
+   "medio": "El Mundo",
+   "fecha": "21 de diciembre",
+   "url": "https://www.elmundo.es/tecnologia/innovacion/2026/12/21/6b290475e4d4d811358b4583.html",
+   "img": "maquina"
   }
  ],
  "herramienta": {
@@ -88,7 +88,7 @@
  },
  "cifras": [
   {
-   "n": "1955",
+   "n": "1948",
    "t": "títulos sobre IA en español encontramos esta semana",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

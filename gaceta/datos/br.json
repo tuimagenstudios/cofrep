@@ -2,8 +2,16 @@
  "pais": "Brasil",
  "codigo": "BR",
  "capital": "Brasilia",
- "rango": "Noticias del 21 al 28 de diciembre de 2026",
+ "rango": "Noticias del 21 de diciembre de 2026 al 1 de enero de 2027",
  "nacionales": [
+  {
+   "titulo": "La Justicia brasileña frena a Meta por el uso de contenidos periodísticos para entrenar su IA",
+   "texto": "Tema: leyes y justicia.",
+   "medio": "perfil.com",
+   "fecha": "1 de enero",
+   "url": "https://www.perfil.com/internacional/la-justicia-brasilena-frena-a-meta-por-el-uso-de-contenidos-periodisticos-para-entrenar-su-ia-aAAPX6S3EdV3",
+   "img": "ley"
+  },
   {
    "titulo": "El Centro Tecnológico del Ejército Brasileño realiza pruebas de ingeniería del robot terrestre PUMA-F",
    "texto": "Tema: robots.",
@@ -19,14 +27,6 @@
    "fecha": "21 de diciembre",
    "url": "https://cedarnews.net/ultima-hora/1318698/brasil-anuncia-creacion-instituto-nacional-inteligencia-artificial/",
    "img": "globo"
-  },
-  {
-   "titulo": "Brasil prorrogó hasta 2027 el tratamiento de su nueva regulación de inteligencia artificial",
-   "texto": "Tema: leyes y justicia.",
-   "medio": "telesemana.com",
-   "fecha": "21 de diciembre",
-   "url": "https://www.telesemana.com/blog/2026/12/21/brasil-prorrogo-hasta-2027-el-tratamiento-de-su-nueva-regulacion-de-inteligencia-artificial/",
-   "img": "ley"
   }
  ],
  "cifras": [
@@ -37,7 +37,7 @@
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "429",
+   "n": "407",
    "t": "medios en español publicaron sobre IA esta semana",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

@@ -2,42 +2,43 @@
  "pais": "República Dominicana",
  "codigo": "DO",
  "capital": "Santo Domingo",
- "rango": "Noticias del 20 al 30 de diciembre de 2026",
+ "rango": "Noticias del 30 de diciembre de 2026 al 1 de enero de 2027",
  "nacionales": [
+  {
+   "titulo": "República Dominicana sigue desarrollando capacidades para aprovechar la inteligencia artificial, según BCG",
+   "texto": "Tema: tecnología.",
+   "medio": "Acento",
+   "fecha": "1 de enero",
+   "url": "https://acento.com.do/radar-innovador/republica-dominicana-sigue-desarrollando-capacidades-para-aprovechar-la-inteligencia-artificial-segun-bcg-9817207.html",
+   "img": "globo"
+  },
   {
    "titulo": "Mientras Chile y Ecuador avanzan, RD mantiene un desafío pendiente frente a la IA",
    "texto": "Tema: tecnología.",
    "medio": "listindiario.com",
    "fecha": "30 de diciembre",
    "url": "https://listindiario.com/economia/20261230/chile-ecuador-avanzan-rd-mantiene-desafio-pendiente-frente-ia_935527.html",
-   "img": "globo"
-  },
-  {
-   "titulo": "La mayoría de empresas que usan IA en RD se dedican a la enseñanza",
-   "texto": "Tema: trabajo y empresas. También lo publicó listindiario.com.",
-   "medio": "Dominican Republic Post",
-   "fecha": "20 de diciembre",
-   "url": "https://dominicanrepublicpost.com/la-mayoria-de-empresas-que-usan-ia-en-rd-se-dedican-a-la-ensenanza/",
-   "img": "maquina"
-  },
-  {
-   "titulo": "Las empresas más grandes de RD duplican el uso de IA de las que tienen de 30 a 49 empleados",
-   "texto": "Tema: trabajo y empresas.",
-   "medio": "Ensegundos.do",
-   "fecha": "20 de diciembre",
-   "url": "https://ensegundos.do/2026/12/20/las-empresas-mas-grandes-de-rd-duplican-el-uso-de-ia-de-las-que-tienen-de-30-a-49-empleados/",
    "img": "mundo"
+  },
+  {
+   "titulo": "DipDig y SoundHound AI presentan alianza para impulsar la inteligencia artificial conversacional en Latinoamérica",
+   "texto": "Tema: tecnología.",
+   "medio": "Semana",
+   "fecha": "31 de diciembre",
+   "url": "https://www.semana.com/tecnologia/articulo/dipdig-y-soundhound-ai-presentan-alianza-para-impulsar-la-inteligencia-artificial-conversacional-en-latinoamerica/202630/",
+   "img": "robot",
+   "region": true
   }
  ],
  "cifras": [
   {
-   "n": "27",
+   "n": "31",
    "t": "títulos sobre IA de República Dominicana encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "9",
+   "n": "11",
    "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

@@ -2,7 +2,7 @@
  "pais": "Guatemala",
  "codigo": "GT",
  "capital": "Ciudad de Guatemala",
- "rango": "Noticias del 26 al 29 de diciembre de 2026",
+ "rango": "Noticias del 29 al 31 de diciembre de 2026",
  "nacionales": [
   {
    "titulo": "La IA recomienda tres destinos de Guatemala para viajar en fin de año",
@@ -13,27 +13,27 @@
    "img": "globo"
   },
   {
-   "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
+   "titulo": "DipDig y SoundHound AI presentan alianza para impulsar la inteligencia artificial conversacional en Latinoamérica",
    "texto": "Tema: tecnología.",
-   "medio": "sipiapa.org",
-   "fecha": "28 de diciembre",
-   "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
+   "medio": "Semana",
+   "fecha": "31 de diciembre",
+   "url": "https://www.semana.com/tecnologia/articulo/dipdig-y-soundhound-ai-presentan-alianza-para-impulsar-la-inteligencia-artificial-conversacional-en-latinoamerica/202630/",
    "img": "mundo",
    "region": true
   },
   {
-   "titulo": "Argentina encabeza el uso de IA Generativa en Latinoamérica",
+   "titulo": "Inteligencia artificial y creadores de contenido marcarán la publicidad digital en América Latina durante 2027",
    "texto": "Tema: tecnología.",
-   "medio": "ebizlatam.com",
-   "fecha": "26 de diciembre",
-   "url": "https://ebizlatam.com/argentina-encabeza-el-uso-de-ia-generativa-en-latinoamerica/",
+   "medio": "Ensegundos.do",
+   "fecha": "30 de diciembre",
+   "url": "https://ensegundos.do/2026/12/30/inteligencia-artificial-y-creadores-de-contenido-marcaran-la-publicidad-digital-en-america-latina-durante-2027/",
    "img": "robot",
    "region": true
   }
  ],
  "cifras": [
   {
-   "n": "6",
+   "n": "7",
    "t": "títulos sobre IA de Guatemala encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

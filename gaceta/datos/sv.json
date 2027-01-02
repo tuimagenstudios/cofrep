@@ -2,33 +2,32 @@
  "pais": "El Salvador",
  "codigo": "SV",
  "capital": "San Salvador",
- "rango": "Noticias del 24 al 28 de diciembre de 2026",
+ "rango": "Noticias del 30 al 31 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
+   "titulo": "Cara 'retocada' y burlas en redes: la foto con IA de Milei junto a Trump y Bukele",
    "texto": "Tema: tecnología.",
-   "medio": "sipiapa.org",
-   "fecha": "28 de diciembre",
-   "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
-   "img": "globo",
-   "region": true
+   "medio": "perfil.com",
+   "fecha": "30 de diciembre",
+   "url": "https://www.perfil.com/politica/cara-alterada-y-burlas-en-redes-la-foto-con-ia-de-milei-junto-a-trump-y-bukele-que-tapo-el-mensaje-afb6u0X6oxjK",
+   "img": "globo"
   },
   {
-   "titulo": "Argentina encabeza el uso de IA Generativa en Latinoamérica",
+   "titulo": "DipDig y SoundHound AI presentan alianza para impulsar la inteligencia artificial conversacional en Latinoamérica",
    "texto": "Tema: tecnología.",
-   "medio": "ebizlatam.com",
-   "fecha": "26 de diciembre",
-   "url": "https://ebizlatam.com/argentina-encabeza-el-uso-de-ia-generativa-en-latinoamerica/",
+   "medio": "Semana",
+   "fecha": "31 de diciembre",
+   "url": "https://www.semana.com/tecnologia/articulo/dipdig-y-soundhound-ai-presentan-alianza-para-impulsar-la-inteligencia-artificial-conversacional-en-latinoamerica/202630/",
    "img": "mundo",
    "region": true
   },
   {
-   "titulo": "México supera el promedio latinoamericano en capacitación en IA",
-   "texto": "Tema: educación.",
-   "medio": "El Sol de Nayarit",
-   "fecha": "24 de diciembre",
-   "url": "https://elsoldenayarit.mx/tecnologia/mexico-supera-el-promedio-latinoamericano-en-capacitacion-en-ia",
-   "img": "escuela",
+   "titulo": "Inteligencia artificial y creadores de contenido marcarán la publicidad digital en América Latina durante 2027",
+   "texto": "Tema: tecnología.",
+   "medio": "Ensegundos.do",
+   "fecha": "30 de diciembre",
+   "url": "https://ensegundos.do/2026/12/30/inteligencia-artificial-y-creadores-de-contenido-marcaran-la-publicidad-digital-en-america-latina-durante-2027/",
+   "img": "robot",
    "region": true
   }
  ],
@@ -40,7 +39,7 @@
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "429",
+   "n": "407",
    "t": "medios en español publicaron sobre IA esta semana",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

@@ -2,42 +2,42 @@
  "pais": "Argentina",
  "codigo": "AR",
  "capital": "Buenos Aires",
- "rango": "Noticias del 29 al 30 de diciembre de 2026",
+ "rango": "Noticias del 31 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "La Provincia de Buenos Aires lanzó BONA, un chatbot que reúne 12 áreas del Estado en WhatsApp",
-   "texto": "Tema: celulares y aplicaciones. También lo publicaron Diario Cuatro Vientos y El Eco.",
-   "medio": "Canal-AR",
-   "fecha": "29 de diciembre",
-   "url": "https://www.canal-ar.com.ar/34785-La-Provincia-de-Buenos-Aires-lanzo-BONA-un-chatbot-que-reune-12-areas-del-Estado-en-WhatsApp.html",
-   "img": "telefono"
+   "titulo": "Fernández Sagasti reclamó al Senado que trate el proyecto para regular la IA en campañas electorales",
+   "texto": "Tema: leyes y justicia. También lo publicó Parlamentario.",
+   "medio": "Diario UNO",
+   "fecha": "31 de diciembre",
+   "url": "https://www.diariouno.com.ar/politica/fernandez-sagasti-reclamo-al-senado-que-trate-el-proyecto-regular-la-ia-campanas-electorales-n1631035",
+   "img": "ley"
   },
   {
-   "titulo": "Argentina y los millones por la IA",
-   "texto": "Tema: tecnología. También lo publicó ebizlatam.com.",
-   "medio": "perfil.com",
-   "fecha": "30 de diciembre",
-   "url": "https://www.perfil.com/ciencia-y-tecnologia/argentina-y-los-millones-por-la-ia-a1T6X1d5cv5y",
+   "titulo": "Las redes se divierten con una foto de Milei irreconocible por la IA",
+   "texto": "Tema: tecnología. También lo publicó perfil.com.",
+   "medio": "Noticias",
+   "fecha": "31 de diciembre",
+   "url": "https://noticias.perfil.com/noticias/politica/las-redes-se-divierten-con-una-foto-de-milei-irreconocible-por-la-ia.phtml",
    "img": "globo"
   },
   {
-   "titulo": "Papelón de Javier Milei: compartió una canción hecha con IA y lo fulminaron",
-   "texto": "Tema: tecnología.",
-   "medio": "Urgente24",
-   "fecha": "29 de diciembre",
-   "url": "https://urgente24.com/medios/papelon-javier-milei-compartio-una-cancion-hecha-ia-y-lo-fulminaron-n639393",
-   "img": "mundo"
+   "titulo": "Dos profesionales argentinos crearon LetrasVivas, una plataforma educativa con IA disponible en nueve idiomas",
+   "texto": "Tema: educación.",
+   "medio": "Agencia NOVA",
+   "fecha": "31 de diciembre",
+   "url": "https://www.agencianova.com/nova-tecnologia/2026/12/31/177303/dos-profesionales-argentinos-crearon-letrasvivas-una-plataforma-educativa-con-ia-disponible-en-nueve-idiomas/",
+   "img": "escuela"
   }
  ],
  "cifras": [
   {
-   "n": "157",
+   "n": "140",
    "t": "títulos sobre IA de Argentina encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "47",
+   "n": "44",
    "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"

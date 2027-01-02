@@ -2,45 +2,45 @@
  "pais": "Bolivia",
  "codigo": "BO",
  "capital": "Sucre",
- "rango": "Noticias del 24 al 28 de diciembre de 2026",
+ "rango": "Noticias del 30 al 31 de diciembre de 2026",
  "nacionales": [
   {
-   "titulo": "Más de 20 medios de América Latina transforman sus redacciones con inteligencia artificial",
+   "titulo": "DipDig y SoundHound AI presentan alianza para impulsar la inteligencia artificial conversacional en Latinoamérica",
    "texto": "Tema: tecnología.",
-   "medio": "sipiapa.org",
-   "fecha": "28 de diciembre",
-   "url": "https://www.sipiapa.org/mas-20-medios-america-latina-transforman-sus-redacciones-inteligencia-artificial-n1301371",
+   "medio": "Semana",
+   "fecha": "31 de diciembre",
+   "url": "https://www.semana.com/tecnologia/articulo/dipdig-y-soundhound-ai-presentan-alianza-para-impulsar-la-inteligencia-artificial-conversacional-en-latinoamerica/202630/",
    "img": "globo",
    "region": true
   },
   {
-   "titulo": "Argentina encabeza el uso de IA Generativa en Latinoamérica",
+   "titulo": "Inteligencia artificial y creadores de contenido marcarán la publicidad digital en América Latina durante 2027",
    "texto": "Tema: tecnología.",
-   "medio": "ebizlatam.com",
-   "fecha": "26 de diciembre",
-   "url": "https://ebizlatam.com/argentina-encabeza-el-uso-de-ia-generativa-en-latinoamerica/",
+   "medio": "Ensegundos.do",
+   "fecha": "30 de diciembre",
+   "url": "https://ensegundos.do/2026/12/30/inteligencia-artificial-y-creadores-de-contenido-marcaran-la-publicidad-digital-en-america-latina-durante-2027/",
    "img": "mundo",
    "region": true
   },
   {
-   "titulo": "México supera el promedio latinoamericano en capacitación en IA",
-   "texto": "Tema: educación.",
-   "medio": "El Sol de Nayarit",
-   "fecha": "24 de diciembre",
-   "url": "https://elsoldenayarit.mx/tecnologia/mexico-supera-el-promedio-latinoamericano-en-capacitacion-en-ia",
-   "img": "escuela",
+   "titulo": "Un perro robot que habla español: así cambia la industria del juguete en Chenghai hacia América Latina",
+   "texto": "Tema: robots.",
+   "medio": "TV Azteca",
+   "fecha": "30 de diciembre",
+   "url": "https://www.tvazteca.com/aztecanoticias/un-perro-robot-que-habla-espanol-asi-cambia-la-industria-del-juguete-en-chenghai-hacia-america-latina/",
+   "img": "robot",
    "region": true
   }
  ],
  "cifras": [
   {
-   "n": "8",
+   "n": "9",
    "t": "títulos sobre IA de Bolivia encontramos en los últimos 7 días",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
   },
   {
-   "n": "3",
+   "n": "2",
    "t": "medios distintos los publicaron",
    "medio": "GDELT",
    "url": "https://www.gdeltproject.org/"
